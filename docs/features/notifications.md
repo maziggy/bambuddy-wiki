@@ -680,7 +680,50 @@ When a camera snapshot is available (e.g. First Layer Complete, Print Started, P
 | **AMS Temperature High** | AMS temperature exceeds the [alarm threshold](ams.md#temperature-alarm-threshold) — a separate value from the Fair display band, falling back to it when unset. Silent while the unit is drying — see below. |
 | **AMS-HT Humidity High** | AMS-HT humidity exceeds threshold |
 | **AMS-HT Temperature High** | AMS-HT temperature exceeds the [alarm threshold](ams.md#temperature-alarm-threshold). Silent while the unit is drying — see below. |
+| **AMS Drying Complete** | An AMS drying cycle ran to completion. **Off by default** for new and existing providers. Includes the printer, AMS unit, and duration and target temperature when known. Stopped or detected power-interrupted cycles do not send this notification. |
 | **Auto-Drying Suspended** | Bambuddy stopped automatically drying an AMS unit because repeated cycles brought the humidity no lower. **On by default** — it reports that Bambuddy has stopped acting, so silence would read as "still drying". Fires once per unit; the suspension lifts on its own when the reading falls. See [the threshold floor](ams.md#drying-threshold-floor). It also fires when two cycles in a row [never ran](ams.md#drying-not-running), using the **Auto-Drying Not Heating** template. |
+
+### AMS drying completion
+
+To enable this event, go to **Settings > Notifications**, add or edit a provider,
+and turn on **AMS Drying Complete**. You can also open an existing provider’s
+**Event Settings** and enable it under **AMS Alarms**. The same
+switch covers drying on AMS and AMS-HT units. All supported notification
+providers can deliver it, with the provider’s printer filter, quiet hours and
+daily digest settings applied as usual.
+
+The event type is `ams_drying_complete`; its provider setting is
+`on_ams_drying_complete`. It uses the same completion rule as spool drying
+records: the last observed countdown must have at most five minutes left, and
+the existing power-loss detector must not have classified the cycle as
+interrupted. This includes cycles started on the printer or in Bambu Handy.
+A spool can still be marked dried after a partial cycle that ran for at least
+half its length; that does not send a successful completion notification.
+A stop sent by Bambuddy always suppresses this notification. For stops made on
+the printer or in Bambu Handy, the shared five-minute rule applies when the
+firmware provides no separate stop reason. Smart-plug auto-off settings are
+unchanged.
+
+Customize the **AMS Drying Complete** template under **Templates**. The default
+message is:
+
+```text
+{printer} {ams_label}: drying complete (duration: {duration} h, temperature: {temperature}°C)
+```
+
+| Variable | Value |
+|----------|-------|
+| `{printer}` | Printer name |
+| `{ams_label}` | Unit label, for example `AMS-A` or `HT-A` |
+| `{duration}` | Hours actually dried, rounded to one decimal, matching the spool record; `?` when unknown |
+| `{temperature}` | Target temperature in °C; `?` when unknown |
+| `{timestamp}` | Notification time in the server’s local timezone |
+| `{app_name}` | `Bambuddy` |
+
+Duration is known when Bambuddy watched the start or started the cycle itself.
+Target temperature is known for cycles started by Bambuddy; it is not inferred
+from the unit’s temperature after drying. Missing telemetry does not prevent a
+completed cycle from notifying, and appears as `?` in the default message.
 
 ### Inventory Events
 
@@ -924,6 +967,7 @@ The default message bodies include `{subtype}` and `{color}` (the titles still s
 - `{humidity}` - Humidity level
 - `{ams_label}` - Which unit (e.g. "AMS-A")
 - `{threshold}` - The configured threshold the reading is measured against
+- `{duration}` / `{temperature}` - Hours dried and target temperature in °C for **AMS Drying Complete**; `?` when unknown (see [AMS drying completion](#ams-drying-completion))
 - `{cycles}` - Drying cycles that ended above the threshold (Auto-Drying Suspended), or whose timer stood still (Auto-Drying Not Heating)
 
 **Outcome Confirmation:**
