@@ -526,6 +526,46 @@ If you had loaded the white spool during step 1, A would have started right away
 
 ---
 
+## :material-nfc-variant: Read New AMS Spools Before a Job
+
+The AMS notices a spool you put in while it prints, but it does not read the spool's RFID tag: it cannot move filament during a print, and it does not catch up afterwards. The slot stays unidentified until someone presses **Re-read RFID**, and the next queued job is matched against a slot the printer cannot name. With this setting ([#3131](https://github.com/maziggy/bambuddy/issues/3131)) the queue has those spools read before the job starts.
+
+### The Setting
+
+**Settings → Workflow → Queue & Dispatch → Read New AMS Spools Before a Job**
+
+| Setting | Default | Description |
+|---------|:-------:|-------------|
+| **Read spools loaded during a print before the next job** | Off | Turns the read on |
+
+It takes effect on the next scheduler pass, with no restart. With it off, nothing changes.
+
+### What Happens
+
+Before the queue uses an idle printer, it looks at the printer's AMS units, if a waiting job could go to that printer: one pinned to it, or one for any printer of its model. A slot is read when the AMS reports it as **holding a spool it has not read**. That is exactly a spool loaded during a print. Then:
+
+1. The slots are read one at a time, as **Re-read RFID** does it, and each read slot gets its K-profile again
+2. The printer is held meanwhile. Jobs pinned to it read **Busy: \<printer\> (reading AMS spools)**. A job for any printer of the model can go to another printer that fits, or waits
+3. When the read is over, the next queue pass starts right away and matches the jobs to the spools as they are now
+
+This happens before jobs are matched to printers, so a job for any printer of a model whose filament is the spool just loaded finds it there.
+
+A job staged for a manual start or scheduled for later does not start a read. Its printer is read when it is about to go out.
+
+### It Never Holds a Job
+
+- **Filament loaded:** the AMS cannot read with filament in the path, so nothing is tried and the queue goes on
+- **Limits:** about two minutes in all, 25 seconds per slot and eight slots. A slot that is not read in time is left as it is, and the jobs go on
+- **Tried once:** a slot that did not read is not tried before every job. It is tried again once the printer has printed, or when the spool is taken out
+- **A print starting** on the printer, or the printer disconnecting, ends the read
+- **Drying:** an AMS that is drying is not read; it is read once the cycle ends. A scheduled drying that is due during a read starts after it
+- **A spool without a tag** that the AMS has already tried to read counts as read. It is not read again, so the AMS never moves for a spool it cannot identify
+
+!!! tip "Seeing what it did"
+    Each time the queue has a printer's AMS read, it writes one line to the log with the AMS bitmasks and the slots it found, and one when the read is over with how many slots were read. No such line means there was nothing unread on an idle printer a job could use.
+
+---
+
 ## :material-code-tags: Auto-Print G-code Injection
 
 Inject custom G-code at the start and/or end of prints for third-party bed-clearing systems like Farmloop, SwapMod, AutoClear, and Printflow 3D.
