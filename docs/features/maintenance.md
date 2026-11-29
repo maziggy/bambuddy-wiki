@@ -131,7 +131,7 @@ Schedule based on the filament the printer has used:
 - Adds up the filament of every print that ran, with the same rules as **Number of Prints**
 - Shown in grams, and in kilograms from 1000 g
 
-The printer counts prints and grams up as each print ends, the way it counts print hours. Clearing the print log, or deleting archives with their statistics, does not take a print back. Both count from the last time the task was reset. A task that was never reset counts from the time it was set up on the printer, so a new task does not start out overdue because of older prints. Prints from before Bambuddy 1.3.3 are not counted.
+The printer counts prints and grams up as each print ends, the way it counts print hours. Clearing the print log, or deleting archives with their statistics, does not take a print back. A print that has no archive, with auto-archive off, counts as a print but adds no grams, since its filament is not known. Both count from the last time the task was reset. A task that was never reset counts from the time it was set up on the printer, so a new task does not start out overdue because of older prints. Prints from before Bambuddy 1.3.3 are not counted.
 
 ---
 
