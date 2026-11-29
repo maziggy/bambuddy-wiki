@@ -398,6 +398,9 @@ Compact table view for data-focused browsing:
 - Three-dot menu for full context menu access
 - Best for managing large archives
 
+!!! tip "Page controls at the top"
+    In the grid and list views the page controls (page number, previous / next and page size) appear above the results as well as below them when there is more than one page, so you can change page without scrolling to the bottom first ([#3079](https://github.com/maziggy/bambuddy/issues/3079)).
+
 ### Calendar View
 
 Browse prints by date:
