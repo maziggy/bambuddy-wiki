@@ -67,7 +67,7 @@ All topics are prefixed with your configured topic prefix (default: `bambuddy`).
 
 | Topic | Description | Retained |
 |-------|-------------|----------|
-| `bambuddy/maintenance/alert` | Maintenance due or nearly due, after a print; `current_value` is the hours (or days) since it was last done, `threshold` its interval, `unit` says `hours` or `days` | No |
+| `bambuddy/maintenance/alert` | Maintenance due or nearly due, after a print; `current_value` is how much has passed since it was last done, `threshold` its interval, and `unit` says in what: `hours`, `days`, `prints` or `g` (grams of filament) | No |
 | `bambuddy/maintenance/reset` | Maintenance counter reset | No |
 
 ### Smart Plug Events

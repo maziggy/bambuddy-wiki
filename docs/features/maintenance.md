@@ -115,6 +115,24 @@ Schedule based on calendar time:
 - Example: Check belts every 30 days
 - Counts calendar days regardless of usage
 
+### Number of Prints
+
+Schedule based on how many prints the printer has run ([#3086](https://github.com/maziggy/bambuddy/issues/3086)):
+
+- Example: Empty the purge chute every 50 prints
+- Every print that ran counts, whatever its outcome: completed, failed, stopped or cancelled. A failed print purges too. A queue job that was skipped never printed and does not count
+- A print counts once it has ended
+
+### Filament (g)
+
+Schedule based on the filament the printer has used:
+
+- Example: Clean the waste bin every 5000 g
+- Adds up the filament of every print that ran, with the same rules as **Number of Prints**
+- Shown in grams, and in kilograms from 1000 g
+
+The printer counts prints and grams up as each print ends, the way it counts print hours. Clearing the print log, or deleting archives with their statistics, does not take a print back. Both count from the last time the task was reset. A task that was never reset counts from the time it was set up on the printer, so a new task does not start out overdue because of older prints. Prints from before Bambuddy 1.3.3 are not counted.
+
 ---
 
 ## :material-plus-circle: Setting Up Maintenance
@@ -194,6 +212,7 @@ Get notified when maintenance is due:
 
 - **Due Soon**: When threshold reached
 - **Overdue**: When interval exceeded
+- Checked after every print that ran, also a failed, stopped or cancelled one
 
 [:material-arrow-right: Notification setup](notifications.md)
 
