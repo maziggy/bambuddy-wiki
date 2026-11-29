@@ -905,6 +905,9 @@ volumes:
 
     Neither is needed on host or macvlan networking.
 
+!!! warning "Docker Desktop on macOS: slicer on the same Mac"
+    Docker Desktop on macOS has been seen (4.99.0, [#3777](https://github.com/maziggy/bambuddy/issues/3777)) resetting connections to published ports below 1024, such as 990 (FTPS) and 322 (camera), when they arrive on the Mac's LAN IP, while 8883 and 3002 work. The slicer then connects and shows live status, but sending fails with "Connection failed!". If the slicer runs on the same Mac, set `VIRTUAL_PRINTER_ADVERTISE_ADDRESS` and `VIRTUAL_PRINTER_PASV_ADDRESS` to `127.0.0.1`. Changing only the IP in the slicer is not enough, because it uploads to the advertised address.
+
 !!! warning "Default bridge (docker0 NAT): uploads need `VIRTUAL_PRINTER_ADVERTISE_ADDRESS`"
     Bridge networking with port mapping works for detection, MQTT, status, and camera, but **print uploads fail by default** (typically stalling around 10% with "Failed to send"). The upload is the one flow where the printer advertises its own IP to the slicer, and inside a default-bridge container the only address that exists is the NAT IP (e.g. `172.17.0.10`) — which your LAN clients can't route to.
 
