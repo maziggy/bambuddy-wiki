@@ -1183,16 +1183,17 @@ How the slot is found:
 - A slot is loaded when the AMS reports a spool in it. Bambuddy then waits until the slot has fed the spool, up to 30 seconds, and reads it again.
 - A slot that reports an RFID tag is left to Bambuddy's RFID matching. On a printer that is printing, a slot that already has a spool assigned is not replaced. An AMS that is drying doesn't feed the spool, so the request ends without an assignment when its window runs out.
 - If two slots are loaded, nothing is assigned. If none is, the request expires.
+- Once a loaded slot has passed these checks, the assignment always finishes: cancelling the request, a new request from the device, or another slot loading no longer stops it.
 - The assignment is the same as **Assign to AMS**: the spool leaves any other slot, and the slot gets the spool's own filament settings and K-profile.
 
-Each device has at most one request, and a new one replaces it. Each printer has at most one: a request from another device for the same printer gets `409`. Requests are kept in memory, so a restart of Bambuddy clears them.
+Each device has at most one request, and a new one replaces it (one already being assigned still finishes). Each printer has at most one: a request from another device for the same printer gets `409`. Requests are kept in memory, so a restart of Bambuddy clears them.
 
 ```http
 GET /spoolbuddy/devices/{device_id}/pending-load
 DELETE /spoolbuddy/devices/{device_id}/pending-load
 ```
 
-`GET` returns the request in the same form, and `DELETE` cancels it. `state` is `pending` (with the `ams_id` and `tray_id` of a slot that is loading and settling, once one is), `assigned` (with `ams_id`, `tray_id`, and `configured` and `printer_offline` as Assign to AMS returns them: whether the slot's settings reached the printer, and whether they are sent once a printer that is off is back), `expired`, `cancelled` or `failed` (with a `reason`). A finished request is kept for five minutes; after that, or when there is none, `state` is `expired`. When a spool is assigned, the `spool_auto_assigned` websocket event carries the `device_id` and `"source": "pending_load"`.
+`GET` returns the request in the same form, and `DELETE` cancels it; one whose spool is already being assigned is returned still `pending`, and ends `assigned`. `state` is `pending` (with the `ams_id` and `tray_id` of a slot that is loading and settling, once one is), `assigned` (with `ams_id`, `tray_id`, and `configured` and `printer_offline` as Assign to AMS returns them: whether the slot's settings reached the printer, and whether they are sent once a printer that is off is back), `expired`, `cancelled` or `failed` (with a `reason`). A finished request is kept for five minutes; after that, or when there is none, `state` is `expired`. When a spool is assigned, the `spool_auto_assigned` websocket event carries the `device_id` and `"source": "pending_load"`.
 
 **Errors:**
 
