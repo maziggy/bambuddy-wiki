@@ -97,7 +97,7 @@ When an external camera is enabled, Bambuddy automatically:
 4. **Attaches** the timelapse to the print archive
 
 !!! note "With the printer's own timelapse on too"
-    The archive keeps one video, and it is the external camera's: it replaces the printer's video, which usually arrives first, and the printer's file is deleted. A video stitched for a print whose archive is already printing again (the next plate of a shared archive, or a reprint) is not attached to the new print.
+    The archive keeps one video, and it is the external camera's: it replaces the printer's video, which usually arrives first, on the archive. The printer keeps its own copy on its storage: for a print with a layer timelapse, Bambuddy does not delete it from the printer after archiving it, as it does otherwise ([#3787](https://github.com/maziggy/bambuddy/issues/3787)). You can still download it from the printer's files, or from the archive's **Download print videos** action while it is on the printer. A video stitched for a print whose archive is already printing again (the next plate of a shared archive, or a reprint) is not attached to the new print.
 
 !!! note "ffmpeg Required"
     Layer timelapse requires ffmpeg to be installed (included in Docker image).
