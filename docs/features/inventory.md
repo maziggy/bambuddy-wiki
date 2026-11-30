@@ -389,7 +389,7 @@ You can start an assignment from either the printer card or the spool itself.
 
 ![Assign Spool](../assets/inventory-assign.png){ .screenshot }
 
-3. Select a spool from the filtered list. Each result includes its `#ID`, which helps distinguish otherwise identical spools. Or click **Scan a spool QR** and scan the spool's label instead — see [Scanning from the Assign Spool dialog](#scanning-from-the-assign-spool-dialog).
+3. Select a spool from the filtered list. With a mouse or trackpad the search box already has the cursor when the dialog opens, so you can type a spool name straight away; on a phone, tablet or the SpoolBuddy kiosk it stays unfocused until you tap it, so the on-screen keyboard doesn't cover the list ([#3093](https://github.com/maziggy/bambuddy/issues/3093)). Each result includes its `#ID`, which helps distinguish otherwise identical spools. Or click **Scan a spool QR** and scan the spool's label instead — see [Scanning from the Assign Spool dialog](#scanning-from-the-assign-spool-dialog).
 4. Click **Assign Spool** to confirm
 
 The assign modal automatically:
