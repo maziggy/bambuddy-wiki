@@ -27,6 +27,13 @@ ESP32-C3 wireless button that lets you mark the build plate clear at the printer
 </div>
 
 <div class="feature-card" markdown>
+### [:material-chip: Bambutton S3](https://github.com/sbrundu/Bambutton)
+Fork of Bambutton for a bare ESP32-S3 SuperMini: the board's BOOT button is the plate-clear button and its onboard RGB LED shows the printer status, with no wiring or extra parts. Uses Bambuddy's websocket for instant updates. Printable box on [MakerWorld](https://makerworld.com/en/models/3720326).
+
+**Author:** [sbrundu](https://github.com/sbrundu) &middot; [Repository](https://github.com/sbrundu/Bambutton)
+</div>
+
+<div class="feature-card" markdown>
 ### [:material-nfc: ESPHome Bambu Spool Reader](https://github.com/bemble/esphome-bambuddy-reader)
 ESPHome firmware for a Waveshare ESP32-S3 with PN532 NFC reader and 2.8" touchscreen. Reads Bambu Lab spool tags and syncs them with Bambuddy &mdash; looks up known spools by tag UID, displays remaining weight, and can register new spools straight from the device.
 
