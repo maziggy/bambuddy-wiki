@@ -25,7 +25,7 @@ The Queue page has **five tabs** along the top:
 | **Queue** | The live print order — pending, scheduled, printing, and waiting items. Layout toggle switches between a flat list and per-printer section cards (each with aggregate item count, total time, and total filament weight). |
 | **Batches** | Batch orders — what each order asked for against what has actually been produced, with per-plate progress, what is still owed, and measured cost. See [Batch Orders](#batch-orders). The tab badge counts active orders. |
 | **History** | Past prints in a responsive 1 / 2 / 3-column grid. Two-line rich rows with filament color swatch, weight, type, user attribution, and inline error message on failed / skipped rows. Hover any thumbnail to see it at 256&times;256 next to it. |
-| **Timeline** | A Gantt swimlane — one row per printer (plus per target_model and unassigned) with bars positioned by start time and sized by duration. Live NOW marker; 24-hour rolling window with 12-hour step buttons. Only committed schedules are rendered (see [Timeline View](#timeline-view) below). |
+| **Timeline** | A Gantt swimlane — one row per printer (plus per target_model and unassigned) with bars positioned by start time and sized by duration. Live NOW marker; rolling window of 2, 6, 12 or 24 hours with step buttons. Only committed schedules are rendered (see [Timeline View](#timeline-view) below). |
 | **Pipelines** | The Slicer Pipelines dashboard — runs and their jobs. Lives here rather than in its own sidebar entry so the Print Queue page is the single place to look for what is running and what ran. |
 
 The active tab is remembered across reloads.
@@ -985,9 +985,10 @@ The **Timeline** tab renders the upcoming and active fleet as a true Gantt swiml
 ### Layout
 
 - **One swimlane per active printer**, plus extra lanes for each active `target_model` (e.g. "Any X1C") and an "unassigned" lane
-- **Hour axis** at the top with ticks every 2 hours
+- **Time axis** at the top, with a tick every 2 hours in the 24h window and every 15 minutes in the 2h window
 - **NOW marker** &mdash; a vertical red line at the current time
-- **24-hour rolling window** starting at the current hour, with **&plusmn;12h** step buttons to scroll forward or back
+- **Rolling window** starting now: **2h / 6h / 12h / 24h** buttons zoom in and out (24h by default, the choice is remembered in the browser), and the arrow buttons step forward or back by half the window
+- **Short jobs** &mdash; a bar is at least wide enough to click, so a job of a few minutes is drawn wider than its time. A bar that would cover the one before it goes on a row of its own below it, and the lane grows taller; zoom in to see such jobs at their real length
 - **Bar colors**: blue for currently printing, cyan for queued-within-batch, green for queued
 - **Idle stretches** show diagonal stripes so it's clear when a printer is free
 
