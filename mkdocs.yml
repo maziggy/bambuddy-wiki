@@ -218,6 +218,7 @@ nav:
     - Bambuddy Panel: community/bambuddy-panel.md
     - Bambuddy MCP Server: community/bambuddy-mcp.md
     - Bambuddy Browser Import: community/bambuddy-browser-import.md
+    - Bambuddy Cert Installer: community/bambuddy-cert-installer.md
 
   - Reference:
     - reference/index.md
