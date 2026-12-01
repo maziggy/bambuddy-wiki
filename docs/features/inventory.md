@@ -196,6 +196,15 @@ Presets from all three sources are merged and deduplicated. If cloud login fails
     as **Material** and **Basic** as **Subtype**. You can choose the material
     or preset first.
 
+!!! info "Custom cloud presets when nobody is signed in"
+    A custom Bambu Cloud preset (one you created in Bambu Studio, e.g. "# Overture Matte PLA @BBL P1S") has to be looked up in Bambu Cloud to know which filament it is, before it can be sent to an AMS slot. That needs a Bambu Cloud sign-in. Most of the time there is one: yours, when you assign a spool. But some actions run without anyone signed in: the AMS reading a spool's tag, a SpoolBuddy pre-assignment being applied, or an API key that belongs to no user.
+
+    - **Login off:** the shared Bambu Cloud sign-in from **Settings** is used, as everywhere.
+    - **Login on:** every user signs in to Bambu Cloud on their own. When your preset list loads (the **Slicer Preset** field), Bambuddy notes each of your custom presets as yours, and an action without a user then looks the preset up with **your** sign-in, the same lookup as when you assign the spool yourself.
+    - **Fallback:** Bambuddy also keeps the result of each successful lookup: which filament the preset is, its name and its material type. When no sign-in can be used (it has expired, or Bambu Cloud cannot be reached), that last result is used instead. No sign-in or token is stored for this.
+
+    A custom preset nobody's preset list has shown yet, and that has never been looked up, cannot be resolved without a sign-in. The slot then keeps what it had, and the log says so. Opening the spool once in **Edit Spool** fixes that.
+
 ### Brand and Material Suggestions
 
 The **Brand** and **Material** dropdowns both list everything Bambuddy knows about — the [Color Catalog](#color-catalog), your slicer presets, and a built-in brand list — plus whatever the spool you are editing already has stored.
