@@ -724,6 +724,9 @@ Use Queue Only to:
 !!! tip "Batch Workflow"
     Add multiple prints with Manual Start, review the order, then release them one by one or all at once.
 
+!!! info "Scheduled and staged"
+    **Require manual start** is offered under **Schedule** as well as **Queue**. A scheduled job with it ticked waits until its time and then for your **Play**, instead of starting on its own. Opening **Edit** on a staged job shows the box ticked under either option, so switching a staged job (one from a virtual printer, say) to **Schedule** keeps it staged until you untick it.
+
 !!! note "Jobs that wait for review"
     For users without **Print Without Review**, every job waits like this, shown as **Waiting for review**, and only someone who can manage all queue jobs can start it. See [Jobs That Wait for Review](authentication.md#jobs-that-wait-for-review).
 
