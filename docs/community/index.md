@@ -118,6 +118,17 @@ Native macOS **menu-bar** companion. Keeps a status badge (&check; healthy, ! at
 **Author:** [bcsutar](https://github.com/bcsutar) &middot; [Repository](https://github.com/bcsutar/BambuddyTray)
 </div>
 
+<div class="feature-card" markdown>
+### [:material-apple: Bambuddy Cert Installer](bambuddy-cert-installer.md)
+A simple macOS menu bar app that automatically adds Bambuddy's Virtual Printer certificate to OrcaSlicer and Bambu Studio.
+
+It finds Bambuddy on your network, shows the certificate's fingerprint for you to verify against your Bambuddy install, then adds it to each slicer and re-signs the slicer's executable so that it still works reliably.
+
+Install with Homebrew: `brew install --cask fermium/tap/bambuddy-cert-installer`
+
+**Author:** [Fermium Ltd](https://fermium.ltd.uk) &middot; [Repository](https://github.com/Fermium/bambuddy-cert-installer)
+</div>
+
 </div>
 
 ---
