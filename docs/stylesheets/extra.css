@@ -643,3 +643,57 @@
     padding-bottom: min(56.25%, 405px);
   }
 }
+
+/* Community add-ons: compact cards */
+.md-typeset .addon-jump {
+  font-size: 0.8rem;
+  line-height: 1.8;
+  margin: 1rem 0 0.5rem;
+}
+
+.md-typeset .addon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 2rem;
+}
+
+.md-typeset .addon-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--md-code-bg-color);
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.md-typeset .addon-card p {
+  margin: 0 0 0.4rem;
+}
+
+.md-typeset .addon-card p:first-child {
+  font-size: 0.85rem;
+}
+
+.md-typeset .addon-card p:last-child {
+  margin: auto 0 0;
+}
+
+.md-typeset .addon-meta {
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .addon-badge {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0 0.4rem;
+  border-radius: 0.6rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--md-accent-bg-color, #fff);
+  background: var(--md-accent-fg-color);
+}
