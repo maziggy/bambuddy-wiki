@@ -465,7 +465,7 @@ A Bambu Lab spool whose tag is still in the AMS after archiving (an empty core w
 
 ### Bambu Lab Spools
 
-Bambu Lab RFID slots keep the filament settings read by the AMS. In built-in inventory, an unassigned RFID slot offers **Link to existing spool…**. A slot assigned through RFID linking offers **Wrong spool? Move tag…**. See [Choosing which spool a tag belongs to](#choosing-which-spool-a-tag-belongs-to).
+Bambu Lab RFID slots keep the filament settings read by the AMS, unless the spool has a slicer preset of its own: when the AMS reads the tag of a spool whose preset is a different filament than the tag's, Bambuddy sends the spool's preset, as a manual assign does: when the spool is loaded or its tag is linked, and again whenever the tag's profile comes back on that slot (after **Re-read RFID** or a printer restart, say). A restart of Bambuddy itself sends nothing. Bambu Studio then shows the pen icon for that slot instead of the eye. A spool without its own preset, or with the tag's own profile, keeps the tag's settings. This works the same in Spoolman mode. In built-in inventory, an unassigned RFID slot offers **Link to existing spool…**. A slot assigned through RFID linking offers **Wrong spool? Move tag…**. See [Choosing which spool a tag belongs to](#choosing-which-spool-a-tag-belongs-to).
 
 !!! info "Auto-Unlink"
     When a Bambu Lab spool is inserted into a slot that has a manual spool assignment, the assignment is automatically removed.
