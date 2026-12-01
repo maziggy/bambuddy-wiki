@@ -384,7 +384,7 @@ Works with both SQLite and PostgreSQL installations.
 |---------|---------|---------|
 | Enable | On / Off | Off |
 | Frequency | Hourly, Daily, Weekly | Daily |
-| Time of day | Time picker (for Daily and Weekly) | 00:00 |
+| Time of day | Time picker (for Daily and Weekly) | 03:00 |
 | Retention count | 1--100 | 5 |
 | Output path | Any local or network path | `DATA_DIR/backups/` |
 
@@ -393,6 +393,9 @@ Works with both SQLite and PostgreSQL installations.
 
 !!! info "Timezone"
     The time-of-day picker is interpreted in the container's local timezone, read from the `TZ` environment variable. The resolved zone name (e.g. `Europe/Berlin`) is shown next to the picker. If `TZ` is not set, times are interpreted as UTC. Set `TZ` in `docker-compose.yml` (e.g. `TZ=Europe/Berlin`) to match your local time.
+
+!!! info "When the next backup runs"
+    The next run follows the newest backup in the output folder, including one made with **Run Now**: one hour, day or week after it, at the time of day you picked. Restarting Bambuddy doesn't move it. With no backup in the folder yet, the first one runs at the next time of day you picked. A backup that is already due, for example after Bambuddy was off for a while, runs at the next time of day you picked. Changing the frequency or time takes effect straight away.
 
 ### Managing Backups
 
