@@ -49,6 +49,12 @@ Create a key just for the assistant, with only the permissions it needs, and lim
 
 The key's printer list applies too: the assistant does not see printers outside it, and a call for one of them fails as if the printer did not exist.
 
+### Who should own the key
+
+A key acts with its owner's permissions as well as its own, and the owner decides whether queued jobs wait for review. A key created by an administrator can queue jobs that start on their own.
+
+For an assistant, create a separate user that is **not** an administrator and has neither **Print Without Review** (`queue:start_unreviewed`) nor permission to start every job (`queue:update_all`), then create the key while signed in as that user. Every job the assistant queues then waits in the queue until a person starts it, even if the key has **Manage Queue**.
+
 ## Tools
 
 The tools are generated from Bambuddy's REST API: one tool per route, named after the route (for example `list_printers`, `get_printer_status`, `pause_print`, `add_to_queue`). New routes show up as tools without any configuration.
