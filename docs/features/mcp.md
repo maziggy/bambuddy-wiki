@@ -16,7 +16,7 @@ Once it is on, the card shows the address to give your assistant:
 https://your-bambuddy-host/mcp
 ```
 
-The transport is **streamable HTTP**. Bambuddy answers each request on its own (stateless, plain JSON responses), so it works behind reverse proxies and MCP gateways that do not keep sessions.
+The transport is **streamable HTTP**. Bambuddy answers each request on its own (stateless, plain JSON responses), so it works behind reverse proxies and MCP gateways that do not keep sessions. Clients send `POST`; there is no server-to-client stream, so a `GET` on `/mcp` answers `405`.
 
 ## Authentication
 
@@ -33,6 +33,12 @@ X-API-Key: bb_xxxxxxxx
 ```
 
 A missing or invalid key gets `401`. A browser session token is not accepted here: create a key for the assistant.
+
+### Browser origins
+
+A request that carries an `Origin` header comes from a web page, and Bambuddy refuses it with `403` unless the origin is your **Settings → Network → External URL**. Without an External URL, every request with an `Origin` header is refused. MCP clients, gateways and proxies that call `/mcp` from a server or a desktop app send no `Origin`, so this does not affect them.
+
+This is what the MCP specification asks of servers, and it matters most with authentication off: it stops a web page you happen to open from reaching your Bambuddy through your browser (DNS rebinding).
 
 !!! warning "Authentication off"
     With authentication off, the REST API is open to anyone who can reach Bambuddy, and so is `/mcp`. Turn authentication on before you expose either beyond your own network.
@@ -59,7 +65,9 @@ For an assistant, create a separate user that is **not** an administrator and ha
 
 The tools are generated from Bambuddy's REST API: one tool per route, named after the route (for example `list_printers`, `get_printer_status`, `pause_print`, `add_to_queue`). New routes show up as tools without any configuration.
 
-Each call is sent to that route with the assistant's API key, so every check the route makes applies exactly as it does for any other API client. A key only sees the tools it can use: a key with **Read Status** alone sees no printer control or queue tools.
+Each call is sent to that route with the assistant's API key, so every check the route makes applies exactly as it does for any other API client. A key only sees the tools it can use: a key with **Read Status** alone sees the read tools, the queue ones (`queue_overview`, `list_queue`) included, but none that control a printer or change the queue.
+
+A call that takes longer than two minutes is stopped and returns an error. If the route itself fails, the tool returns `Internal server error` and the details go to the Bambuddy log, as they do for the REST API.
 
 Two extra tools give a compact picture, and are the best place for an assistant to start:
 
@@ -75,7 +83,10 @@ Some routes never become tools, whatever the key:
 - sign-in, users, groups, API keys and connected apps
 - administrator-only routes (API keys can never use them anyway)
 - the webhook endpoints and the SpoolBuddy and slicer device protocols
-- file uploads, live camera streams and token download links
+- file uploads and live camera streams
+- routes that return a file: archive, library and printer file downloads, timelapses, photos and thumbnails, CSV and project exports, label PDFs
+- routes that hand out a token or a link: slicer and media download tokens, the Bambu Cloud token
+- the `GET` form of a route that changes something (the camera stop route also answers `GET` for browsers; only its `POST` is a tool)
 - backups, updates, support bundles and system administration
 
 ### Annotations
@@ -87,7 +98,7 @@ Every tool carries MCP annotations, so a client can tell a status read from a pr
 | `GET` (reads) | `readOnlyHint` |
 | Anything that starts, stops, pauses, heats, moves or sends files or G-code to a printer, queues a job or reprints | `destructiveHint`, not idempotent |
 | `DELETE` and `PUT` | `destructiveHint`, idempotent |
-| Creating something new | not destructive |
+| Creating something new, when the route neither reaches a printer nor changes rows that already exist | not destructive |
 | Other changes | `destructiveHint` |
 | Routes that talk to an outside service (Bambu Cloud, MakerWorld, Spoolman, Home Assistant, notification providers, ...) | `openWorldHint` |
 
@@ -113,6 +124,9 @@ Any client that supports remote MCP servers over streamable HTTP with a custom h
 | `404` on `/mcp` | The endpoint is not enabled in Settings |
 | `401 API key required` | No key was sent, or it was sent in a header Bambuddy does not read |
 | `401 Invalid API key` | The key is wrong, disabled or expired |
-| A tool is missing | The key lacks the permission that route needs |
+| `403 Origin not allowed` | The request came from a web page whose origin is not your External URL (see [Browser origins](#browser-origins)) |
+| `503` | Bambuddy could not read its database; try again |
+| A tool is missing | The key lacks the permission that route needs, or the route is one that is [not exposed](#what-is-not-exposed) |
 | A call returns `HTTP 404` | The printer is outside the key's printer list, or does not exist |
-| A call returns `HTTP 403` | The key's owner lacks the permission, or the route is administrator-only |
+| A call returns `HTTP 403` | The key's owner lacks the permission the route checks: a key acts with its owner's permissions as well as its own |
+| A call returns `Internal server error` | The route failed; the details are in the Bambuddy log |
