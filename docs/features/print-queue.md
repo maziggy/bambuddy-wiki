@@ -1598,6 +1598,17 @@ Use the arrow buttons to order the candidates. Order only matters when more than
 
 If a printer accepts the file but never starts, that candidate drops behind the others for the next attempt, so the alternative gets a turn instead of the job spending its whole retry budget on the machine that is stuck.
 
+### Multi-Plate Files
+
+When the files hold several plates, which plate runs depends on whether the versions match:
+
+- **Every version has the same plates** (the same number of plates, with the same names): the modal shows the plate grid of a single file. Tick one plate, several, or **Select All**. Each ticked plate becomes **its own** alternatives job, carrying the matching plate of every version (plate 3 of the H2S slice and plate 3 of the H2C slice), and each plate has its own quantity ([#3812](https://github.com/maziggy/bambuddy/issues/3812)).
+- **The versions differ**: each candidate in the list has its own plate dropdown, and one job is queued with the plate picked for each file.
+
+With several plates ticked the filament override panel is hidden, as it is for several plates of one file: each job is matched against the spools of the printer that picks it up, as sliced. Tick a single plate to override its filaments.
+
+If the queue refuses one of the plates, the plates queued before it leave the grid and the dialog stays open, so pressing **Print** again queues only the rest.
+
 ### Rules
 
 | Rule | Why |
