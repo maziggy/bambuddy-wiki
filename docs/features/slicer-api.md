@@ -328,13 +328,28 @@ By default the slicer CLI puts every filament of a multi-colour job on one nozzl
 
 The spools are read from the printers you may use. An archive re-slice, or a pipeline aimed at one printer, reads only that printer; any other slice reads every printer of that model you may use.
 
-Material and colour both have to match, so set the [colour swatch](#filament-colour) to the spool you have loaded. A clear spool does not match black, and a support filament only matches a support spool. Nothing changes for single-colour jobs, single-nozzle printers, the H2C, when none of the job's filaments is loaded on the second nozzle, or when you use [the file's built-in settings](#slice-as-designed-keep-the-files-embedded-settings). If the slicer refuses the map (the second nozzle cannot reach the whole bed), the slice is retried once without it.
+Material and colour both have to match, so set the [colour swatch](#filament-colour) to the spool you have loaded. A clear spool does not match black, and a support filament only matches a support spool. Nothing changes for single-colour jobs, single-nozzle printers, the H2C, when none of the job's filaments is loaded on the second nozzle, or when you use [the file's built-in settings](#slice-as-designed-keep-the-files-embedded-settings). If the slicer refuses the map (the second nozzle cannot reach the whole bed), the slice is retried once without it, unless the map put a filament on the [nozzle of the right size](#two-nozzle-sizes-on-a-dual-nozzle-printer).
 
 A project saved by Bambu Studio 2.x also gets the map in its plate settings, which Bambu Studio reads before the command line. A plate you already mapped by hand in Bambu Studio (Manual) keeps your map.
 
 The map is saved into the sliced file. If you print that file later with other spools loaded, or you have more than one printer of the same model and the map came from a spool that is only loaded on another one, dispatch waits for that filament instead of printing the wrong colours.
 
-The slice endpoints also accept an optional `filament_map`, one extruder per entry in `filament_presets`, 1 or 2 (for example `[1, 2]`). A map you send is used as given. The map needs a sidecar image that supports it; an older one ignores it and slices as before.
+The slice endpoints also accept an optional `filament_map`, one extruder per entry in `filament_presets`: 1 (left), 2 (right), or 0 to let Bambuddy pick that filament's side (for example `[1, 2]` or `[0, 2]`). A side you send as 1 or 2 is used as given; all 0 is the same as no map. The map needs a sidecar image that supports it; an older one ignores it and slices as before.
+
+### Two nozzle sizes on a dual-nozzle printer
+
+An H2D or X2D can carry two nozzle sizes, say 0.2 mm on the left and 0.4 mm on the right. The slicer prints from the left nozzle unless it is told otherwise, so a slice with `Bambu Lab H2D 0.4 nozzle` used to come out as G-code for a 0.4 mm nozzle printed through the 0.2 mm one ([#3814](https://github.com/maziggy/bambuddy/issues/3814)).
+
+Bambuddy now reads the nozzle sizes of the printer the slice is for: the target printer when there is one (an archive re-slice, a pipeline aimed at one printer), otherwise every online printer of that model you may use. A filament that would print on a nozzle of another size than the printer profile's is moved to the other side when that one has the right size. This applies to single-colour slices too, and to a plate mapped by hand in Bambu Studio: only the filaments on a nozzle of the wrong size move, the rest of that map stays. When neither nozzle has the profile's size, nothing moves, and the start check below stops the print. When several printers of the model call for different sides (one has 0.2 mm on the left, another on the right), nothing moves either: no one file suits both, and a job queued for **Any H2D** goes to the printer whose nozzles fit it.
+
+The Slice modal shows a **Nozzle** choice under each filament on an H2D or X2D:
+
+- **Auto** (the default) leaves it to Bambuddy. When the nozzle sizes decide the side, it shows it, for example `Auto: Right · 0.4 mm`; otherwise it reads just **Auto**, and Bambuddy keeps the side it plans from the loaded spools.
+- **Left** or **Right** prints that filament from that nozzle. A side you pick also replaces a map saved by hand in a Bambu Studio project.
+
+The sizes come from the same printers the slice reads: an archive's own printer for a re-slice, otherwise the online printers of the model. The modal warns when a filament's side has a nozzle of another size than the printer profile's on one of them, for example `Left: Farm H2D has a 0.2 mm nozzle there, the printer profile is for 0.4 mm.` Nothing is shown on the H2C, which fetches the nozzle each part needs from its rack. [Pipelines](slicer-pipelines.md) keep the choice.
+
+Printing checks each nozzle too: a sliced file that prints from a nozzle of another size than it was sliced for there is stopped before the upload, and a job queued for **Any H2D** only goes to a printer whose nozzles fit the sides the file prints from. See [Nozzle Size](print-queue.md#nozzle-size).
 
 ### Nozzle flow (Standard or High Flow)
 
@@ -342,7 +357,7 @@ Most Bambu printers take a Standard or a High Flow nozzle; the A1, A1 Mini and A
 
 The Slice modal shows a **Nozzle flow** choice below the printer profile, with one choice per nozzle on an H2D. It is preset from the first online printer of that model, by name, that reports its nozzle flow at the profile's nozzle size, and says which printer that was. H2-series printers and the P2S report it; an X1 or P1 does not, so pick the flow yourself there. Change it if you slice for a printer that is offline or has another nozzle fitted.
 
-A slice that does not name a flow (a pipeline run, or an API call) reads it the same way, from the target printer when there is one, and slices for Standard when no printer reports it. [The file's built-in settings](#slice-as-designed-keep-the-files-embedded-settings) keep the flow the file was saved with. The H2C changes nozzles during a print, so its flow is never read from the printer.
+A slice that does not name a flow (a pipeline run, or an API call) reads it the same way, from the target printer when there is one, and slices for Standard when no printer reports it. Only the nozzles the slice prints from need the profile's size: on an H2D with 0.2 mm on the left and 0.4 mm on the right, a 0.4 mm slice on the right takes the right nozzle's flow, and the left one keeps its own. [The file's built-in settings](#slice-as-designed-keep-the-files-embedded-settings) keep the flow the file was saved with. The H2C changes nozzles during a print, so its flow is never read from the printer.
 
 The slice endpoints also accept an optional `nozzle_volume_type`, one entry per nozzle of the printer profile, `Standard` or `High Flow` (for example `["High Flow"]`, or `["High Flow", "Standard"]` for the left and right nozzle of an H2D). The flow needs a sidecar image that supports it; an older one ignores it and slices for Standard.
 

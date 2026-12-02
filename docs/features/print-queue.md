@@ -1432,12 +1432,12 @@ Before a model-based job is given a printer, Bambuddy also checks that the spool
 
 A model-based job only goes to a printer whose nozzle fits the size the file was sliced for. A file sliced for 0.6 mm, queued for **Any A1**, goes to the A1 with the 0.6 mm nozzle and is never handed to one with 0.4 mm.
 
-- **Which nozzles count:** the nozzles the printer reports as mounted, and on a printer with a nozzle rack (H2C) the nozzles in the rack too, because the printer fetches one when the print starts. On a dual-nozzle printer one fitting nozzle is enough.
+- **Which nozzles count:** the nozzles the printer reports as mounted, and on a printer with a nozzle rack (H2C) the nozzles in the rack too, because the printer fetches one when the print starts. On a dual-nozzle printer (H2D, X2D) the nozzle on each side the file prints from has to fit: a file that prints on the left with a 0.4 mm nozzle does not go to an H2D with 0.2 mm on the left, even when its right nozzle is 0.4 mm ([#3814](https://github.com/maziggy/bambuddy/issues/3814)). A file that does not say which side each filament prints from is checked as before, one fitting nozzle being enough.
 - **Which size the file needs:** the nozzle diameter the slicer wrote into the 3MF. A file with several diameters is checked against the first one.
 - **Matching:** sizes within 0.05 mm of each other count as the same, so 0.2, 0.4, 0.6 and 0.8 mm never match each other.
 - **When something is unknown:** a file without a nozzle diameter, or a printer that hasn't reported its nozzles yet, counts as fitting. The job is then checked again right before the upload, as before.
 - **Printers that are off:** Bambuddy uses the nozzle the printer reported last. A printer whose last reported nozzle does not fit is not switched on with its Auto Power On plug. If you swapped the nozzle while it was off, switch it on once so it reports the new one.
-- **No printer fits:** the job waits with the reason `No A1 has a 0.6mm nozzle`, followed by each printer and its nozzle. It does not fail. Fit the matching nozzle on one of the printers and the job starts by itself on the next queue check, or edit the job and pick another printer or model, or cancel it.
+- **No printer fits:** the job waits with the reason `No A1 has a 0.6mm nozzle`, followed by each printer and its nozzle. For a dual-nozzle file it reads `No H2D has the nozzles the file prints with (left 0.4mm)`, followed by each printer and the side that does not fit. It does not fail. Fit the matching nozzle on one of the printers and the job starts by itself on the next queue check, or edit the job and pick another printer or model, or cancel it.
 - A job queued for one specific printer is checked as before: if the nozzle doesn't fit, it fails with a message naming both sizes.
 
 ### Filament Override
@@ -1546,6 +1546,8 @@ The waiting reason tells you exactly what's needed:
   its plug.
 - **No … has a …mm nozzle** (e.g. "No A1 has a 0.6mm nozzle: A1-1
   (0.4mm), A1-2 (0.4mm)"): none of the printers has a nozzle that fits the file.
+  A dual-nozzle file reads "No H2D has the nozzles the file prints with (left
+  0.4mm): H2D-1 (left 0.2mm)".
   Fit the matching nozzle, or edit the job — see [Nozzle Size](#nozzle-size).
   This reason only appears when no other printer could take the job; if a
   fitting printer is just busy, the job waits as **Busy**.

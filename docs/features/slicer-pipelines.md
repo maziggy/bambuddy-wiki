@@ -17,6 +17,7 @@ A **pipeline** is a named, reusable bundle that captures everything the Slice di
 - **Process profile** (e.g. `0.20mm Standard @BBL H2D`)
 - **One filament profile per AMS slot** (resolved against your imported / cloud / standard preset library)
 - **Bed type** (Cool Plate / Engineering Plate / Textured PEI / …)
+- **Nozzle per filament** on an H2D or X2D: Auto, Left or Right, as picked in the Slice dialog ([two nozzle sizes](slicer-api.md#two-nozzle-sizes-on-a-dual-nozzle-printer))
 - **Target** — either a specific printer, or a printer class (e.g. *any X1C*)
 - **Copies** — slice the file once, dispatch the resulting `.gcode.3mf` as N independent print queue items
 - **Fanout strategy** — when N > 1, how to distribute the copies across printers in the class
@@ -37,6 +38,8 @@ The fastest way to make one is to open the Slice dialog for any file:
 Your new pipeline appears under **Settings → Workflow → Slicer Pipelines** and is immediately available on every file's **Run with pipeline** menu.
 
 You can also create one from scratch in Settings, but starting from a real Slice dialog avoids re-picking the same triplet manually.
+
+On an H2D or X2D, the edit form in Settings also shows the **Nozzle** of each filament (Auto, Left or Right). A pipeline whose filament list changes and no longer fits its sides goes back to Auto.
 
 ---
 

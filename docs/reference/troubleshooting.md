@@ -1006,6 +1006,8 @@ These errors mean the file was sliced for a different nozzle diameter than the o
 
     A job queued for any printer of a model (**Any A1**, say) doesn't fail on a mismatch: it only goes to a printer whose nozzle fits, and waits while none does. See [Nozzle Size](../features/print-queue.md#nozzle-size).
 
+    On an H2D or X2D with two nozzle sizes, each side the file prints from is checked: *"File sliced to print with the left nozzle for 0.4mm, but the printer has 0.2mm on the left"*. Re-slice it; Bambuddy now slices on the side that has the profile's nozzle size, or pick the side in the Slice dialog ([two nozzle sizes](../features/slicer-api.md#two-nozzle-sizes-on-a-dual-nozzle-printer)).
+
 2. **Make the nozzle sizes agree.** Either re-slice the file for the nozzle that's installed, or install the nozzle the file was sliced for. Bambuddy filters filament and process profiles by the selected printer preset's nozzle size, so pick a printer preset whose name matches your installed nozzle (e.g. `… 0.6 nozzle`) when slicing.
 
 3. **Confirm the printer reports the right nozzle.** The printer card shows the detected nozzle diameter (e.g. "• 0.6mm") next to the model in expanded view. If it's wrong or missing after a nozzle swap, the printer firmware may not have re-detected it yet — power-cycle or re-home the printer so it re-reads the installed nozzle, then reconnect in Bambuddy.
