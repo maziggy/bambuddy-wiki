@@ -532,7 +532,7 @@ schema migrations run automatically on startup.
 The repository includes pre-built frontend files. To build from source:
 
 ```bash
-# Install Node.js 18+ first
+# Install Node.js 22.12+ first
 cd frontend
 npm install
 npm run build
