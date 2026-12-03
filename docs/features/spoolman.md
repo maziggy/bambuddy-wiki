@@ -207,7 +207,12 @@ AMS mapping from print start; without it, or when the printer's tray log doesn't
 fit a backup switch (a filament fed from the external spool, a tray two
 filaments share, a backup tray of another material or colour, a filament going
 back and forth between two trays), the filament is charged to its mapped slot in
-full and the log says why.
+full and the log says why. A slot whose spool was empty when the print started
+goes to its backup from the first layer: when the printer loads a tray during
+the print before any of the print's own, it is taken as the backup of the
+filament whose slot the log never names (with several, the one of its material
+and colour), charged that filament from the layer it was loaded, and not
+charged again from its remaining %.
 
 #### Disable AMS Estimated Weight Sync
 
