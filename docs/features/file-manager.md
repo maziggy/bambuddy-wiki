@@ -61,13 +61,86 @@ With the env var set, any user with `Settings → Update` permission can:
    within `BAMBUDDY_EXTERNAL_ROOTS`).
 3. Choose **Read-only** to prevent uploads to this folder (recommended
    for shared NAS mounts), or leave unchecked for read/write.
-4. Click **Add**. Bambuddy scans the folder and surfaces 3MFs, STLs,
+4. Leave **Show hidden and system files** unchecked unless you need
+   them; see [Hidden and system files](#hidden-and-system-files).
+5. Click **Add**. Bambuddy scans the folder and surfaces 3MFs, STLs,
    gcode, and image files.
 
 The folder appears in the sidebar with the :material-folder-network:
 icon and persists across restarts. Deleting an external folder from
 the UI only removes Bambuddy's index entry — the host files are not
 touched.
+
+A path directly inside an external folder that is already linked cannot
+be linked again under that folder: the outer folder's scan already adds
+it as a subfolder. Scan the outer folder instead.
+
+### Hidden and system files
+
+A NAS share carries the NAS's own housekeeping next to your files:
+Synology's `@eaDir` thumbnail folders and `#recycle` bin, QNAP's
+`@Recycle`, Windows' `$RECYCLE.BIN` and `Thumbs.db`, the `__MACOSX`
+folders left by extracted Finder archives. Bambuddy treats these names
+as **hidden files**, like dotfiles (names starting with `.`): unless the
+folder shows hidden files, a scan does not add them, and the File Manager
+does not list the ones already in the library.
+
+**The list** is global, under **Settings → General → File Manager →
+Hidden system files**:
+
+| Preset | Names |
+|--------|-------|
+| Synology DSM | `@eaDir`, `#recycle`, `#snapshot`, `@tmp` |
+| QNAP QTS | `@Recycle`, `@Recently-Snapshot`, `@__thumb` |
+| Windows | `$RECYCLE.BIN`, `System Volume Information`, `Thumbs.db`, `desktop.ini` |
+| macOS | `__MACOSX` |
+
+- All presets are on by default. Click a preset to turn it off; hover it
+  to see its names.
+- **Custom patterns** adds your own names, one per line, with `*` and `?`
+  wildcards (for example `*.bak` or `old_*`). A pattern matches a file or
+  folder **name** at any depth, in upper or lower case. It cannot contain
+  `/`, and it cannot hide ordinary files: a pattern that matches two or
+  more of `model.3mf`, `part.stl` and `Folder` (such as `*`, `*.*` or
+  `[!.]*`) is refused.
+- Dotfiles need no preset: they are always hidden. This also covers
+  TrueNAS (`.zfs`, `.recycle`), Unraid (`.Recycle.Bin`) and the other
+  macOS files (`.DS_Store`, `._*`).
+- Changes apply at once to the entries already in the library. Files
+  that were never added appear after the next scan of their folder.
+
+**Per folder**, **Show hidden and system files** indexes everything,
+dotfiles included. Set it when linking, or later from the folder's
+:material-dots-vertical: menu (**Show hidden and system files** /
+**Hide hidden and system files**) on the linked folder itself. The
+setting covers the whole tree below it. The menu entry needs the
+`settings:update` and `library:upload` permissions. **Show** rescans the
+folder right away, to add the hidden files it never indexed; **Hide**
+asks for confirmation first and needs no scan.
+
+!!! note "Hiding only hides"
+    Nothing is removed from the library when names become hidden, whether
+    through the list or the folder setting: the entries stay, with their
+    notes, photos, tags, archive links and queued jobs, and the File
+    Manager's folder tree, file lists, counts and library stats leave them
+    out. Showing them again brings them back as they were. Only files and
+    folders gone from disk are removed by a scan, as before. The files on
+    disk are never touched.
+
+A folder that was linked directly inside another external folder before
+this behaviour existed counts as that folder's subfolder: it follows the
+outer folder's setting and has no menu entry of its own.
+
+The API has the same controls:
+
+- `PATCH /api/v1/library/folders/{id}/external` with
+  `{"show_hidden": true}` or `false` on a linked folder (`settings:update`)
+  only sets the flag, for the folder and its whole tree. Entries already
+  in the library are shown or hidden at once; to add hidden files that
+  are not in the library yet, scan the folder afterwards with
+  `POST /api/v1/library/folders/{id}/scan` (`library:upload`).
+- `GET /api/v1/library/hidden-file-presets` lists the presets
+  (`settings:read`).
 
 ### External folders security stance
 
