@@ -73,6 +73,20 @@ It is hidden for jobs waiting behind a print on the same printer, jobs scheduled
 !!! note "Not a cumulative forecast"
     The ETA answers "if this started now, when is it done?" — it does not add up everything ahead of it in the queue. That is why it is hidden on jobs that cannot start yet rather than shown with a projected start time.
 
+### Sorting the Queue
+
+The menu in the queued section's header sorts the pending jobs, and the arrow button beside it flips the direction:
+
+| Sort | Order |
+|---|---|
+| **Sort by Position** | The queue order (the default) |
+| **Sort by Name** | Job name |
+| **Sort by Printer** | Printer name |
+| **Sort by Schedule** | Scheduled start time; jobs to start as soon as possible come first |
+| **Sort by Print Time** | How long each job prints, shortest first, or longest first with the arrow button. Jobs without a known print time come last either way ([#3823](https://github.com/maziggy/bambuddy/issues/3823)) |
+
+Sorting changes the view only, not the order the scheduler takes jobs in. With [Shortest Job First](#shortest-job-first-sjf) on, the list always shows the scheduler's order instead.
+
 ---
 
 ## :material-plus: Adding to Queue
@@ -430,6 +444,7 @@ Without protection, a long job could be postponed indefinitely as shorter jobs k
 
 - Print duration must be available in the 3MF metadata (the `prediction` field in `slice_info.config`)
 - Items without a known print time are sorted last
+- A job with [cross-model alternatives](#cross-model-alternatives) is ordered by its **shortest** version until a printer picks one, although its row shows the longest
 - SJF applies independently per printer — each printer's queue is sorted separately
 
 !!! tip "When to Use"
@@ -1635,6 +1650,8 @@ There is no AMS slot mapping on a cross-model job, exactly as there is none on a
 ### In the Queue
 
 A pending cross-model item shows **Any H2D / X1C**, naming every model it is waiting on, and is grouped under the same heading rather than filed under one of them. Its name comes from the first candidate, as `x1c.gcode.3mf +1 more`.
+
+Its print time is the **longest** of its versions until a printer picks one, the worst case, shown as **up to 9h 5m** when the versions take different times ([#3823](https://github.com/maziggy/bambuddy/issues/3823)). Hover it to see each model's time. That time counts in the queue's total, in **Sort by Print Time** and in its [ETA](#per-job-eta). Once a printer picks a version, the job shows that version's time.
 
 If it can't start, the waiting reason is given per model — for example `H2D: Busy: H2D-1; X1C: No matching material/color`. When every model is merely busy, that reads as a plain busy message and raises no notification, since nothing needs your attention.
 
