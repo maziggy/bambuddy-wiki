@@ -203,6 +203,15 @@ print runs. The picker appears in the print dialog above the print options; a
 job that would exceed the remaining budget is refused when you queue it, not
 when it reaches the printer.
 
+### Label
+
+A job can carry a label of your own, up to 100 characters, such as an order number ("Order #7652"). Type it in **Label** in the print dialog; **Edit** changes it, and [bulk edit](#bulk-edit-modal) sets or removes it on every selected job ([#3847](https://github.com/maziggy/bambuddy/issues/3847)).
+
+- The queue card shows the label next to the file name.
+- **Filter by label** above the queue shows only the jobs whose label contains what you type, on the Queue and History tabs.
+- **Duplicate**, and the runs an order queues later, keep the label.
+- When the job prints, the label becomes the note of that print. It shows with the print in the archive's run list, and the **Print Log** view on the Archives page finds the print by it.
+
 ### Print Options
 
 Configure printer settings for each queued print:
@@ -1197,6 +1206,7 @@ When items are selected, click **Edit Selected** to open the bulk edit modal:
 | Setting | Description |
 |---------|-------------|
 | **Printer** | Reassign all selected items to a different printer |
+| **Label** | Set one [label](#label) on all selected jobs, or remove it |
 | **Staged** | Toggle manual start (Queue Only) mode |
 | **Auto power off** | Toggle auto power off after print |
 | **Require previous success** | Toggle conditional execution: the job runs only if the last print on its printer succeeded. A job for any printer of a model passes over a printer whose last print failed and takes another; if the last print failed on every free one, it waits, and the queue shows **Resume after failure** for that model |
