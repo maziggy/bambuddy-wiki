@@ -1139,10 +1139,12 @@ saved URL, token, FPS setting, rotation, and status display during renewal.
 Recovery is disabled in status-only mode (`camera=false`).
 
 Healthy connections are renewed too. The old connection is closed a moment
-before the new one opens, so the picture blinks briefly; leaving it open would
-pile up one connection per minute in the browser source, and a USB camera
-serves only one reader. A renewal joins the camera stream Bambuddy already has
-open for the printer and shows the latest frame at once. Renewal can't bring back a printer that
+before the new one opens: leaving it open would pile up one connection per
+minute in the browser source, and a USB camera serves only one reader. The last
+frame stays on screen until the new connection shows one, so the renewal is not
+visible (at most 10 seconds; a connection that fails shows no old frame). Cam
+Wall tiles renew their streams the same way. A renewal joins the camera stream
+Bambuddy already has open for the printer. Renewal can't bring back a printer that
 is offline or whose camera has stopped: the overlay picks the picture up again
 once the printer sends frames.
 
