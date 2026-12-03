@@ -1636,11 +1636,13 @@ There is no AMS slot mapping on a cross-model job, exactly as there is none on a
 
 A pending cross-model item shows **Any H2D / X1C**, naming every model it is waiting on, and is grouped under the same heading rather than filed under one of them. Its name comes from the first candidate, as `x1c.gcode.3mf +1 more`.
 
+The card shows the plate and the filament colours the job will print, including the overrides you chose. When the alternatives differ, it shows them per model, as `H2D · Plate 2: PLA · Red` and `X1C: PETG · Blue` ([#3846](https://github.com/maziggy/bambuddy/issues/3846)).
+
 If it can't start, the waiting reason is given per model — for example `H2D: Busy: H2D-1; X1C: No matching material/color`. When every model is merely busy, that reads as a plain busy message and raises no notification, since nothing needs your attention.
 
 ### Editing a Queued Job
 
-Opening **Edit** on a cross-model item shows its alternatives read-only. You can still change the schedule, quantity and print options; you cannot assign a specific printer or narrow it to one model, and the API refuses both.
+Opening **Edit** on a cross-model item shows its alternatives read-only, each with its plate and filament colours. You can still change the schedule, quantity and print options; you cannot assign a specific printer or narrow it to one model, and the API refuses both.
 
 That's deliberate: a queue item that had both alternatives *and* an assigned printer would dispatch down the fixed-printer path, which has no file to send. To change the candidate set, cancel the item and queue it again.
 
