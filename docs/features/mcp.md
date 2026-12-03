@@ -81,11 +81,12 @@ Two extra tools give a compact picture, and are the best place for an assistant 
 Some routes never become tools, whatever the key:
 
 - sign-in, users, groups, API keys and connected apps
+- signing in to or out of another service (Bambu Cloud, Orca Cloud, 3DFP), and any route that takes a password or token
 - administrator-only routes (API keys can never use them anyway)
 - the webhook endpoints and the SpoolBuddy and slicer device protocols
 - file uploads and live camera streams
 - routes that return a file: archive, library and printer file downloads, timelapses, photos and thumbnails, CSV and project exports, label PDFs
-- routes that hand out a token or a link: slicer and media download tokens, the Bambu Cloud token
+- routes that hand out a token or a link: slicer and media download tokens, printer file download jobs, the Bambu Cloud token
 - the `GET` form of a route that changes something (the camera stop route also answers `GET` for browsers; only its `POST` is a tool)
 - backups, updates, support bundles and system administration
 
