@@ -1607,7 +1607,7 @@ When the files hold several plates, which plate runs depends on whether the vers
 
 With several plates ticked, each plate has its own filament override panel, and its overrides go with that plate's job. The panels describe the plates of the version listed first when the dialog opened (reordering the list does not change that), and an override applies to that plate of every version. The check for filaments your group may not print covers every ticked plate, so **Print** stays disabled while any of them uses one.
 
-If the queue refuses one of the plates, the plates queued before it leave the grid and the dialog stays open, so pressing **Print** again queues only the rest, into the same batch.
+If the queue refuses a plate, the other plates are still queued and the message names the refused plate, or says how many went in. The dialog stays open: the plates that were queued leave the grid and are never sent again, so pressing **Print** again queues only the rest, into the same batch. The batch only lists the plates actually queued, so a plate you give up on is not left owing.
 
 ### Rules
 
