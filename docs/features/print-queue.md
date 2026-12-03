@@ -1567,12 +1567,15 @@ The waiting reason tells you exactly what's needed:
   printer back when it is held, so **Start** lets the queue choose among all
   printers of that model again.
 
-### Compatibility Warnings
+### Printer Model Compatibility
 
-When queuing to a specific printer that doesn't match the sliced model:
+A sliced file holds G-code for the printer model it was sliced for, and a printer runs whatever G-code it is sent: an A1's filament changes drive a P1S's toolhead into its frame. So a file only goes to a printer that can run it, whether the job names one printer or **Any \<model\>**:
 
-- A warning shows "File was sliced for X1C, but printing on P1S"
-- This helps avoid issues from mismatched print profiles
+- **Same model, or the X1/P1 family:** an X1C, X1E, X1, P1S or P1P file runs on any of those. A specific printer of another model in that family shows a warning, such as "File was sliced for X1C, but printing on P1S", and prints.
+- **Any other model:** refused. In the printer picker such printers are marked **incompatible with \<model\> G-code** and can't be picked; **Select all** leaves them out. A printer already picked (or the one the dialog was opened for) shows the reason in red, and **Print** stays off. Re-slice the file for that printer to print it there.
+- **A file that doesn't say which printer it was sliced for** is never blocked.
+
+The API refuses the same jobs with a 400 (`POST /queue/`, editing a job, moving several jobs, **Add to Queue** from the File Manager, the queue webhook). A job that already names such a printer, from before this check or from a virtual printer or pipeline, waits with **File was sliced for \<model\>, which is not compatible with \<printer model\>**: move it to a compatible printer and it starts.
 
 !!! tip "Print Farm Load Balancing"
     Model-based assignment is ideal for print farms with multiple identical printers. Queue prints to "Any X1C" and let Bambuddy distribute work automatically.
