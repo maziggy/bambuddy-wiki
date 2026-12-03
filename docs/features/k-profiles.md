@@ -29,7 +29,8 @@ Bambuddy stores K-profiles per:
 
 - **Printer** - Each printer has its own values
 - **Filament** - Different K per material
-- **Nozzle** - Values vary by nozzle size
+- **Nozzle** - Values vary by nozzle size, and by nozzle type where the printer reports one
+- **Rack nozzle** - On an H3C or P3C, each profile belongs to one nozzle of the rack
 
 ---
 
@@ -51,7 +52,8 @@ Pull current K-profiles from your printer:
 | **Material** | Filament type |
 | **K-factor** | Pressure advance value |
 | **Nozzle** | Nozzle diameter |
-| **Flow type** | High Flow or Standard — only on printers that report it |
+| **Flow type** | Standard, High Flow, TPU High Flow, TPU 2.85 mm or E3D High Flow — only on printers that report it |
+| **Rack nozzle** | The nozzle number the profile is filed under — H3C and P3C only |
 | **Notes** | Any stored notes |
 
 !!! note "Flow type on printers that don't report it"
@@ -72,6 +74,24 @@ Pull current K-profiles from your printer:
     which are sold with a single nozzle variant. Every other model, including
     the single-nozzle P1P, P1S, P2S, X1, X1 Carbon, X1E and H2S, offers both
     Standard and High Flow.
+
+!!! note "H3C and P3C: profiles belong to a rack nozzle"
+
+    An H3C or P3C keeps each calibration under the one rack nozzle it was
+    measured on. The list shows that nozzle's number on each profile
+    (**Nozzle 3**), as Bambu Studio does.
+
+    - **Add K-Profile** asks which nozzle the profile is for and takes the
+      size and flow type from it. Add and Import stay disabled until the
+      printer has listed its nozzles.
+    - An edit, a copy, a delete, an export and the Git backup keep a profile
+      under its nozzle.
+    - An import keeps the nozzle only when the file's nozzle serial is one of
+      this printer's own; a file from another printer is imported under no
+      nozzle.
+
+    A TPU nozzle is a flow type of its own (**TPU High Flow**, **TPU 2.85 mm**),
+    so a Standard nozzle's profile of the same size is not offered for it.
 
 ---
 
@@ -128,7 +148,7 @@ Send K-profiles to your printer:
 1. Click **Add K-Profile**
 2. Pick the filament
 3. Enter K-factor value
-4. Select nozzle size
+4. Select nozzle size (on an H3C or P3C, select the rack nozzle instead)
 5. Add notes if desired
 6. Click **Save**
 

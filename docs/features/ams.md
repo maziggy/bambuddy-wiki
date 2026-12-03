@@ -159,6 +159,8 @@ This filtering reduces clutter and prevents accidentally selecting a preset inte
 
 The picker also filters by the **nozzle diameter actually installed** on the printer, not a fixed 0.4 mm. If you have a 0.6 mm nozzle fitted, you'll see the 0.6 mm profiles for your trays; on a dual-nozzle H2D each AMS shows the profiles for the nozzle that feeds it. Configuring a slot with a profile that doesn't match the installed nozzle is what causes the printer to reject a print with *"Failed to get AMS mapping table"* — see [Troubleshooting](../reference/troubleshooting.md#nozzle-size-mismatch).
 
+On an **H3C** or **P3C** every AMS slot and every external input feeds one nozzle of its own (slot 4 feeds nozzle 4), and the nozzles in the rack can differ in size and type. The dialog uses that slot's nozzle, whichever one is on the toolhead, and shows it next to the K profile label, for example *Nozzle 4 · 0.6 mm HF*. A spool assignment or a tag read uses the slot's own nozzle as well.
+
 #### Which K Profiles Are Offered
 
 The **K Profile (Pressure Advance)** dropdown lists the calibrations stored on the printer itself, narrowed to the ones that suit the filament preset you picked above it. A profile is offered when either of these holds:
@@ -174,6 +176,11 @@ Below those, **Other K profiles on this printer** lists everything else the prin
     If the dropdown is empty, the printer has no calibrations for the installed nozzle diameter. Run a Flow Dynamics calibration, or add one from [K-Profiles](k-profiles.md).
 
     On a dual-nozzle printer the list is narrowed to the hotend the slot feeds, but only when the printer files its calibrations that way. When it files one profile per filament instead -- both AMS units pointing at the same entries -- every profile is offered on both sides.
+
+!!! note "H3C and P3C: one calibration per rack nozzle"
+    These printers file each calibration under the one rack nozzle it was measured on. The first group lists the profiles of the slot's own nozzle, and each option ends with its nozzle number (*· Nozzle 4*). Profiles of the other nozzles are under **Other K profiles on this printer**, numbered the same way, so two 0.4 mm nozzles' profiles of one filament can be told apart.
+
+    A spool remembers the profile you chose together with the nozzle it was chosen for. Moved to a slot on another nozzle, it does not take that profile along: choose one there and it is remembered for that nozzle.
 
 #### Pre-Population for Configured Slots
 
