@@ -911,6 +911,18 @@ This works alongside keep-warm: if the chamber stayed at temperature the whole t
 !!! note
     Chamber history is in-memory and resets when the container restarts. The first print after a restart always runs the full configured soak as a conservative baseline. Readings also have to be current: if a printer stopped reporting, the time since its last reading is never credited, because the chamber may have cooled unobserved.
 
+### Following a preheat
+
+While a job heats its printer, Bambuddy shows it instead of the print before it:
+
+- **Printer card:** **Preheating** with the job, the bed and chamber temperature against their targets, then **Heat soak** with the time left. The bar follows the temperature it waits for (the chamber where the printer has a sensor, else the bed), then the soak. The small card shows the stage and the time left.
+- **Queue:** the job's badge reads **Preheating** or **Heat soak**, the row says **Preheating on \<printer\>** or **Heat soak on \<printer\> · 3:12 left**, and its ETA counts the rest of the wait (the soak left, or the whole soak while it still heats).
+- **Cam Wall:** the tile's chip reads **Preheating** or **Heat soak**, with the time left in the full overlay. A kiosk wall shows the stage too, without the job's name.
+
+**Start now** (on the card and the queue row) ends the wait and sends the job at once, at whatever temperature the printer has reached. It needs the same right as starting the job; cancelling the job stays where it was.
+
+When the **Max wait** ends the warm-up before the targets are reached, the card says so during the heat soak that follows (*Chamber reached 41 of 45 °C, starting anyway*, or the bed when that is what fell short), and once the job is sent it keeps a note in the queue and its history: *Preheat stopped waiting after 15 min: chamber 41 of 45 °C, sent anyway*.
+
 ### Tips
 
 - Keep the soak short for printers in the **chamber sensor only** tier (X1C / P2S / P3C): the bed warms the chamber slowly, so most of your "real" soak time is already happening during the max-wait phase. 300 s on top is usually plenty.
@@ -1575,7 +1587,7 @@ A sliced file holds G-code for the printer model it was sliced for, and a printe
 - **Any other model:** refused. In the printer picker such printers are marked **incompatible with \<model\> G-code** and can't be picked; **Select all** leaves them out. A printer already picked (or the one the dialog was opened for) shows the reason in red, and **Print** stays off. Re-slice the file for that printer to print it there.
 - **A file that doesn't say which printer it was sliced for** is never blocked.
 
-The API refuses the same jobs with a 400 (`POST /queue/`, editing a job, moving several jobs, **Add to Queue** from the File Manager, the queue webhook). A job that already names such a printer, from before this check or from a virtual printer or pipeline, waits with **File was sliced for \<model\>, which is not compatible with \<printer model\>**: move it to a compatible printer and it starts.
+The API refuses the same jobs with a 400 (`POST /queue/`, editing a job, the queue webhook). Moving several jobs at once leaves the ones the new printer can't run where they are and counts them as skipped; **Add to Queue** from the File Manager lists them as not added. A job that already names such a printer, from before this check or from a virtual printer or pipeline, waits with **File was sliced for \<model\>, which is not compatible with \<printer model\>**: move it to a compatible printer and it starts.
 
 !!! tip "Print Farm Load Balancing"
     Model-based assignment is ideal for print farms with multiple identical printers. Queue prints to "Any X1C" and let Bambuddy distribute work automatically.
