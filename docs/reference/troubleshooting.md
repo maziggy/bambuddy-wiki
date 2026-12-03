@@ -1089,6 +1089,8 @@ Print routes do not show the address in the error, for privacy. The **Test print
 
 The tape in the printer is not the tape in **Loaded tape**. Change the setting, or load the right tape. Roll labels must use the same tape width as the setting, or the Print button stays off.
 
+It also appears when continuous tape and DK-11201 die-cut labels are mixed up, even at the same 29 mm width, for example "The printer has 29 mm continuous tape loaded, the settings say 29 × 90 mm". Load the roll that matches **Loaded tape**, or choose the other media there.
+
 ### "Label printer reports: cover open" (or "no tape loaded", "end of tape", "cutter jam")
 
 The printer reported a fault. Close the cover, load tape, or clear the cutter, then print again. The printer may also say "wrong tape loaded", "tape cannot be fed", "printer buffer full" or "fan motor error".

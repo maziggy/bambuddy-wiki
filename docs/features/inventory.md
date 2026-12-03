@@ -1073,9 +1073,9 @@ Labels print in black and white, whatever the **Monochrome** option says. The bu
 
 The button is off, with a hint under it, when:
 
-- the label size is not the roll format, or the tape differs from the printer's tape. Sheet templates cannot be printed on a roll printer
+- the label size is not the roll format, or the media size differs from the printer's media. The hint names the media to choose. Sheet templates cannot be printed on a roll printer
 - more than **100 labels** are selected
-- the labels need more than **4000 mm** of tape in total (labels × length)
+- the labels need more than **4000 mm** of tape in total (labels × length). A DK-11201 die-cut label counts as 90 mm, so at most 44 fit in one print
 
 **Per spool.** The printer icon on a spool opens the same picker with that spool selected. Click **Print on label printer** there.
 
@@ -1329,8 +1329,7 @@ For DK-11201 labels, load the die-cut roll instead and choose **29 × 90 mm die-
 | **Test label sent. Printer answered: 50 mm continuous tape** | It worked, and the printer reported the tape it has. Check that it is the tape you chose |
 | **Test label sent.** | It worked. This printer sent no status, so Bambuddy could not read the tape. It prints anyway |
 | **Printer reports: …** | The printer reported a problem, for example **cover open** or **no tape loaded**. Fix it and try again |
-| **The printer has 62 mm tape loaded, the settings say 50 mm** | **Loaded tape** does not match the tape in the printer. Change one of them |
-| **Media type or die-cut length mismatch** | The loaded media does not match the selected type or length. Check the roll and the **Loaded tape** setting |
+| **The printer has 62 mm tape loaded, the settings say 50 mm** | The loaded media does not match **Loaded tape**: another width, continuous tape instead of DK-11201 or the other way round, or die-cut labels of another length. Change one of them |
 | **Label printer not reachable at …** | Bambuddy cannot connect. See [Troubleshooting](../reference/troubleshooting.md#label-printer-issues) |
 
 The test label shows "Bambuddy test label", the tape, the model and the date. It prints on the media you chose, using a short section of continuous tape or one fixed-size die-cut label.
