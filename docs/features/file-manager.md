@@ -333,6 +333,35 @@ Because tags are cross-cutting, the folder you have selected is **ignored** whil
 
 ---
 
+## :material-printer-3d: Files from a Virtual Printer
+
+A [virtual printer](virtual-printer.md) in **File Manager**, **Review** or **Queue** mode stores what the slicer sends in the File Manager, not in the archive. An archive is only made when a file is printed.
+
+**Which folder.** Each virtual printer has a **File Manager folder** setting on its card in **Settings → Virtual Printer**. By default it is the top-level folder **Virtual Printer**, which Bambuddy creates when the first file arrives and shares with everyone. Pick another folder to keep one virtual printer's files apart; external folders are not offered. If the chosen folder is deleted, files go to the shared folder again.
+
+**The same file again.** A file sent again under the same name into the same folder is the file already there, so sending a plate twice doesn't leave two copies (in Queue mode each send still makes its own job). A file someone put there by hand is never taken over, and neither is another user's.
+
+**Who owns it.** A file sent with a user's [personal access code](virtual-printer.md#connecting-a-slicer-as-a-user) belongs to that user, and so does the queue job made from it. A file sent with the virtual printer's own code has no owner.
+
+**Queue mode.** The queue job prints the File Manager file. With **Remove from File Manager once it prints** switched on for the virtual printer, the file leaves the File Manager when its print starts and the archive keeps its own copy; such an upload is always stored as its own file, so removing it never touches another job's.
+
+### Pending uploads (Review mode)
+
+A virtual printer in **Review** mode holds each file back. The File Manager page then shows **Pending uploads (N)** at the top, and the **File Manager** entry in the sidebar carries a badge with the count.
+
+For each upload you can set **Tags**, **Notes** and a **Project**, then:
+
+- **Add to File Manager** — stores it in the virtual printer's File Manager folder, with the tags, notes and project you set. The file keeps its sender as owner.
+- **Discard** — deletes it. This cannot be undone.
+
+**Add all** and **Discard all** do the same for every pending upload.
+
+| You need | For |
+|---|---|
+| **queue:read_all** (all uploads) or **queue:read_own** (your own) | seeing pending uploads |
+| **queue:create** and **library:upload** | adding to the File Manager |
+| **queue:delete_all** | discarding |
+
 ## :material-tray-arrow-down: Drag-and-Drop Upload
 
 Drop files anywhere on the File Manager page to start uploading — no need to open the upload modal first. The file picker still lives behind the **Upload Files** toolbar button if you prefer that flow, but the page-wide drop zone shortcuts the same modal: a full-screen overlay appears once you drag a file over the page, and on release the upload modal opens pre-populated with the dropped files.

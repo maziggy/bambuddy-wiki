@@ -187,7 +187,7 @@ restore, firmware installs). The ten toggles you can set on a key are:
     as an upload from before authentication was on, needs an `_all`
     permission; the one exception, as for the person, is starting a waiting
     queue job without an owner (a [virtual printer](virtual-printer.md)
-    upload), which makes it the key owner's job. Before Bambuddy 1.2.6 such a
+    upload sent with the VP's own access code), which makes it the key owner's job. Before Bambuddy 1.2.6 such a
     key was refused outright with
     `403 API key owner does not have 'library:delete_all' permission`.
 

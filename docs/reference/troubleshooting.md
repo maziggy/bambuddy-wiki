@@ -911,16 +911,22 @@ See the [Virtual Printer guide](../features/virtual-printer.md#live-target-print
 
 ### Slicer camera shows "LAN connection failed"
 
-Camera streaming requires the VP's **access code to match the target printer's** LAN access code. The slicer authenticates the camera RTSPS stream with the access code stored in its profile, and that auth happens against the real printer. Fix:
+In File Manager, Review and Queue mode, the slicer's camera view goes through Bambuddy's camera bridge, which signs in to the target printer with the printer's own code. Check:
 
-1. Settings → Virtual Printer → set the VP's access code equal to the target printer's LAN access code (Settings → Printers shows the printer's code)
-2. Re-add the VP in Bambu Studio / Orca Slicer so it picks up the new code
+1. **A target printer is set** on the virtual printer. Without one there is no camera to show.
+2. **The camera port is reachable** from the slicer: 322/tcp for X1, X2, H2 and P2 targets, 6000/tcp for A1 and P1 targets (firewall, Docker port mapping).
+3. **The slicer uses the current code.** A VP with a target takes the printer's access code, read-only, and changing the target changes it. If you bound the VP before that, re-add it in Bambu Studio / OrcaSlicer.
+4. **With a personal access code**, the user needs the **camera:view** permission.
 
-MQTT and FTP work either way — only the camera path needs the access codes to match.
+In Proxy mode the camera is passed through to the printer as it is; check that the printer's own LAN live view works.
 
 ### Slicer can't find the Virtual Printer
 
 See [Slicer Can't Find or Connect to Virtual Printer](../features/virtual-printer.md#slicer-cant-find-or-connect-to-virtual-printer) in the Virtual Printer guide — covers SSDP, bind ports (3000/3002), TLS certificate, and cross-subnet setups.
+
+### Slicer reports "code=-1" when connecting to the Virtual Printer
+
+`Connect <printer name> failed! [SN:<###>, code=-1]` means the slicer refused the TLS connection: it doesn't have this Bambuddy's certificate in its `printer.cer` (never added, or removed by a slicer update), or the computer's clock is wrong. Add the certificate with the [certificate script](../features/virtual-printer.md#the-easy-way-the-certificate-script) from **Settings → Virtual Printer** or the **Connect slicer** page, check the clock, and restart the slicer. Details: [TLS Connection Failed / Error -1](../features/virtual-printer.md#tls-connection-failed-error-1).
 
 ### Print uploads fail at ~10% ("Failed to send") in Docker bridge mode
 
@@ -957,7 +963,7 @@ See [Docker (macOS / Windows)](../features/virtual-printer.md#docker-macos-windo
 
 ### Uploads to the VP arrive corrupt / the real printer can't start the job
 
-If files sent to a Virtual Printer are archived and queued but the physical printer then fails to parse or start them — and the received `.gcode.3mf` is smaller than what the slicer exported (often ending at an exact multiple of 4096 bytes) — your server is likely running under **uvloop**, whose SSL layer can silently drop the tail of an upload on slow storage (e.g. a microSD / eMMC on an SBC).
+If files sent to a Virtual Printer are stored in the File Manager (and queued) but the physical printer then fails to parse or start them — and the received `.gcode.3mf` is smaller than what the slicer exported (often ending at an exact multiple of 4096 bytes) — your server is likely running under **uvloop**, whose SSL layer can silently drop the tail of an upload on slow storage (e.g. a microSD / eMMC on an SBC).
 
 **Fix:** launch uvicorn with `--loop asyncio`. The Docker image already does this; native installs must add it to the run command / service unit:
 

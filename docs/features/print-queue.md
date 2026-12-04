@@ -93,7 +93,8 @@ It is hidden for jobs waiting behind a print on the same printer, jobs scheduled
 2. Select sliced files (`.gcode` or `.gcode.3mf`)
 3. Click **Print** in the toolbar or context menu
 4. Choose the target printer, plate, dispatch option, and any filament mapping
-5. Files are archived and queued automatically
+5. The files are queued; each print makes its archive when it starts
+
 ### From Queue Page
 
 1. Go to **Queue** page
@@ -104,7 +105,11 @@ It is hidden for jobs waiting behind a print on the same printer, jobs scheduled
 
 ### From Virtual Printer
 
-When a virtual printer is set to **Print Queue** mode, prints sent from your slicer are automatically archived and added to the queue. The virtual printer's **Auto-dispatch** setting controls what happens next:
+When a virtual printer is set to **Queue** mode, a file sent from your slicer is stored in the virtual printer's File Manager folder and a queue job is made from it. The archive is made when the job prints. The job goes to the virtual printer's **Target Printer**, or, with **Any available &lt;model&gt;**, to the first free printer of that model.
+
+A file sent with a user's [personal access code](virtual-printer.md#connecting-a-slicer-as-a-user) makes a job owned by that user, and the [review gate](authentication.md#jobs-that-wait-for-review) applies to it like to any job they add. With **Remove from File Manager once it prints**, the file leaves the File Manager when its print starts; the archive keeps a copy.
+
+The virtual printer's **Auto-dispatch** setting controls what happens next:
 
 - **Enabled** (default): Incoming prints start automatically when a printer is available
 - **Disabled**: Prints are added to the queue but require manual dispatch

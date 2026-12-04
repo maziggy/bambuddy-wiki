@@ -105,9 +105,25 @@ Without **Print Without Review** (`queue:start_unreviewed`), a user can still qu
 
 To set it up, create a group for the students with `queue:create` and the "own" queue permissions, and leave **Print Without Review** off. Give the staff `queue:update_all`. Combined with "own" read permissions, students only see their own jobs and files.
 
-It applies to every way a job is queued: the print dialog, the file manager, more runs of a batch, pipelines, API keys and the webhook. A key queues like its owner, and a key whose owner needs review can't start waiting jobs through the webhook.
+It applies to every way a job is queued: the print dialog, the file manager, more runs of a batch, pipelines, API keys, the webhook and virtual printers in Queue mode reached with a [personal access code](#personal-access-codes-for-slicers). A key queues like its owner, and a key whose owner needs review can't start waiting jobs through the webhook.
 
 Administrators and the Operators group have the permission. On upgrade, every group that could queue, start or run jobs was given it once, so nothing changes until you take it away from a group. Groups you create afterwards don't have it until you tick it.
+
+### Personal Access Codes for Slicers
+
+With authentication on, every user has a personal 8-digit access code for [virtual printers](virtual-printer.md#connecting-a-slicer-as-a-user). Binding a virtual printer in Bambu Studio or OrcaSlicer with it signs the slicer in as that user: files they send belong to them, queue jobs made from them are theirs (so the review gate, printer access and filament access apply), and the File Manager shows the files as theirs.
+
+The code is checked at every sign-in, so it stops working as soon as the user loses a permission it needs:
+
+| Needed | When |
+|---|---|
+| an active account and **library:upload** | always |
+| **queue:create** | the virtual printer is in Queue mode |
+| **printers:read** and access to the printer | the virtual printer has a target printer |
+| **printers:control** | for the slicer's commands (stop, pause, AMS) to reach the target printer |
+| **camera:view** | for the slicer's camera view |
+
+Personal codes don't work in Proxy mode, which signs in with the real printer's code. Users see and replace their code under **Connect slicer** in the account menu, or in **Settings → Virtual Printer**. Five wrong codes within a minute from one address block further sign-ins from it for the rest of that minute.
 
 ### Printer Access
 
@@ -327,7 +343,7 @@ If Bambuddy, or its database, isn't answering when a page loads, a browser with 
 
 Any authenticated user can change their own password:
 
-1. Click the **account icon** (the person) in the sidebar footer, next to logout, and choose **Change Password**
+1. Click the **account icon** (the person) in the sidebar footer, next to logout, and choose **Change Password** (the same menu holds **Connect slicer**, for [personal access codes](#personal-access-codes-for-slicers))
 2. Enter your current password
 3. Enter your new password
 4. Confirm the new password
