@@ -22,7 +22,7 @@ A **pipeline** is a named, reusable bundle that captures everything the Slice di
 - **Copies** — slice the file once, dispatch the resulting `.gcode.3mf` as N independent print queue items
 - **Fanout strategy** — when N > 1, how to distribute the copies across printers in the class
 
-Pipelines live under **Settings → Workflow → Slicer Pipelines** for editing, and on the **Print Queue → Pipelines** tab for the live runs dashboard.
+Pipelines live under **Settings → Workflow → Slicer & Pipelines** for editing, and on the **Print Queue → Pipelines** tab for the live runs dashboard.
 
 ---
 
@@ -35,7 +35,7 @@ The fastest way to make one is to open the Slice dialog for any file:
 3. Give the pipeline a name (e.g. `H2D — PETG-CF 0.4mm`)
 4. Confirm
 
-Your new pipeline appears under **Settings → Workflow → Slicer Pipelines** and is immediately available on every file's **Run with pipeline** menu.
+Your new pipeline appears under **Settings → Workflow → Slicer & Pipelines** and is immediately available on every file's **Run with pipeline** menu.
 
 You can also create one from scratch in Settings, but starting from a real Slice dialog avoids re-picking the same triplet manually.
 
@@ -158,7 +158,7 @@ See [API Keys](api-keys.md#available-permissions) for the toggle list.
 
 | Path | Purpose |
 |------|---------|
-| **Settings → Workflow → Slicer Pipelines** | Manage the pipeline catalogue (create / edit / delete / inspect) |
+| **Settings → Workflow → Slicer & Pipelines** | Manage the pipeline catalogue (create / edit / delete / inspect) |
 | **Print Queue → Pipelines** | Live runs dashboard (filter / expand / cancel / retry / clear) |
 | **File Manager → ⋮ → Run with pipeline** | Apply a pipeline to a library file |
 | **Archives → ⋮ → Reprint with pipeline** | Re-run a pipeline against a previously-archived 3MF |

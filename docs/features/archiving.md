@@ -270,7 +270,7 @@ Each archive card has action buttons at the bottom for quick access:
 | Button | Description |
 |--------|-------------|
 | **Print** | Open the print modal to choose ASAP, Queue, Schedule |
-| :material-open-in-new: | Open in Slicer (Bambu Studio or OrcaSlicer — set via **Settings → Workflow → Slicer → Open in Slicer**, which can differ from the API slicer) |
+| :material-open-in-new: | Open in Slicer (Bambu Studio or OrcaSlicer — set via **Settings → Workflow → Slicer & Pipelines → Slicer → Open in Slicer**, which can differ from the API slicer) |
 | :material-web: | Open external link (if set) |
 | :material-cube-outline: | 3D Preview |
 | :material-download: | Download 3MF file |
@@ -324,7 +324,7 @@ A print the printer reports as *Completed* can still be scrap — warped, out of
 ### Opting In
 
 - **Per print**: in the print dialog under *Print Options*, enable **Ask for Outcome**. The flag travels with the queue item and sticks to the archive, so a reprint of that archive asks again.
-- **Global default**: *Settings → Workflow → Queue & Dispatch → Default Print Options → Ask for Outcome* pre-sets the toggle for new prints. Off by default — nothing changes unless you opt in.
+- **Global default**: *Settings → Workflow → Printing → Default Print Options → Ask for Outcome* pre-sets the toggle for new prints. Off by default — nothing changes unless you opt in.
 - **Prints Bambuddy did not start**: a print started at the printer, in Bambu Studio or in the Handy app has no queue item to carry the flag, so it is never asked about — unless *Also ask for prints started outside Bambuddy* (in the same card) is on, which gives those archives the same prompt. Also off by default, and it never overrides a queue item that has *Ask for Outcome* switched off.
 
 ### Answering

@@ -246,7 +246,7 @@ The print dialog also has a **Clears plate automatically** switch next to **Ask 
 
 You can change the default values for print options so that every new print dialog starts with your preferred settings. Individual prints can still be overridden as needed.
 
-1. Go to **Settings → Workflow**
+1. Go to **Settings → Workflow → Printing**
 2. Set the defaults for each option:
 
 | Setting | Description | Type | Factory Default |
@@ -452,7 +452,7 @@ By default a job whose filament is not loaded is held (or staged for a manual st
 
 ### The Setting
 
-**Settings → Workflow → Queue & Dispatch → Loaded Filament First**
+**Settings → Workflow → Filament Matching → Loaded Filament First**
 
 | Setting | Default | Description |
 |---------|:-------:|-------------|
@@ -541,7 +541,7 @@ The AMS notices a spool you put in while it prints, but it does not read the spo
 
 ### The Setting
 
-**Settings → Workflow → Queue & Dispatch → Read New AMS Spools Before a Job**
+**Settings → Workflow → Filament Matching → Read New AMS Spools Before a Job**
 
 | Setting | Default | Description |
 |---------|:-------:|-------------|
@@ -581,7 +581,7 @@ Inject custom G-code at the start and/or end of prints for third-party bed-clear
 
 ### Configuring Snippets
 
-1. Go to **Settings → Workflow**
+1. Go to **Settings → Workflow → Printing**
 2. Find the **G-code Injection** card
 3. For each printer model you use, enter:
     - **Start G-code** — injected at the end of the printer's startup block, immediately before the first print move (matches where a slicer-side custom-start-gcode would land)
@@ -749,7 +749,7 @@ Bambuddy waits between the FTP upload and the `start_print` command, so the heat
 
 ### Global defaults
 
-Settings → **Workflow** → **Queue & Dispatch** → **Preheat & Heat Soak** card.
+Settings → **Workflow** → **Printing** → **Preheat & Heat Soak** card.
 
 | Setting | Default | Range | Purpose |
 |---------|--------:|-------|---------|
@@ -857,7 +857,7 @@ If the printer drops MQTT during the wait, the stage exits gracefully and the no
 
 When running back-to-back prints that require chamber heating, the chamber can cool during the bed-clearing window between jobs — triggering a full re-soak on the next print even though the chamber was still hot.
 
-Enable **Keep bed warm between prints** (Settings → **Workflow** → **Queue & Dispatch** → **Preheat & Heat Soak** card) to prevent this. While a printer sits in FINISH state awaiting plate-clear confirmation, Bambuddy holds the bed hot so the chamber stays warm.
+Enable **Keep bed warm between prints** (Settings → **Workflow** → **Printing** → **Preheat & Heat Soak** card) to prevent this. While a printer sits in FINISH state awaiting plate-clear confirmation, Bambuddy holds the bed hot so the chamber stays warm.
 
 The hold works on any printer. On one that reports a chamber temperature it also pays off directly, because [smart soak reduction](#smart-soak-reduction-via-chamber-history) can then credit the time the chamber spent warm against the next print's soak. Without a chamber sensor there is nothing to measure, so the next print still runs its full configured soak — the hold keeps the chamber warmer than it would otherwise be, but you have to shorten the soak yourself to benefit.
 
@@ -1387,7 +1387,7 @@ When several printers can take a model-based job, Bambuddy by default picks the 
 
 ### Choosing the Pick Order
 
-**Settings → Workflow → Printer Order for Any-Model Jobs** ([#2915](https://github.com/maziggy/bambuddy/issues/2915)) chooses which of the printers that can take a model-based job gets it:
+**Settings → Workflow → Queue & Dispatch → Printer Order for Any-Model Jobs** ([#2915](https://github.com/maziggy/bambuddy/issues/2915)) chooses which of the printers that can take a model-based job gets it:
 
 | Option | Picks | Good for |
 |--------|-------|----------|
@@ -1404,7 +1404,7 @@ When several printers can take a model-based job, Bambuddy by default picks the 
 
 ### Inventory Colours
 
-**Settings → Workflow → Queue & Dispatch → Inventory Colours in the Filament Override** ([#3590](https://github.com/maziggy/bambuddy/issues/3590)) has one switch, **Show inventory colours**. It is off by default.
+**Settings → Workflow → Filament Matching → Inventory Colours in the Filament Override** ([#3590](https://github.com/maziggy/bambuddy/issues/3590)) has one switch, **Show inventory colours**. It is off by default.
 
 - **On:** the [filament override](#filament-override) also offers the colors in your [inventory](inventory.md) that no printer has loaded, with their stock and warnings. A job that waits for such a color says when none is left, and the **Filament Out of Stock** [notification](notifications.md) can be sent.
 - **Off:** the override lists only the loaded filaments, and none of the above happens.
@@ -1483,7 +1483,7 @@ The scheduler uses the overridden values when matching filaments:
 
 #### Show Inventory Colours
 
-The inventory group is **off by default**. Switch it on with the **Show inventory colours** checkbox at the top of the **Filament Override** section, or with the card **Inventory Colours in the Filament Override** under **Settings → Workflow → Queue & Dispatch** (see [Inventory Colours](#inventory-colours)). The setting is saved, and it is the same for every user.
+The inventory group is **off by default**. Switch it on with the **Show inventory colours** checkbox at the top of the **Filament Override** section, or with the card **Inventory Colours in the Filament Override** under **Settings → Workflow → Filament Matching** (see [Inventory Colours](#inventory-colours)). The setting is saved, and it is the same for every user.
 
 - **Off:** the dropdown lists only the filaments loaded in a printer, as before. There is no inventory request, no stock hint and no warning. The waiting reason has no stock text, and **Filament Out of Stock** is never sent.
 - **On:** everything described below.

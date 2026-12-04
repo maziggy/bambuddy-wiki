@@ -8,7 +8,7 @@ description: Print from printer cards, view printer info, control print speed, c
 Bambuddy provides control over various printer settings and features directly from the web interface.
 
 !!! info "Refreshed printer card in 0.2.4.8"
-    The printer card was redesigned in 0.2.4.8 with a tighter layout, popovers for all controls (temperature setpoints, fan speeds, jog), and a bottom-aligned power row. Quick-select values in the popovers are user-customizable under **Settings → Workflow → Temperature & Fan Presets**.
+    The printer card was redesigned in 0.2.4.8 with a tighter layout, popovers for all controls (temperature setpoints, fan speeds, jog), and a bottom-aligned power row. Quick-select values in the popovers are user-customizable under **Settings → Workflow → Printing → Temperature & Fan Presets**.
 
 ---
 
@@ -470,7 +470,7 @@ Setting a chamber target via `M141` is only supported on printers with an **acti
 
 ### Customizable Presets
 
-The three quick-select values per temperature category (and per fan category — see [Fan Speed Control](#fan-speed-control) below) are user-configurable under **Settings → Workflow → Temperature & Fan Presets**. The fixed "Off" button is always shown and is not part of the configurable triple. Empty stored value falls back to the built-in defaults shown above.
+The three quick-select values per temperature category (and per fan category — see [Fan Speed Control](#fan-speed-control) below) are user-configurable under **Settings → Workflow → Printing → Temperature & Fan Presets**. The fixed "Off" button is always shown and is not part of the configurable triple. Empty stored value falls back to the built-in defaults shown above.
 
 !!! note "Permission Required"
     Requires the **Printer Control** permission (`printers:control`).
@@ -723,7 +723,7 @@ Click any fan badge to open a popover with quick-select buttons (Off + three use
 
 The optimistic UI update applies the new speed to the badge immediately; an error toast plus revert fires if the printer rejects the command.
 
-Customizable presets per fan category live under **Settings → Workflow → Temperature & Fan Presets**.
+Customizable presets per fan category live under **Settings → Workflow → Printing → Temperature & Fan Presets**.
 
 !!! note "Permission Required"
     Requires the **Printer Control** permission (`printers:control`).

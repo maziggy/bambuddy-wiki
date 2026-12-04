@@ -579,7 +579,7 @@ What the action does depends on whether you run the [slicer sidecar](slicer-api.
 | Off (default) | :material-open-in-new: | Hands the file to your locally-installed slicer over its URI scheme, the same handoff the **Open in Slicer** button uses |
 | On | :material-cog: | Opens Bambuddy's slice modal and slices server-side, dropping a `.gcode.3mf` in the same folder |
 
-Which desktop slicer receives the handoff comes from **Settings &rarr; Workflow &rarr; Slicer &rarr; Open in Slicer**, falling back to your **Preferred Slicer** when it is left on *Same as API slicer*.
+Which desktop slicer receives the handoff comes from **Settings &rarr; Workflow &rarr; Slicer & Pipelines &rarr; Slicer &rarr; Open in Slicer**, falling back to your **Preferred Slicer** when it is left on *Same as API slicer*.
 
 !!! note "With Bambu Studio, the handoff is 3MF-only"
     Bambu Studio's URI handler loads `.3mf` and nothing else &mdash; hand it an STL or a STEP and it answers `Download failed, unknown file format.` without fetching the file. So with **Open in Slicer** set to Bambu Studio, the Slice action appears on `.3mf` files only. Set it to OrcaSlicer, whose handler has no such limit, and `.stl`, `.step` and `.stp` get it back. This applies to the desktop handoff alone: with **Use Slicer API** on, Slice goes to the sidecar and takes `.3mf` and `.stl` whatever the desktop target is.

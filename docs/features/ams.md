@@ -472,7 +472,7 @@ When the AMS encounters a power-related issue, the printer reports it as an HMS 
 4. Click **Start** (or **Schedule** for drying sessions scheduled for a future time).
 
 !!! tip "Filament Presets"
-    Temperature and duration defaults come from BambuStudio's official filament profiles. You can customize them in **Settings** > **Workflow** > **Queue Auto-Drying** > **Drying Presets**. These presets are shared between manual drying, queue auto-drying, and ambient drying.
+    Temperature and duration defaults come from BambuStudio's official filament profiles. You can customize them in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying** > **Drying Presets**. These presets are shared between manual drying, queue auto-drying, and ambient drying.
 
 !!! info "Composites dry as their base material"
     The preset table is keyed by base material, while the printer reports filled and foamed variants by their full name — `PA6-CF`, `PETG-CF`, `ABS-GF`, `PLA-AERO`. A variant with no row of its own takes its base material's: `PETG-CF` dries at PETG's temperature, and the polyamide spellings (`PA6`, `PA11`, `PA12`, `PAHT`, `PPA`, and `Nylon`) all take PA's.
@@ -582,7 +582,7 @@ When an AMS unit contains **mixed filament types** (e.g., PLA and PETG in the sa
 
 A single global humidity threshold is a poor fit for multi-material print farms — Nylon wants to stay under 20%, PLA is happy at 60%, ASA somewhere in between. Bambuddy lets you set a different **trigger threshold per filament type**, in addition to the conservative drying temp/duration above.
 
-Configure overrides in **Settings** > **Workflow** > **Queue Auto-Drying** in the table directly below the **Drying Presets** table:
+Configure overrides in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying** in the table directly below the **Drying Presets** table:
 
 | Filament | Threshold |
 |----------|-----------|
@@ -620,7 +620,7 @@ Both consumers go through the same resolver, so they can never disagree on wheth
 
 1. Go to **Settings** > **AMS Display Thresholds**
 2. Set the **Fair (orange) ≤** humidity threshold — this is the trigger point for auto-drying
-3. Go to **Settings** > **Workflow** and find the **Queue Auto-Drying** card
+3. Go to **Settings** > **Workflow** > **Queue & Dispatch** and find the **Queue Auto-Drying** card
 4. Enable **Enable auto-drying**
 5. Optionally enable **Wait for drying to complete** (blocking mode)
 
@@ -694,7 +694,7 @@ Unlike queue auto-drying, ambient drying does not require any scheduled queue it
 
 ### Enabling Ambient Drying
 
-1. Go to **Settings** > **Workflow**
+1. Go to **Settings** > **Workflow** > **Queue & Dispatch**
 2. Find the **Queue Auto-Drying** card
 3. Enable **Ambient drying**
 
@@ -746,7 +746,7 @@ When both are enabled and a printer has scheduled prints, queue auto-drying take
 
 Bambu shipped an "AMS Print While Drying" firmware feature on selected printers that lets the AMS keep running its drying cycle **concurrently** with an active print. With this feature enabled in Bambuddy, the existing auto-drying scheduler can also evaluate printers that are mid-print — drying does not stop the instant a print starts. With queue auto-drying or ambient drying also on, a printing printer is dried when its humidity is above the threshold, whether or not it has scheduled prints. The [sustained-humidity wait](#sustained-humidity) applies to these starts only while ambient drying is on.
 
-**Off by default.** Opt-in toggle in **Settings** > **Workflow** > **Queue Auto-Drying** > **Continue drying while printing**.
+**Off by default.** Opt-in toggle in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying** > **Continue drying while printing**.
 
 ### Firmware Requirements
 
@@ -782,7 +782,7 @@ On an unsupported printer the toggle has no effect — the firmware reports `dry
 
 ### Enabling
 
-1. Go to **Settings** > **Workflow**
+1. Go to **Settings** > **Workflow** > **Queue & Dispatch**
 2. Find **Continue drying while printing** in the **Queue Auto-Drying** card
 3. Enable the toggle
 

@@ -112,7 +112,7 @@ On an ARM64 host, set up emulation first and add one line to `.env` before runni
 
 Then in Bambuddy:
 
-1. **Settings &rarr; Workflow &rarr; Slicer**
+1. **Settings &rarr; Workflow &rarr; Slicer & Pipelines &rarr; Slicer**
 2. Pick your **Preferred Slicer** (OrcaSlicer or Bambu Studio) &mdash; this drives the API sidecar.
 3. Toggle **Use Slicer API** on
 4. Paste the **Sidecar URL** for the chosen slicer (defaults to `http://localhost:3003` for OrcaSlicer, `http://localhost:3001` for Bambu Studio)
@@ -527,7 +527,7 @@ takes a long time. Bambuddy polls the sidecar for progress once a second, so a
 heavy model that keeps reporting is left alone however long it needs; the clock
 only runs while nothing is being reported.
 
-**Slicer stall timeout** under **Settings > Workflow > Slicer** sets how long
+**Slicer stall timeout** under **Settings > Workflow > Slicer & Pipelines > Slicer** sets how long
 that silence may last, defaulting to 15 minutes. Raise it if you slice models
 that go quiet for long stretches between progress updates.
 
@@ -661,7 +661,7 @@ The fork's profile resolver walks OrcaSlicer's `inherits:` chain to a root syste
 The same wording also appears when a picked **filament** profile simply belongs to another printer &mdash; the message names the slot: *"filament preset X (slot 1) is not compatible with printer Bambu Lab A1 0.4 nozzle"*. Profiles you saved for a specific printer carry it in their name (`… @Bambu Lab H2D 0.4 nozzle`, `… @BBL H2D`); the slice dialog groups those under **Other printers** so they aren't picked by accident. For slots your plate doesn't use, see [Filament slots your plate doesn't use](#filament-slots-your-plate-doesnt-use).
 
 ### OrcaSlicer mid-2026 CLI breakage
-OrcaSlicer 2.3.2 / 2.4.0-dev have known CLI bugs that block slicing many Bambu-authored 3MFs &mdash; see upstream [SoftFever/OrcaSlicer#12426](https://github.com/SoftFever/OrcaSlicer/issues/12426) (segfault on painted multi-extruder files) and [#13386](https://github.com/SoftFever/OrcaSlicer/issues/13386) (parameter-range strict-validation reject). **Bambu Studio is recommended** until the upstream fixes land &mdash; the `bambu-studio-api` service is a drop-in replacement with the same API surface. Switch via **Settings &rarr; Workflow &rarr; Preferred Slicer**.
+OrcaSlicer 2.3.2 / 2.4.0-dev have known CLI bugs that block slicing many Bambu-authored 3MFs &mdash; see upstream [SoftFever/OrcaSlicer#12426](https://github.com/SoftFever/OrcaSlicer/issues/12426) (segfault on painted multi-extruder files) and [#13386](https://github.com/SoftFever/OrcaSlicer/issues/13386) (parameter-range strict-validation reject). **Bambu Studio is recommended** until the upstream fixes land &mdash; the `bambu-studio-api` service is a drop-in replacement with the same API surface. Switch via **Settings &rarr; Workflow &rarr; Slicer & Pipelines &rarr; Preferred Slicer**.
 
 For 3MF inputs that hit the CLI bugs anyway, Bambuddy automatically retries without `--load-settings` (using the file's embedded settings). The job still completes with `used_embedded_settings: true` flagged in the result.
 
