@@ -160,9 +160,9 @@ Phone and tablet app to monitor printers, manage queues and browse files.
 </div>
 
 <div class="addon-card" markdown>
-[:material-apple-ios: **NozzleCast**](https://github.com/hibikipr/NozzleCast)
+[:material-apple-ios: **NozzleCast**](https://nozzlecast.townsville.cc)
 
-Local-first iPhone, iPad and [Android](https://github.com/hibikipr/nozzlecast-android) app with fleet status, cameras, AMS slots, spool inventory with barcode and NFC scanning, queue, maintenance and print history. Alerts, Live Activities (iOS) and UnifiedPush notifications (Android) come through the optional self-hosted [nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay). [Website](https://nozzlecast.townsville.cc).
+Local-first iPhone, iPad and [Android](https://github.com/hibikipr/nozzlecast-android) app with fleet status, cameras, AMS slots, spool inventory with barcode and NFC scanning, queue, maintenance and print history. Alerts, Live Activities (iOS) and UnifiedPush notifications (Android) come through the optional self-hosted [nozzlecast-relay](https://github.com/hibikipr/nozzlecast-relay).
 
 <span class="addon-meta">[hibikipr](https://github.com/hibikipr/NozzleCast) · iOS, Android</span>
 </div>
