@@ -16,6 +16,7 @@ A **pipeline** is a named, reusable bundle that captures everything the Slice di
 - **Printer profile** (e.g. `Bambu Lab H2D 0.4 nozzle`)
 - **Process profile** (e.g. `0.20mm Standard @BBL H2D`)
 - **One filament profile per AMS slot** (resolved against your imported / cloud / standard preset library)
+- **Added filament slots** from the Slice dialog's [Add filament](slicer-api.md#adding-a-filament), but not its process settings
 - **Bed type** (Cool Plate / Engineering Plate / Textured PEI / …)
 - **Nozzle per filament** on an H2D or X2D: Auto, Left or Right, as picked in the Slice dialog ([two nozzle sizes](slicer-api.md#two-nozzle-sizes-on-a-dual-nozzle-printer))
 - **Target** — either a specific printer, or a printer class (e.g. *any X1C*)

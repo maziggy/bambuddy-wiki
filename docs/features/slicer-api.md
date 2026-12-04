@@ -295,6 +295,16 @@ A profile that states a different material from the spool is never matched. Spoo
 
 Which printers you see here follows [printer access](authentication.md#printer-access), and the checkboxes only appear for users who may see printer status.
 
+### Adding a filament
+
+**Add filament**, below the filament rows, adds a slot the file doesn't have, with its own profile, colour and **Pick** button like any other row. Use it, for example, to print a single-filament PETG model with a PLA support interface without opening a desktop slicer first. It works for 3MF, STL and STEP files, up to 16 filaments, and is hidden with [Slice as designed](#slice-as-designed-keep-the-files-embedded-settings).
+
+An added slot is printed only when something uses it. Pick it under **Process settings**, as the **Support/raft base** or **Support/raft interface** filament, or in a filament picker on the **Multimaterial** page. Until then the row says it won't be included, and the slice leaves it out. On an H2D or X2D it gets a **Nozzle** choice like the file's own slots.
+
+Only the last added slot can be removed, and not while a process setting prints with it: change that setting first.
+
+When slicing, Bambuddy adds the new slots to the 3MF's project settings, since the slicer crashes when it is given more filament profiles than the project has. The slicer then works out the purge volumes from the slot colours, as Bambu Studio and OrcaSlicer do when you add a filament there. [Pipelines](slicer-pipelines.md) keep added slots, but not the dialog's process settings. To reuse a setup such as a PLA interface on a PETG print, save a process preset that sets the interface filament and use it in the pipeline.
+
 ### Re-slicing for a different printer
 
 The **Printer** dropdown defaults to the printer the source 3MF was prepared for, but is not constrained to it. A 3MF sliced for an X1C can be re-sliced for an H2D (or any other model), and vice versa &mdash; pick the target printer and slice as normal. The slicer regenerates the G-code from scratch using the target printer's bed size, kinematics, nozzle count, and start/end G-code; only the model geometry and paint/colour assignments carry over from the source file.
@@ -321,6 +331,8 @@ So before slicing a single plate, Bambuddy replaces every unused slot's profile 
 A slot the slice prints supports or a region with counts as used, even when no object on the plate is painted with it: the **Support/raft base** and **Support/raft interface** filaments while supports are on, and the wall, surface and infill filaments of the **Multimaterial** page. These are read from the settings the slice really runs with, so a slot you pick in the dialog's **Process settings** is kept and its dropdown opens, and a slot you set back to **Default**, or supports you switch off, no longer count ([#3736](https://github.com/maziggy/bambuddy/issues/3736)). On a dual-nozzle printer the same slots decide which filaments are planned onto the second nozzle.
 
 This applies to every single-plate slice, not just cross-class re-slices. Slicing **all plates** skips it: across the whole project every defined slot is used by some plate, so each one's profile is honoured as picked.
+
+A slot the slice requests beyond the file's own, from [Add filament](#adding-a-filament), a pipeline or the API, is left out when nothing prints with it. Slots below one that is used stay, so slot numbers don't shift; an STL or STEP file keeps every slot.
 
 ### Multi-colour slices on dual-nozzle printers
 
