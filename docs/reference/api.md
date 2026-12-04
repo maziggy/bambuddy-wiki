@@ -1367,6 +1367,24 @@ and snapshot endpoints also accept a token in the query string. Pass either a
 60-minute browser token (`POST /printers/camera/stream-token`) or a long-lived
 camera token — see [Long-Lived Camera Tokens](../features/camera.md#long-lived-camera-tokens).
 
+A user with `camera:view_own` instead of `camera:view` can mint the browser
+token too, but the stream, snapshot, status and stop endpoints then answer only
+while the printer runs a print from a queue job of theirs (see
+[Watching Only Your Own Prints](../features/authentication.md#watching-only-your-own-prints)),
+and `403` otherwise: the token is still good. The stream ends when that print
+ends or another one starts.
+
+### Camera Access
+
+```http
+GET /printers/{id}/camera/access
+```
+
+Whether you may open the printer's camera now: `{"allowed": true}` with
+`camera:view`, and with `camera:view_own` only during your own print. Needs one
+of the two permissions; `404` for a printer that does not exist or that you
+can't use.
+
 ### Stream (MJPEG)
 
 ```http
