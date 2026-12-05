@@ -10,6 +10,8 @@ The assistant signs in with a Bambuddy [API key](api-keys.md), and the key's per
 
 The endpoint is **off by default**. An administrator switches it on under **Settings → API Keys → MCP server (AI assistants) → Enable MCP endpoint**. While it is off, `/mcp` answers `404`.
 
+It also needs [authentication](authentication.md) to be on: the switch cannot be turned on without it, and `/mcp` answers `403` to every request if authentication is turned off later.
+
 Once it is on, the card shows the address to give your assistant:
 
 ```
@@ -20,7 +22,7 @@ The transport is **streamable HTTP**. Bambuddy answers each request on its own (
 
 ## Authentication
 
-With [authentication](authentication.md) enabled, every request needs an API key, sent the same way as for the REST API:
+Every request needs an API key, sent the same way as for the REST API:
 
 ```
 Authorization: Bearer bb_xxxxxxxx
@@ -38,10 +40,10 @@ A missing or invalid key gets `401`. A browser session token is not accepted her
 
 A request that carries an `Origin` header comes from a web page, and Bambuddy refuses it with `403` unless the origin is your **Settings → Network → External URL**. Without an External URL, every request with an `Origin` header is refused. MCP clients, gateways and proxies that call `/mcp` from a server or a desktop app send no `Origin`, so this does not affect them.
 
-This is what the MCP specification asks of servers, and it matters most with authentication off: it stops a web page you happen to open from reaching your Bambuddy through your browser (DNS rebinding).
+This is what the MCP specification asks of servers: it stops a web page you happen to open from reaching your Bambuddy through your browser (DNS rebinding).
 
-!!! warning "Authentication off"
-    With authentication off, the REST API is open to anyone who can reach Bambuddy, and so is `/mcp`. Turn authentication on before you expose either beyond your own network.
+!!! warning "Why authentication is required"
+    With authentication off, the REST API treats every caller as trusted and returns secrets such as your printers' LAN access codes. Through MCP those would end up with the AI provider, so `/mcp` only works with authentication on.
 
 ### Which key to create
 
@@ -123,6 +125,7 @@ Any client that supports remote MCP servers over streamable HTTP with a custom h
 | Symptom | Cause |
 |---|---|
 | `404` on `/mcp` | The endpoint is not enabled in Settings |
+| `403 The MCP endpoint needs authentication to be enabled` | Authentication is off; turn it on (see [Turning it on](#turning-it-on)) |
 | `401 API key required` | No key was sent, or it was sent in a header Bambuddy does not read |
 | `401 Invalid API key` | The key is wrong, disabled or expired |
 | `403 Origin not allowed` | The request came from a web page whose origin is not your External URL (see [Browser origins](#browser-origins)) |
