@@ -1282,7 +1282,7 @@ Pre-defined color palettes from filament brands. Ships with 600+ colors across 2
 
 #### Sync from FilamentColors.xyz
 
-**Sync** first loads the manufacturers FilamentColors.xyz has swatches for and opens a selection dialog:
+**Sync** first loads the manufacturers FilamentColors.xyz has swatches for and opens a selection dialog. [#3872](https://github.com/maziggy/bambuddy/issues/3872)
 
 - The manufacturers your catalog already has colors for are **preselected**, since a repeat sync is usually about new colors of those brands.
 - The **search box** narrows the list; **Select all** and **Deselect all** act on the manufacturers the search currently shows.
