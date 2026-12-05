@@ -132,6 +132,7 @@ Professional push notification service:
 | **User Key** | From Pushover account |
 | **API Token** | From your Application |
 | **Priority** | Message priority, `-2` (lowest) to `2` (Emergency). Defaults to `0` (normal). |
+| **Notification Sound** | Optional. Pick one of Pushover's [built-in sounds](https://pushover.net/api#sounds) from the suggestions (`cashregister`, `siren`, `spacealarm`, ...; clear the field to see them all) or type the name of a custom sound you uploaded to your Pushover account. Leave it empty to keep the sound set on your device. |
 
 !!! warning "Emergency priority (2)"
     Priority `2` is Pushover's **Emergency** level: the notification keeps re-alerting on your device until you acknowledge it. Pushover requires two extra parameters for this, and Bambuddy exposes them **only when you set Priority to `2`**:
@@ -142,6 +143,9 @@ Professional push notification service:
     | **Emergency Expire (s)** | When Pushover stops re-alerting if never acknowledged | 30–10800 s (max 3 h) | 3600 s |
 
     Values outside the allowed range are clamped automatically. These fields have no effect at any other priority.
+
+!!! tip "Custom sounds"
+    Pushover lets you upload your own sounds to your account on the [Pushover website](https://pushover.net/). Enter the sound's name exactly as Pushover shows it there; Bambuddy sends it to Pushover as is. A custom sound must belong to the Pushover account that owns the application whose **API Token** you entered. After typing a name, click **Test Configuration** to check that the test notification arrives with the sound you expect.
 
 ---
 
