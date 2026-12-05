@@ -197,7 +197,7 @@ The **Slicer Preset** dropdown merges filament profiles from three sources, chec
 |--------|-------|-------------|
 | **Bambu Cloud** | — | Your personal cloud presets synced from BambuStudio. Includes both Bambu's official presets and any custom presets you've created (e.g., "# Overture Matte PLA @BBL P1S"). Requires [Cloud Profiles](cloud-profiles.md) login. |
 | **Local Profiles** | `Local` (green) | OrcaSlicer presets you've imported via [Local Profiles](local-profiles.md). Useful if you don't use Bambu Cloud. |
-| **Built-in Fallback** | `Built-in` (amber) | A static table of ~150 Bambu Lab filament IDs (PLA Basic, PETG HF, ABS, etc.). Always available, no login needed. |
+| **Built-in Fallback** | `Built-in` (amber) | Bambu's own filament presets (about 100: PLA Basic, PETG HF, ABS, the Generic ones, etc.), taken from Bambu Studio's profiles. Always available, no login needed. |
 
 Presets from all three sources are merged and deduplicated. If cloud login fails, local + built-in presets still appear — the preset list is never empty.
 
@@ -553,7 +553,7 @@ The preset list in the Configure Slot modal comes from the same three sources as
 |--------|-------------|
 | **Bambu Cloud** | Cloud presets filtered by model suffix (e.g., `@BBL P1S`, `@BBL H2D`). Custom presets you created in BambuStudio appear here with a `Custom` badge. |
 | **Local Profiles** | OrcaSlicer imports filtered by `compatible_printers`. |
-| **Built-in Fallback** | Bambu Lab's filament catalog (~150 entries). Always available. |
+| **Built-in Fallback** | Bambu's own filament presets (about 100, from Bambu Studio's profiles). Always available. |
 
 Only presets compatible with the specific printer model are shown, reducing clutter and preventing mismatches.
 
@@ -1270,7 +1270,7 @@ Pre-defined empty spool weights for quick selection when adding spools. Ships wi
 
 ### Color Catalog
 
-Pre-defined color palettes from filament brands. Ships with 600+ colors across 20 brands. Used in the color picker when adding, editing, or copying spools, **and as the single source of truth for resolving hex colors to human-readable names everywhere in the UI** — the Printer tab AMS popup, the inventory list, the print modal filament override cards, the SpoolBuddy kiosk, and auto-provisioned inventory entries all look up display names from this table. If a color name shows up wrong (e.g. "Scarlet Red" instead of "Cherry Pink"), edit the offending entry or use **Sync** to pull the canonical name from FilamentColors.xyz.
+Pre-defined color palettes from filament brands. Ships with 800+ colors across 20 brands; Bambu Lab's come from Bambu Studio's color list. Used in the color picker when adding, editing, or copying spools, **and as the single source of truth for resolving hex colors to human-readable names everywhere in the UI** — the Printer tab AMS popup, the inventory list, the print modal filament override cards, the SpoolBuddy kiosk, and auto-provisioned inventory entries all look up display names from this table. If a color name shows up wrong (e.g. "Scarlet Red" instead of "Cherry Pink"), edit the offending entry or use **Sync** to pull the canonical name from FilamentColors.xyz.
 
 | Button | Description |
 |--------|-------------|
@@ -1279,6 +1279,9 @@ Pre-defined color palettes from filament brands. Ships with 600+ colors across 2
 | **Sync** | Fetch new colors from [FilamentColors.xyz](https://filamentcolors.xyz/) — a community database of measured filament colors — for the manufacturers you pick ([see below](#sync-from-filamentcolorsxyz)). Only adds new entries, never modifies existing ones |
 | **Reset** | Restore the built-in default catalog (overwrites all entries) |
 | **+ Add** | Manually add a new color entry with manufacturer, color name, hex code, and material |
+
+!!! info "New default colors after an update"
+    When an update brings new default colors, Bambuddy adds them to your catalog at the next start ([#3850](https://github.com/maziggy/bambuddy/issues/3850)). It only adds: a color the catalog already has (same manufacturer, material and name) is left as it is, including any change you made to it. A default color you deleted is not added back. **Reset** restores every default.
 
 #### Sync from FilamentColors.xyz
 
@@ -1409,7 +1412,7 @@ They come from three sources, checked in order:
 
 1. **Your Bambu Cloud account** — if you've logged in via [Cloud Profiles](cloud-profiles.md), all your synced filament presets appear (including custom ones you've created in BambuStudio or OrcaSlicer and synced to cloud)
 2. **Local OrcaSlicer imports** — if you've imported `.orca_filament`, `.bbscfg`, or `.bbsflmt` files via [Local Profiles](local-profiles.md)
-3. **Built-in fallback table** — ~150 Bambu Lab filament IDs that are always available, no login needed
+3. **Built-in fallback table** — about 100 of Bambu's own filament presets, from Bambu Studio's profiles, always available, no login needed
 
 If you're not logged into Bambu Cloud, you'll still see local imports and the built-in table.
 

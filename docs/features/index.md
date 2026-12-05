@@ -204,6 +204,11 @@ REST API with granular permissions for external integrations.
 </div>
 
 <div class="feature-card" markdown>
+### [:material-robot-outline: MCP Server](mcp.md)
+Let AI assistants such as Claude or ChatGPT read status and, with your permission, control the printers.
+</div>
+
+<div class="feature-card" markdown>
 ### [:material-page-layout-sidebar-left: Sidebar Customization](external-links.md)
 Show or hide Bambuddy pages, reorder navigation, and add custom links to external tools.
 </div>

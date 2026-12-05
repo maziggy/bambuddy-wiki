@@ -954,6 +954,8 @@ The login page never gets stuck on a dead IdP:
 2. On timeout or fetch error the redirect is aborted, the page renders normally, and a sticky amber banner explains *"Automatic SSO sign-in failed. Pick a provider below to continue."*
 3. `https://<your-bambuddy>/login?fallback=local` always skips the autologin redirect — bookmark this if you want the option to land on the normal login page
 
+If the provider returns an error or Bambuddy cannot finish the sign-in after the provider redirects you back, the login page shows the error. Select the provider button when you are ready to try again.
+
 Disabling a provider also clears its autologin effect even if the flag stays set on the row.
 
 #### Recovery: `BAMBUDDY_LOCAL_LOGIN=true`
