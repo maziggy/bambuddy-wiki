@@ -107,7 +107,7 @@ Colour lists for multi-color filaments can easily be gathered from a site like 3
 
 #### Nozzle Temperature from the Preset
 
-Most spools have a slicer preset, and the preset already states the filament's nozzle temperature range. When you pick a **Slicer Preset** in **Add Spool**, **Edit Spool** or **Copy Spool**, Bambuddy looks the range up and fills the **Nozzle temperature** field with it, marked **from preset**, so you do not type it a second time. A spool that already has a range keeps it: a preset only fills an empty field.
+Most spools have a slicer preset, and the preset already states the filament's nozzle temperature range. When you pick a **Slicer Preset** in **Add Spool**, **Edit Spool** or **Copy Spool**, Bambuddy looks the range up and fills the **Nozzle temperature** field with it, marked **from preset**, so you do not type it a second time. **Add Spool** does the same for a preset it opens with, the one remembered from your last spool or a [profile default](#profile-defaults-for-new-spools). A spool that already has a range keeps it: a preset only fills an empty field.
 
 | Preset | Where the range comes from |
 |--------|----------------------------|
