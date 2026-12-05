@@ -53,7 +53,7 @@ Pull current K-profiles from your printer:
 | **K-factor** | Pressure advance value |
 | **Nozzle** | Nozzle diameter |
 | **Flow type** | Standard, High Flow, TPU High Flow, TPU 2.85 mm or E3D High Flow — only on printers that report it |
-| **Rack nozzle** | The nozzle number the profile is filed under — H3C and P3C only |
+| **Rack nozzle** | The rack nozzle number the profile is filed under — printers with a nozzle rack (H2C, H3C, P3C) |
 | **Notes** | Any stored notes |
 
 !!! note "Flow type on printers that don't report it"
@@ -92,6 +92,14 @@ Pull current K-profiles from your printer:
 
     A TPU nozzle is a flow type of its own (**TPU High Flow**, **TPU 2.85 mm**),
     so a Standard nozzle's profile of the same size is not offered for it.
+
+!!! note "H2C"
+
+    An H2C files the profiles of its rack nozzles the same way, so the list
+    shows their number too, and an edit, a copy or a delete keeps a profile
+    under its nozzle. Its AMS slots feed the toolhead rather than one nozzle
+    each, so **Add K-Profile** asks for no nozzle there, and a new or imported
+    profile is filed as before.
 
 ---
 
