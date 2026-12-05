@@ -1276,9 +1276,25 @@ Pre-defined color palettes from filament brands. Ships with 600+ colors across 2
 |--------|-------------|
 | **Export** | Download the entire catalog as a JSON file |
 | **Import** | Load a JSON file to add colors. Duplicates (same manufacturer + color name + material) are skipped |
-| **Sync** | Fetch new colors from [FilamentColors.xyz](https://filamentcolors.xyz/) — a community database of measured filament colors. Only adds new entries, never modifies existing ones |
+| **Sync** | Fetch new colors from [FilamentColors.xyz](https://filamentcolors.xyz/) — a community database of measured filament colors — for the manufacturers you pick ([see below](#sync-from-filamentcolorsxyz)). Only adds new entries, never modifies existing ones |
 | **Reset** | Restore the built-in default catalog (overwrites all entries) |
 | **+ Add** | Manually add a new color entry with manufacturer, color name, hex code, and material |
+
+#### Sync from FilamentColors.xyz
+
+**Sync** first loads the manufacturers FilamentColors.xyz has swatches for and opens a selection dialog:
+
+- The manufacturers your catalog already has colors for are **preselected**, since a repeat sync is usually about new colors of those brands.
+- The **search box** narrows the list; **Select all** and **Deselect all** act on the manufacturers the search currently shows.
+- **Sync all manufacturers** syncs everything (2000+ colors) and greys out the list.
+
+**Start sync** then fetches only the swatches of the selected manufacturers and shows the progress as before. The sync only adds colors that are not in the catalog yet (same manufacturer, color name and material); existing entries are never changed. If the manufacturer list cannot be loaded, the dialog says so and nothing is synced.
+
+!!! info "Rate limit"
+    FilamentColors.xyz limits anonymous requests to 100 per minute. Bambuddy asks for 100 swatches per page and, when the service answers that it is throttled (HTTP 429), waits for the time it names and retries instead of stopping.
+
+!!! info "For scripts"
+    `POST /api/v1/inventory/colors/sync` takes an optional JSON body `{"manufacturer_ids": [12, 34]}` with FilamentColors.xyz manufacturer ids; without a body it syncs every manufacturer. `GET /api/v1/inventory/colors/sync/manufacturers` returns the manufacturers (`id`, `name`, `in_catalog`).
 
 !!! info "Display names come from this catalog"
     Bambuddy resolves every spool color name by looking up the hex in this catalog (Bambu Lab entries are preferred when the same hex is registered under multiple brands). There is no hardcoded `tray_id_name` → name mapping in the backend or frontend — adding a color here is the supported way to correct or extend display names. Restart-free: the frontend refetches the catalog on next page load.
