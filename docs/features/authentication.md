@@ -119,7 +119,7 @@ With it, a printer's camera opens only while the print running there came from a
 - The camera icon on the printer card works only during their print. At other times it is greyed out and its tooltip says why.
 - The live view and the snapshot end as soon as the print ends or another one starts on that printer, and an open camera window says so. They can be opened again while the print runs, also after Bambuddy restarts. Right after a print starts, the camera opens once Bambuddy has recorded the new print (after it has fetched the print's file).
 - The camera window has no **Diagnose** button for them.
-- It covers the live view, the snapshot and the camera icon. The Cam Wall, the **Cameras** button in the sidebar, plate detection, external camera tests, [long-lived camera tokens](camera.md#long-lived-camera-tokens), timelapses and finish photos still need `camera:view`.
+- It covers the live view, the snapshot and the camera icon. The Cam Wall, the **Cameras** button in the sidebar, plate detection, external camera tests, and [long-lived camera tokens](camera.md#long-lived-camera-tokens) still need `camera:view`. Timelapses and finish photos belong to the archive and follow the archive permissions.
 - [Printer access](#printer-access) still applies: their own print on a printer they can't use stays out of reach.
 - API keys can't use it. A key reaches cameras through **Read Status**, which is `camera:view`.
 
