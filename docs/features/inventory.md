@@ -1287,14 +1287,14 @@ Pre-defined color palettes from filament brands. Ships with 800+ colors across 2
 
 **Sync** first loads the manufacturers FilamentColors.xyz has swatches for and opens a selection dialog. [#3872](https://github.com/maziggy/bambuddy/issues/3872)
 
-- The manufacturers your catalog already has colors for are **preselected**, since a repeat sync is usually about new colors of those brands.
+- The manufacturers you picked for your last sync are **preselected**; Bambuddy remembers them in your browser. The first time, the manufacturers your catalog already has colors for are preselected instead, since a repeat sync is usually about new colors of those brands.
 - The **search box** narrows the list; **Select all** and **Deselect all** act on the manufacturers the search currently shows.
 - **Sync all manufacturers** syncs everything (2000+ colors) and greys out the list.
 
 **Start sync** then fetches only the swatches of the selected manufacturers and shows the progress as before. The sync only adds colors that are not in the catalog yet (same manufacturer, color name and material); existing entries are never changed. If the manufacturer list cannot be loaded, the dialog says so and nothing is synced.
 
 !!! info "Rate limit"
-    FilamentColors.xyz limits anonymous requests to 100 per minute. Bambuddy asks for 100 swatches per page and, when the service answers that it is throttled (HTTP 429), waits for the time it names and retries instead of stopping.
+    FilamentColors.xyz limits anonymous requests to 100 per minute. Bambuddy asks for 100 swatches per page and, when the service answers that it is throttled (HTTP 429), waits for the time it names and retries instead of stopping. The waiting is capped: at most 65 seconds per wait and 120 seconds in all for one sync. If FilamentColors.xyz is still throttling after that, the sync ends with an error and you can run it again a little later.
 
 !!! info "For scripts"
     `POST /api/v1/inventory/colors/sync` takes an optional JSON body `{"manufacturer_ids": [12, 34]}` with FilamentColors.xyz manufacturer ids; without a body it syncs every manufacturer. `GET /api/v1/inventory/colors/sync/manufacturers` returns the manufacturers (`id`, `name`, `in_catalog`).
