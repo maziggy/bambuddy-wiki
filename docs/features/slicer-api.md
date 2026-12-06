@@ -443,6 +443,19 @@ A few things worth knowing:
 - **Cross-class re-slices arrange regardless.** [That case](#cross-class-re-slice-single-nozzle-h2d) needs the arrange pass to avoid the H2D's dead zones, so leaving the box unticked doesn't switch it off there.
 - **Several STLs on one plate.** The sidecar takes one model per slice; to slice separate STLs (or copies of one) together, [combine them into one 3MF](file-manager.md#combine-stls-onto-one-plate-2999) first. The slice modal then opens with auto-arrange already ticked.
 
+### Copies of a plate
+
+For a 3MF, a **Copies of the plate** field below the two checkboxes prints the plate that many times on one bed &mdash; ten sets of a part without opening the project in a desktop slicer to clone and arrange it.
+
+- **Each copy is another instance of the same object.** Bambuddy repeats every object on the plate in the file it sends to the slicer, so the painting, the modifier and negative parts and the per-object settings come with every copy. Your library file is not changed.
+- **The slicer lays the copies out.** Auto-arrange is on for such a slice whatever the checkbox said, and the box shows as ticked while there is more than one copy.
+- **Only the plate you picked is repeated** on a multi-plate project. The field is switched off while **Slice all plates** is ticked.
+- **When the copies do not all fit** the slicer refuses to arrange them, and the slice fails with *"The slicer could not arrange N copies on the plate: they may not all fit. Try fewer copies."* The slicer arranges with its own spacing, so a plate its designer packed tight by hand may not take even a second copy.
+- **Limits:** 1 to 100 copies, and at most 400 objects on the plate.
+- **STL files** have no copies field here: [combine them into one 3MF](file-manager.md#combine-stls-onto-one-plate-2999), which takes a copies count per model.
+
+Through the API it is the `copies` field of `POST /library/files/{id}/slice` and `POST /archives/{id}/slice`.
+
 ### Plate picker
 
 For multi-plate 3MFs the modal shows a plate picker first; pick the plate you want to slice, then the preset dropdowns appear for that plate's filament needs.
