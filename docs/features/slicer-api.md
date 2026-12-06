@@ -299,7 +299,7 @@ Which printers you see here follows [printer access](authentication.md#printer-a
 
 **Add filament**, below the filament rows, adds a slot the file doesn't have, with its own profile, colour and **Pick** button like any other row. Use it, for example, to print a single-filament PETG model with a PLA support interface without opening a desktop slicer first. It works for 3MF, STL and STEP files, up to 16 filaments, and is hidden with [Slice as designed](#slice-as-designed-keep-the-files-embedded-settings).
 
-An added slot is printed only when something uses it. Pick it under **Process settings**, as the **Support/raft base** or **Support/raft interface** filament, or in a filament picker on the **Multimaterial** page. Until then the row says it won't be included, and the slice leaves it out. On an H2D or X2D it gets a **Nozzle** choice like the file's own slots.
+To print with an added slot, pick it under **Process settings**, as the **Support/raft base** or **Support/raft interface** filament, or in a filament picker on the **Multimaterial** page; the process preset can set these too. In a 3MF, an added slot that nothing prints with is left out of the slice, and its row says it won't be included. A slot below one that is used stays, so slot numbers don't shift. An STL or STEP file keeps every slot. On an H2D or X2D an added slot gets a **Nozzle** choice like the file's own slots.
 
 Only the last added slot can be removed, and not while a process setting prints with it: change that setting first.
 
