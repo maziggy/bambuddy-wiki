@@ -97,7 +97,7 @@ When an external camera is enabled, Bambuddy automatically:
 4. **Attaches** the timelapse to the print archive
 
 !!! note "With the printer's own timelapse on too"
-    The archive keeps one video, and it is the external camera's: it replaces the printer's video, which usually arrives first, and the printer's file is deleted. A video stitched for a print whose archive is already printing again (the next plate of a shared archive, or a reprint) is not attached to the new print.
+    The archive keeps one video, and it is the external camera's: it replaces the printer's video, which usually arrives first, on the archive. The printer keeps its own copy on its storage: for a print with a layer timelapse, Bambuddy does not delete it from the printer after archiving it, as it does otherwise ([#3787](https://github.com/maziggy/bambuddy/issues/3787)). You can still download it from the printer's files, or from the archive's **Download print videos** action while it is on the printer. A video stitched for a print whose archive is already printing again (the next plate of a shared archive, or a reprint) is not attached to the new print.
 
 !!! note "ffmpeg Required"
     Layer timelapse requires ffmpeg to be installed (included in Docker image).
@@ -606,7 +606,7 @@ Two entry points, both in the embedded camera viewer:
 
 | Stage | What it tests |
 |-------|---------------|
-| **Network reachability** | Opens a TCP socket to the printer's camera port (`322` for X1 / X1C / X1E / X2D / P2S / H2 series / H3C, `6000` for A1 / A1 Mini / P1P / P1S). Distinguishes timeout from refused so the remediation hint is specific. |
+| **Network reachability** | Opens a TCP socket to the printer's camera port (`322` for X1 / X1C / X1E / X2D / P2S / H2 series / H3C / P3C, `6000` for A1 / A1 Mini / P1P / P1S). Distinguishes timeout from refused so the remediation hint is specific. |
 | **Frame capture** | Captures one JPEG end-to-end via the same pipeline that powers `/camera/snapshot`. Covers authentication, protocol handshake, and the first keyframe in one step. |
 
 If the camera is currently streaming with a fresh frame, the diagnostic short-circuits with **Live stream active** and reports success without opening a fresh socket &mdash; opening a second socket would kick the live viewer off on most Bambu firmwares.
@@ -743,6 +743,8 @@ For developers and integrations:
 | `/api/v1/printers/{id}/camera/stop` | POST | Stop active streams |
 | `/api/v1/printers/{id}/camera/test` | GET | Test camera connection (returns success/failure only) |
 | `/api/v1/printers/{id}/camera/diagnose` | POST | Run staged diagnostic (returns per-stage results and remediation code) |
+
+With login enabled, the stream, the snapshot and the plate-detection reference thumbnail take a camera token as `?token=`, or an API key with **Read Status** in the `X-API-Key` or `Authorization: Bearer bb_...` header; see [Camera Stream and Snapshot](../reference/api.md#camera-stream-and-snapshot).
 
 ### Example: Embed in OBS
 
@@ -1137,10 +1139,12 @@ saved URL, token, FPS setting, rotation, and status display during renewal.
 Recovery is disabled in status-only mode (`camera=false`).
 
 Healthy connections are renewed too. The old connection is closed a moment
-before the new one opens, so the picture blinks briefly; leaving it open would
-pile up one connection per minute in the browser source, and a USB camera
-serves only one reader. A renewal joins the camera stream Bambuddy already has
-open for the printer and shows the latest frame at once. Renewal can't bring back a printer that
+before the new one opens: leaving it open would pile up one connection per
+minute in the browser source, and a USB camera serves only one reader. The last
+frame stays on screen until the new connection shows one, so the renewal is not
+visible (at most 10 seconds; a connection that fails shows no old frame). Cam
+Wall tiles renew their streams the same way. A renewal joins the camera stream
+Bambuddy already has open for the printer. Renewal can't bring back a printer that
 is offline or whose camera has stopped: the overlay picks the picture up again
 once the printer sends frames.
 

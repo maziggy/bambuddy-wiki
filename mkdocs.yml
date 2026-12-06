@@ -159,7 +159,9 @@ nav:
       - Spool Inventory: features/inventory.md
       - Storage Locations: features/storage-locations.md
       - Spoolman: features/spoolman.md
+      - 3D Filament Profiles: features/3d-filament-profiles.md
       - MQTT Publishing: features/mqtt.md
+      - Home Assistant Discovery: features/home-assistant-discovery.md
       - Prometheus Metrics: features/prometheus.md
       - Cloud Profiles (Bambu): features/cloud-profiles.md
       - Cloud Profiles (Orca): features/orca-cloud-profiles.md
@@ -169,6 +171,7 @@ nav:
       - Slicer Pipelines: features/slicer-pipelines.md
       - API Keys & Webhooks: features/api-keys.md
       - Connected Apps: features/connected-apps.md
+      - MCP Server (AI Assistants): features/mcp.md
       - Sidebar Customization: features/external-links.md
     - Maintenance & Security:
       - Maintenance Tracker: features/maintenance.md
@@ -213,7 +216,10 @@ nav:
   - Community Add-ons:
     - community/index.md
     - Bambutton: community/bambutton.md
+    - Bambuddy Panel: community/bambuddy-panel.md
     - Bambuddy MCP Server: community/bambuddy-mcp.md
+    - Bambuddy Browser Import: community/bambuddy-browser-import.md
+    - Bambuddy Cert Installer: community/bambuddy-cert-installer.md
 
   - Reference:
     - reference/index.md

@@ -204,6 +204,11 @@ REST API with granular permissions for external integrations.
 </div>
 
 <div class="feature-card" markdown>
+### [:material-robot-outline: MCP Server](mcp.md)
+Let AI assistants such as Claude or ChatGPT read status and, with your permission, control the printers.
+</div>
+
+<div class="feature-card" markdown>
 ### [:material-page-layout-sidebar-left: Sidebar Customization](external-links.md)
 Show or hide Bambuddy pages, reorder navigation, and add custom links to external tools.
 </div>
@@ -211,6 +216,11 @@ Show or hide Bambuddy pages, reorder navigation, and add custom links to externa
 <div class="feature-card" markdown>
 ### [:material-wifi: MQTT Publishing](mqtt.md)
 Publish events to external MQTT brokers for Home Assistant and Node-RED.
+</div>
+
+<div class="feature-card" markdown>
+### [:material-home-assistant: Home Assistant Discovery](home-assistant-discovery.md)
+Printers and AMS units appear in Home Assistant as devices with sensors, without any YAML.
 </div>
 
 <div class="feature-card" markdown>

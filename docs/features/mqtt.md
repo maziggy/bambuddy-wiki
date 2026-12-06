@@ -48,6 +48,7 @@ All topics are prefixed with your configured topic prefix (default: `bambuddy`).
 | `bambuddy/printers/{serial}/run/started` | A print's run opened at its start: names the run and its archive (see [Run Events](#run-events)) | No |
 | `bambuddy/printers/{serial}/run/completed` | A print's run as its end wrote it: outcome and figures | No |
 | `bambuddy/printers/{serial}/run/discarded` | A run dropped without an end (its print ended unseen, or its archive was deleted) | No |
+| `bambuddy/printers/{serial}/error` | Printer HMS errors raised, with the `errors` list | No |
 | `bambuddy/printers/{serial}/ams/changed` | AMS filament changed | No |
 | `bambuddy/printers/{serial}/plate_clear` | Plate-clear gate raised or released | Yes |
 | `bambuddy/printers/{serial}/offline` | Printer has been disconnected for a minute | No |
@@ -66,7 +67,7 @@ All topics are prefixed with your configured topic prefix (default: `bambuddy`).
 
 | Topic | Description | Retained |
 |-------|-------------|----------|
-| `bambuddy/maintenance/alert` | Maintenance due or nearly due, after a print; `current_value` is the hours (or days) since it was last done, `threshold` its interval, `unit` says `hours` or `days` | No |
+| `bambuddy/maintenance/alert` | Maintenance due or nearly due, after a print; `current_value` is how much has passed since it was last done, `threshold` its interval, and `unit` says in what: `hours`, `days`, `prints` or `g` (grams of filament) | No |
 | `bambuddy/maintenance/reset` | Maintenance counter reset | No |
 
 ### Smart Plug Events
@@ -126,9 +127,12 @@ All payloads are JSON objects. Here's an example printer status payload:
   "printer_id": 1,
   "printer_name": "X1C-1",
   "printer_serial": "00M09C411500579",
+  "model": "X1C",
+  "firmware_version": "01.09.00.00",
   "timestamp": "2026-01-13T12:00:00.000000",
   "connected": true,
-  "state": "PRINTING",
+  "state": "RUNNING",
+  "stg_cur_name": "Printing",
   "progress": 45.5,
   "remaining_time": 3600,
   "layer_num": 150,
@@ -167,6 +171,16 @@ All payloads are JSON objects. Here's an example printer status payload:
 }
 ```
 
+### Model, Firmware and Stage
+
+| Field | Meaning |
+|-------|---------|
+| `model` | The printer's model as set in Bambuddy, such as `X1C`. `null` when none is set |
+| `firmware_version` | The printer's firmware version, such as `01.09.00.00`. `null` until the printer has reported it |
+| `stg_cur_name` | What the printer is doing within its `state`, as the printer card names it, such as `Printing`, `Auto bed leveling` or `Heatbed preheating`. `null` when there is nothing to name |
+
+They describe the device for [Home Assistant discovery](home-assistant-discovery.md), and are there for any other subscriber too.
+
 ### Door, Extruder, Filament and Errors
 
 The status carries what an automation otherwise had to poll `GET /api/v1/printers/{id}/status` for ([#3401](https://github.com/maziggy/bambuddy/issues/3401)). Each field has the shape it has there:
@@ -180,7 +194,7 @@ The status carries what an automation otherwise had to poll `GET /api/v1/printer
 | `vt_tray` | The external spool(s), in the same tray shape |
 | `hms_errors` | The active printer errors, each with `code`, `severity` and `description`. Empty when there are none |
 
-For the material being printed, find the tray `tray_now` names and read its `tray_type`: on a regular AMS the unit in `ams` whose `id` is `tray_now // 4`, and in it the tray whose `id` is `tray_now % 4`; on an AMS-HT the unit whose `id` is `tray_now` (it has one tray); for an external spool the `vt_tray` entry with that `id`. The H3C numbers its AMS 3H and nozzle rack differently.
+For the material being printed, find the tray `tray_now` names and read its `tray_type`: on a regular AMS the unit in `ams` whose `id` is `tray_now // 4`, and in it the tray whose `id` is `tray_now % 4`; on an AMS-HT the unit whose `id` is `tray_now` (it has one tray); for an external spool the `vt_tray` entry with that `id`. The H3C and the P3C number their rack AMS (AMS 3H, AMS 3P) and nozzle rack differently.
 
 !!! note "Dropped printers are published at once"
     The status is throttled to one message a second per printer, except that a change of `connected` goes out straight away. The retained status of a printer that dropped says `"connected": false` even if a regular update was published a moment before.
@@ -257,11 +271,11 @@ Every enabled plug's readings are published once a minute while the relay is con
 
 ### MQTT Discovery
 
-Bambuddy does not currently support Home Assistant MQTT discovery. You'll need to configure sensors manually.
+Turn on **Home Assistant discovery** in the MQTT Publishing settings and every printer and AMS unit appears in Home Assistant as a device with its sensors, without any YAML. See [Home Assistant Discovery](home-assistant-discovery.md).
 
 ### Example Sensor Configuration
 
-Add to your `configuration.yaml`:
+Without discovery, or for a value discovery doesn't offer, define sensors by hand. Add to your `configuration.yaml`:
 
 ```yaml
 mqtt:

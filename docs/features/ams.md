@@ -5,7 +5,7 @@ description: Monitor AMS and AMS-HT filament systems, manual and automatic remot
 
 # AMS & Humidity Monitoring
 
-Bambuddy provides comprehensive monitoring for your AMS (Automatic Material System) and AMS-HT (High Temperature) units, and for the H3C's AMS 3H.
+Bambuddy provides comprehensive monitoring for your AMS (Automatic Material System) and AMS-HT (High Temperature) units, and for the H3C's AMS 3H and the P3C's AMS 3P.
 
 ---
 
@@ -84,6 +84,13 @@ Drive Load and Unload directly from any AMS slot or external spool — no need t
     - **Load**: push the filament end into the slot's inlet until the AMS pulls it in and the slot shows its filament, then choose **Load**. A load into a slot that shows no filament is refused with a note saying exactly that, as in Bambu Studio.
     - **Unload all**: the button with the unload icon in the AMS 3H card header unloads every slot whose filament is in its PrintTool, in one go, like **Unload All** on the touchscreen. It only shows while at least one slot is loaded and asks to confirm first. The printer unloads the slots one after another; when it asks, pull the filament back out of the AMS 3H by hand, so stay at the printer.
 
+!!! info "P3C (AMS 3P)"
+    Every AMS 3P slot feeds its own PrintTool, so **Load** and **Unload** act on that slot's PrintTool, as on the H3C. The AMS 3P has no feeder motor, so the printer needs your hand for both:
+
+    - **Load**: the slot needs a spool with its filament set. The printer picks up the PrintTool, heats it and asks you to **push the filament into the slot**; it carries on by itself once it detects the filament.
+    - **Unload**: the printer pulls the filament out of the PrintTool, then asks you to **pull it out of the slot by hand**.
+    - **Unload all**: the button with the unload icon in the AMS 3P card header unloads every slot whose filament is in its PrintTool, in one go, like **Batch Unload** on the touchscreen. It only shows while at least one slot is loaded and asks to confirm first. Bambuddy tells a loaded slot from the PrintTool that holds its filament, as the AMS 3P reports every slot the same way.
+
 !!! info "With a Filament Track Switch fitted"
     A slot behind the switch can feed either nozzle, so **Load** asks which one before it sends anything — the same question Bambu Studio asks in the same place. Neither nozzle is preselected, and the one already fed from that slot is greyed out. See [Filament Track Switch (FTS) Support](#filament-track-switch-fts-support).
 
@@ -152,6 +159,8 @@ This filtering reduces clutter and prevents accidentally selecting a preset inte
 
 The picker also filters by the **nozzle diameter actually installed** on the printer, not a fixed 0.4 mm. If you have a 0.6 mm nozzle fitted, you'll see the 0.6 mm profiles for your trays; on a dual-nozzle H2D each AMS shows the profiles for the nozzle that feeds it. Configuring a slot with a profile that doesn't match the installed nozzle is what causes the printer to reject a print with *"Failed to get AMS mapping table"* — see [Troubleshooting](../reference/troubleshooting.md#nozzle-size-mismatch).
 
+On an **H3C** or **P3C** every AMS slot and every external input feeds one nozzle of its own (slot 4 feeds nozzle 4), and the nozzles in the rack can differ in size and type. The dialog uses that slot's nozzle, whichever one is on the toolhead, and shows it next to the K profile label, for example *Nozzle 4 · 0.6 mm HF*. A spool assignment or a tag read uses the slot's own nozzle as well.
+
 #### Which K Profiles Are Offered
 
 The **K Profile (Pressure Advance)** dropdown lists the calibrations stored on the printer itself, narrowed to the ones that suit the filament preset you picked above it. A profile is offered when either of these holds:
@@ -167,6 +176,11 @@ Below those, **Other K profiles on this printer** lists everything else the prin
     If the dropdown is empty, the printer has no calibrations for the installed nozzle diameter. Run a Flow Dynamics calibration, or add one from [K-Profiles](k-profiles.md).
 
     On a dual-nozzle printer the list is narrowed to the hotend the slot feeds, but only when the printer files its calibrations that way. When it files one profile per filament instead -- both AMS units pointing at the same entries -- every profile is offered on both sides.
+
+!!! note "H3C and P3C: one calibration per rack nozzle"
+    These printers file each calibration under the one rack nozzle it was measured on. The first group lists the profiles of the slot's own nozzle, and each option ends with its nozzle number (*· Nozzle 4*). Profiles of the other nozzles are under **Other K profiles on this printer**, numbered the same way, so two 0.4 mm nozzles' profiles of one filament can be told apart.
+
+    A spool remembers the profile you chose together with the nozzle it was chosen for. Moved to a slot on another nozzle, it does not take that profile along: choose one there and it is remembered for that nozzle.
 
 #### Pre-Population for Configured Slots
 
@@ -200,11 +214,22 @@ The H3C's AMS 3H holds nine spools — five at the front and four behind — and
 - **PrintTools**: the nine-position rack is shown on the printer card, with the PrintTool on the toolhead ringed. Slot *n* always feeds PrintTool *n*.
 - **Load / Unload**: see the H3C note under [Load / Unload Filament](#load-unload-filament).
 
+#### AMS 3P (P3C) { #ams-3p-p3c }
+
+The P3C's AMS 3P holds seven spools, and Bambuddy shows it as one card with its seven slots in a row, named **AMS 3P**. Its slots are **3P-1** to **3P-7** in inventory, Spoolman, alerts and SpoolBuddy.
+
+- **PrintTools**: the seven-dock rack is shown on the printer card, an empty dock as a dash (the P3C ships with five PrintTools). Slot *n* always feeds PrintTool *n*.
+- **Humidity and temperature**: shown in the card header.
+- **Load / Unload**: not offered, see the P3C note under [Load / Unload Filament](#load-unload-filament).
+- **Drying**: the AMS 3P's drying module is optional. Bambuddy doesn't offer drying for it yet.
+
 #### External Spool Holders
 
 Printers without an AMS (or with filament loaded outside the AMS) use an external spool holder. The H2D is a dual-nozzle printer with two external spool positions — **Ext-L** (left) and **Ext-R** (right) — each feeding its respective nozzle. Bambuddy displays both external slots and supports configuring, color-setting, and K-profile assignment for each one independently.
 
 The **H3C** has one external input per PrintTool, nine in all, named **Ext-1** to **Ext-9** as in Bambu Studio: **Ext-*n*** feeds PrintTool *n*. They share one card. Only the inputs that hold filament, or have a spool assigned, get a tile; the rest are summed up in one line (*"All 9 external inputs are empty"* when none is in use). Configure, spool assignment and K-profiles work per input, and inventory, Spoolman and alerts name them **Ext-*n*** too. Load and Unload are not offered for them: Bambuddy only drives those for the AMS 3H slots.
+
+The **P3C** works the same way with seven external inputs, **Ext-1** to **Ext-7**.
 
 ##### Hiding it from the printer card
 
@@ -369,6 +394,7 @@ Remote drying requires an AMS unit with built-in heating:
 | AMS 2 Pro | n3f | 65°C | :material-check: |
 | AMS-HT | n3s | 85°C | :material-check: |
 | AMS 3H (H3C) | n10a | 85°C | :material-check: its two dryer slots only — see [AMS 3H](#ams-3h-h3c) |
+| AMS 3P (P3C) | n11a | — | :material-close: not yet (optional drying module) |
 | AMS (original) | ams | — | :material-close: |
 
 ### Printer Firmware Requirements
@@ -453,7 +479,7 @@ When the AMS encounters a power-related issue, the printer reports it as an HMS 
 4. Click **Start** (or **Schedule** for drying sessions scheduled for a future time).
 
 !!! tip "Filament Presets"
-    Temperature and duration defaults come from BambuStudio's official filament profiles. You can customize them in **Settings** > **Workflow** > **Queue Auto-Drying** > **Drying Presets**. These presets are shared between manual drying, queue auto-drying, and ambient drying.
+    Temperature and duration defaults come from BambuStudio's official filament profiles. You can customize them in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying** > **Drying Presets**. These presets are shared between manual drying, queue auto-drying, and ambient drying.
 
 !!! info "Composites dry as their base material"
     The preset table is keyed by base material, while the printer reports filled and foamed variants by their full name — `PA6-CF`, `PETG-CF`, `ABS-GF`, `PLA-AERO`. A variant with no row of its own takes its base material's: `PETG-CF` dries at PETG's temperature, and the polyamide spellings (`PA6`, `PA11`, `PA12`, `PAHT`, `PPA`, and `Nylon`) all take PA's.
@@ -563,7 +589,7 @@ When an AMS unit contains **mixed filament types** (e.g., PLA and PETG in the sa
 
 A single global humidity threshold is a poor fit for multi-material print farms — Nylon wants to stay under 20%, PLA is happy at 60%, ASA somewhere in between. Bambuddy lets you set a different **trigger threshold per filament type**, in addition to the conservative drying temp/duration above.
 
-Configure overrides in **Settings** > **Workflow** > **Queue Auto-Drying** in the table directly below the **Drying Presets** table:
+Configure overrides in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying** in the table directly below the **Drying Presets** table:
 
 | Filament | Threshold |
 |----------|-----------|
@@ -601,7 +627,7 @@ Both consumers go through the same resolver, so they can never disagree on wheth
 
 1. Go to **Settings** > **AMS Display Thresholds**
 2. Set the **Fair (orange) ≤** humidity threshold — this is the trigger point for auto-drying
-3. Go to **Settings** > **Workflow** and find the **Queue Auto-Drying** card
+3. Go to **Settings** > **Workflow** > **Queue & Dispatch** and find the **Queue Auto-Drying** card
 4. Enable **Enable auto-drying**
 5. Optionally enable **Wait for drying to complete** (blocking mode)
 
@@ -675,7 +701,7 @@ Unlike queue auto-drying, ambient drying does not require any scheduled queue it
 
 ### Enabling Ambient Drying
 
-1. Go to **Settings** > **Workflow**
+1. Go to **Settings** > **Workflow** > **Queue & Dispatch**
 2. Find the **Queue Auto-Drying** card
 3. Enable **Ambient drying**
 
@@ -727,7 +753,7 @@ When both are enabled and a printer has scheduled prints, queue auto-drying take
 
 Bambu shipped an "AMS Print While Drying" firmware feature on selected printers that lets the AMS keep running its drying cycle **concurrently** with an active print. With this feature enabled in Bambuddy, the existing auto-drying scheduler can also evaluate printers that are mid-print — drying does not stop the instant a print starts. With queue auto-drying or ambient drying also on, a printing printer is dried when its humidity is above the threshold, whether or not it has scheduled prints. The [sustained-humidity wait](#sustained-humidity) applies to these starts only while ambient drying is on.
 
-**Off by default.** Opt-in toggle in **Settings** > **Workflow** > **Queue Auto-Drying** > **Continue drying while printing**.
+**Off by default.** Opt-in toggle in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying** > **Continue drying while printing**.
 
 ### Firmware Requirements
 
@@ -763,7 +789,7 @@ On an unsupported printer the toggle has no effect — the firmware reports `dry
 
 ### Enabling
 
-1. Go to **Settings** > **Workflow**
+1. Go to **Settings** > **Workflow** > **Queue & Dispatch**
 2. Find **Continue drying while printing** in the **Queue Auto-Drying** card
 3. Enable the toggle
 

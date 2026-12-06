@@ -384,7 +384,7 @@ Works with both SQLite and PostgreSQL installations.
 |---------|---------|---------|
 | Enable | On / Off | Off |
 | Frequency | Hourly, Daily, Weekly | Daily |
-| Time of day | Time picker (for Daily and Weekly) | 00:00 |
+| Time of day | Time picker (for Daily and Weekly) | 03:00 |
 | Retention count | 1--100 | 5 |
 | Output path | Any local or network path | `DATA_DIR/backups/` |
 
@@ -393,6 +393,9 @@ Works with both SQLite and PostgreSQL installations.
 
 !!! info "Timezone"
     The time-of-day picker is interpreted in the container's local timezone, read from the `TZ` environment variable. The resolved zone name (e.g. `Europe/Berlin`) is shown next to the picker. If `TZ` is not set, times are interpreted as UTC. Set `TZ` in `docker-compose.yml` (e.g. `TZ=Europe/Berlin`) to match your local time.
+
+!!! info "When the next backup runs"
+    The next run follows the newest backup in the output folder, including one made with **Run Now**: one hour, day or week after it, at the time of day you picked. Restarting Bambuddy doesn't move it. With no backup in the folder yet, the first one runs at the next time of day you picked. A backup that is already due, for example after Bambuddy was off for a while, runs at the next time of day you picked. Changing the frequency or time takes effect straight away.
 
 ### Managing Backups
 
@@ -583,7 +586,9 @@ Restore everything from a backup ZIP:
 5. **Restart Bambuddy** when prompted
 
 !!! warning "Full Restore Overwrites"
-    A full restore replaces all current data including the database and all files. Create a backup first!
+    Create a backup first. A full restore replaces the database and the contents of each data folder the backup captured. If a folder was empty, restoring clears files added later. For example, restoring a backup taken after removing the overlay logo also removes a logo uploaded since then.
+
+    The manifest lists the folders the backup captured in full. If a folder did not exist at backup time, restore leaves its current contents alone. If only part of a folder could be read, restore copies the available files and keeps any destination files absent from the backup. Use the original ZIP. If you remove files from a folder listed as fully captured, restore also removes them from the destination. With older backups, Bambuddy replaces folders present in the ZIP and leaves absent folders alone.
 
 !!! info "Restart Required"
     After restore, you must restart Bambuddy for changes to take effect. The database connection is replaced during restore.

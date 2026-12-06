@@ -28,7 +28,7 @@ uninstall it.
   can override per-import via the folder picker).
 - **Save & Slice in Bambu Studio / OrcaSlicer** — same as Save, plus
   hands the file off to your slicer. Which slicer depends on
-  **Settings → Workflow → Slicer**: with **Use Slicer API** on, the
+  **Settings → Workflow → Slicer & Pipelines → Slicer**: with **Use Slicer API** on, the
   in-app SliceModal opens against the API sidecar (**Preferred
   Slicer**); with it off, the desktop slicer set under **Open in
   Slicer** receives the URI handoff. The button label tracks whichever

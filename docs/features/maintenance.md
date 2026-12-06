@@ -39,8 +39,8 @@ Bambuddy includes common maintenance tasks:
 | **Check PTFE Tube** | Every 500 hours | All printers |
 | **Lubricate Carbon Rods** | Every 50 hours | X1/P1 |
 | **Clean Carbon Rods** | Every 100 hours | X1/P1 |
-| **Lubricate Steel Rods** | Every 50 hours | P2S |
-| **Clean Steel Rods** | Every 100 hours | P2S |
+| **Lubricate Steel Rods** | Every 50 hours | P2S/X2D/P3C |
+| **Clean Steel Rods** | Every 100 hours | P2S/X2D/P3C |
 | **Lubricate Linear Rails** | Every 50 hours | A1/H2D |
 | **Clean Linear Rails** | Every 100 hours | A1/H2D |
 
@@ -68,6 +68,10 @@ The H3C gets its own schedule, taken from Bambu Lab's [H3C maintenance guides](h
 **Check Belt Tension** links to the H3C's own belt guide. The day-based tasks count from when the printer was added to Bambuddy; press **Reset** after doing one to start its timer from that day.
 
 These H3C task types are only listed while an H3C is in Bambuddy, so an install without one sees the same maintenance types as before.
+
+#### Bambu Lab P3C
+
+The P3C has steel rods and gets the steel-rod tasks above. **Lubricate Steel Rods**, **Clean Steel Rods** and **Check Belt Tension** link to Bambu Lab's own P3C guides. Bambu hasn't published a P3C maintenance schedule yet, so the intervals are the defaults.
 
 ### Hiding Default Types
 
@@ -110,6 +114,24 @@ Schedule based on calendar time:
 
 - Example: Check belts every 30 days
 - Counts calendar days regardless of usage
+
+### Number of Prints
+
+Schedule based on how many prints the printer has run ([#3086](https://github.com/maziggy/bambuddy/issues/3086)):
+
+- Example: Empty the purge chute every 50 prints
+- Every print that ran counts, whatever its outcome: completed, failed, stopped or cancelled. A failed print purges too. A queue job that was skipped never printed and does not count
+- A print counts once it has ended
+
+### Filament (g)
+
+Schedule based on the filament the printer has used:
+
+- Example: Clean the waste bin every 5000 g
+- Adds up the filament of every print that ran, with the same rules as **Number of Prints**
+- Shown in grams, and in kilograms from 1000 g
+
+The printer counts prints and grams up as each print ends, the way it counts print hours. Clearing the print log, or deleting archives with their statistics, does not take a print back. A print that has no archive, with auto-archive off, counts as a print but adds no grams, since its filament is not known. Both count from the last time the task was reset. A task that was never reset counts from the time it was set up on the printer, so a new task does not start out overdue because of older prints. Prints from before Bambuddy 1.3.3 are not counted.
 
 ---
 
@@ -190,6 +212,7 @@ Get notified when maintenance is due:
 
 - **Due Soon**: When threshold reached
 - **Overdue**: When interval exceeded
+- Checked after every print that ran, also a failed, stopped or cancelled one
 
 [:material-arrow-right: Notification setup](notifications.md)
 

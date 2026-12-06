@@ -5,331 +5,528 @@ description: Third-party hardware and software add-ons built by the Bambuddy com
 
 # Community Add-ons
 
-Third-party projects that extend Bambuddy &mdash; built by the community, for the community. These are independent projects maintained outside the main Bambuddy repository, talking to Bambuddy through its public API.
-
-!!! info "Want to build one?"
-    Bambuddy exposes a documented [REST API](../reference/api.md) and supports [API keys](../features/api-keys.md) for headless integrations. If you build something cool, open a PR on the [wiki repo](https://github.com/maziggy/bambuddy-wiki) to add it here.
+Third-party projects that extend Bambuddy, built by the community for the community. They run outside the main Bambuddy repository and talk to Bambuddy through its public [REST API](../reference/api.md), usually with an [API key](../features/api-keys.md).
 
 !!! warning "Independent projects"
-    Community add-ons are maintained by their respective authors, not by the Bambuddy team. Issues and feature requests for an add-on belong on its own repository.
+    Community add-ons are maintained by their authors, not by the Bambuddy team. Issues and feature requests for an add-on belong on its own repository.
 
----
-
-## :material-gesture-tap-button: Hardware
-
-<div class="feature-grid" markdown>
-
-<div class="feature-card" markdown>
-### [:material-radiobox-marked: Bambutton](bambutton.md)
-ESP32-C3 wireless button that lets you mark the build plate clear at the printer with a single press, so the next queued job can be dispatched automatically. Includes an LED ring that signals when a plate needs clearing.
-
-**Author:** [Edward Chamberlain](https://github.com/EdwardChamberlain) &middot; [Repository](https://github.com/EdwardChamberlain/bambutton)
+<div class="addon-jump" markdown>
+[At the Printer](#at-the-printer) ·
+[Spool Scanning Hardware](#spool-hardware) ·
+[Apps](#apps) ·
+[Dashboards & Displays](#dashboards) ·
+[Filament & Inventory](#filament) ·
+[Slicing & Models](#slicing) ·
+[Home Automation](#home-automation) ·
+[Bots & Notifications](#bots) ·
+[Deployment](#deployment) ·
+[AI & Automation](#ai)
 </div>
 
-<div class="feature-card" markdown>
-### [:material-nfc: ESPHome Bambu Spool Reader](https://github.com/bemble/esphome-bambuddy-reader)
-ESPHome firmware for a Waveshare ESP32-S3 with PN532 NFC reader and 2.8" touchscreen. Reads Bambu Lab spool tags and syncs them with Bambuddy &mdash; looks up known spools by tag UID, displays remaining weight, and can register new spools straight from the device.
+## :material-gesture-tap-button: At the Printer { #at-the-printer }
 
-**Author:** [bemble](https://github.com/bemble) &middot; [Repository](https://github.com/bemble/esphome-bambuddy-reader)
+<div class="addon-grid" markdown>
+
+<div class="addon-card" markdown>
+[:material-radiobox-marked: **Bambutton**](bambutton.md)
+
+ESP32-C3 button with an LED ring: one press marks the plate clear so the next queued job starts.
+
+<span class="addon-meta">[EdwardChamberlain](https://github.com/EdwardChamberlain/Bambutton) · ESP32</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-chip: ESP Virtual Printer](https://github.com/mengxyz/ESP_VP)
-ESP-IDF firmware for an ESP32-S3 with PSRAM that presents an archive-only Bambu virtual printer on the LAN. Slicers discover it like a real printer and upload `.3mf` files over implicit FTPS; the ESP streams the bytes straight into Bambuddy as a chunked HTTP upload &mdash; no SD card, no local storage. Works with the bundled `buddy_recv.py` sidecar today.
+<div class="addon-card" markdown>
+[:material-radiobox-marked: **Bambutton Better**](https://github.com/Thomansky/bambutton-better)
 
-**Author:** [mengxyz](https://github.com/mengxyz) &middot; [Repository](https://github.com/mengxyz/ESP_VP)
+C++ take on the Bambutton: one ESP32-C3 serves two printers, set up and updated from the browser.
+
+<span class="addon-meta">[Thomansky](https://github.com/Thomansky/bambutton-better) · ESP32</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-nfc-search-variant: ESPoolBuddy](https://github.com/CSchlipp/espoolbuddy)
-ESPHome firmware that turns cheap ESP32-S3 boards into a [SpoolBuddy](../spoolbuddy/index.md)-style NFC spool station &mdash; no Raspberry Pi needed. The **Console** (WT32-SC01 Plus, 3.5" touchscreen + PN532) registers with Bambuddy over the HTTP API, heartbeats, polls AMS and printer state, and reports NFC scans; scan a tag and load the spool into the AMS within 60 seconds and it is assigned automatically. Tag *writing* is triggered from the Bambuddy dashboard. An optional **Scale** (any ESP32-S3 + HX711 load cell + PN532) never talks to Bambuddy itself &mdash; it finds the Console over mDNS and pushes weights through it, so everything arrives under one device ID. Deep-sleep and battery operation supported.
+<div class="addon-card" markdown>
+[:material-gesture-tap: **ClearCue**](https://github.com/ThePrintBench/ClearCue)
 
-**Author:** [CSchlipp](https://github.com/CSchlipp) &middot; [Repository](https://github.com/CSchlipp/espoolbuddy)
+Set Ready / Clear Plate button per printer, with a status light and no-code Wi-Fi setup.
+
+<span class="addon-meta">[ThePrintBench](https://github.com/ThePrintBench/ClearCue) · ESP32</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-barcode-scan: NFC Handheld Case](https://makerworld.com/en/models/3043887)
-Printable barcode-scanner-style enclosure that turns a SpoolBuddy console, an ESPoolBuddy console, or a SpoolEase console into a **handheld** NFC scanner &mdash; one-handed operation, everything in thumb reach, so you can walk the shelf and scan spools instead of carrying them to a fixed station. Two build options: a cable inlet for a permanently wired USB-C setup, or a battery compartment plus a pogo-pin connector for cordless use with magnetic charging (Adafruit PowerBoost 1000C + 18650). Assembly guide covers the heat-inserts, the PN532 on the back cover, and the optional speaker.
+<div class="addon-card" markdown>
+[:material-dialpad: **Plate Box**](https://github.com/jomarx/bambuddyDone)
 
-**Designer:** Chris ([CSchlipp](https://github.com/CSchlipp)) &middot; [MakerWorld model](https://makerworld.com/en/models/3043887)
+Box of up to 8 buttons with an OLED that shows which printers wait for a plate clear.
+
+<span class="addon-meta">[jomarx](https://github.com/jomarx/bambuddyDone) · ESP8266</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-keyboard-outline: Bambuddy Keypad](https://github.com/Bridawg/bambuddy-keypad)
-Screen-less MicroPython controller on a Raspberry Pi Pico W with a Pimoroni Pico Display Pack &mdash; born after the Pack's LCD died, so its four buttons and single RGB LED carry the entire interface. The LED encodes state by colour *and* motion: green steady = idle, blue breathing = printing, amber steady = paused, amber **pulsing** = a finished plate with a job waiting, red = HMS error, dim white heartbeat = offline. The buttons cover what the printer's own screen can't do &mdash; pause/resume, clear plate and dispatch the next queued job, clear an HMS error, reprint the last archived job &mdash; with the two destructive ones held for 2 s while the LED ramps as confirmation. Polls Bambuddy's REST API directly over WiFi (~3 s cycle) with no host PC in between; write actions authenticate with an API key.
+<div class="addon-card" markdown>
+[:material-keyboard-outline: **Bambuddy Keypad**](https://github.com/Bridawg/bambuddy-keypad)
 
-**Author:** [Bridawg](https://github.com/Bridawg) &middot; [Repository](https://github.com/Bridawg/bambuddy-keypad)
+Four buttons and an RGB LED for pause/resume, clear plate, clear HMS errors and reprint.
+
+<span class="addon-meta">[Bridawg](https://github.com/Bridawg/bambuddy-keypad) · Pico W</span>
 </div>
 
+<div class="addon-card" markdown>
+[:material-tablet: **Bambuddy Panel**](bambuddy-panel.md)
+
+Touch panel next to a printer with its status and queue, plus plate clear, outcomes, maintenance and spools.
+
+<span class="addon-meta">[loidolt](https://github.com/loidolt/bambuddy-panel) · ESP32 CYD</span>
 </div>
 
----
+<div class="addon-card" markdown>
+[:material-tablet-dashboard: **ESP32-4848S040 Display**](https://github.com/rico001/bambuddy-screen-4848S040CI-esp32)
 
-## :material-cellphone: Mobile Apps
+4" touch display with printer status, AMS, queue, archive, camera snapshot and smart plugs.
 
-<div class="feature-grid" markdown>
-
-<div class="feature-card" markdown>
-### [:material-android: BuddyDash](https://github.com/ChronosWing/BuddyDash)
-Unofficial Android companion app for Bambuddy &mdash; a mobile-first dashboard for quick status checks, multi-printer overview, archives browsing, and smart-outlet control. The standout is NFC quick actions: stick a tag on the printer and tap it to clear the plate, toggle power (with idle-safety checks), or run a finish workflow &mdash; no app navigation needed. Built with Jetpack Compose, with layouts optimised for phones, foldables, and tablets. Connects to your existing Bambuddy server through the REST API; it's a companion, not a replacement.
-
-!!! warning "Beta"
-    The author flags BuddyDash as beta &mdash; expect rough edges and breaking changes. Track the repo for stable releases.
-
-**Author:** [ChronosWing](https://github.com/ChronosWing) &middot; [Repository](https://github.com/ChronosWing/BuddyDash)
+<span class="addon-meta">[rico001](https://github.com/rico001/bambuddy-screen-4848S040CI-esp32) · ESP32-S3</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-watch: Bambuddy Mobile](https://github.com/DoYouHost/bambuddy-mobile)
-Flutter companion app for **Android phones and Wear OS watches**. Live status, progress, temperatures and ETA; pause / resume / stop and queue management; filament inventory with QR scanning; maintenance reminders and hardware alerts; home-screen widgets. The watch app runs standalone or relays through the phone when it cannot reach the server itself. Talks only to your own Bambuddy instance over its REST and WebSocket APIs &mdash; never to Bambu's cloud &mdash; and a demo mode lets you look around without a server. AGPL-3.0, same as Bambuddy.
+<div class="addon-card" markdown>
+[:material-led-strip-variant: **Enclosure Lights**](https://github.com/steth60/printer-enclosure-lights)
 
-!!! warning "Beta"
-    Published on [Google Play](https://play.google.com/store/apps/details?id=page.codeberg.morganmlgman.bambuddy_mobile). Still in **beta**; phone and watch APKs are also on Github. Expect rough edges.
+WS2812B enclosure lighting that follows print start, progress and faults.
 
-**Author:** [DoYouHost](https://github.com/DoYouHost) &middot; [Repository](https://github.com/DoYouHost/bambuddy-mobile)
-</div>
-
-</div>
-
----
-
-## :material-monitor: Desktop
-
-<div class="feature-grid" markdown>
-
-<div class="feature-card" markdown>
-### [:material-apple: BambuddyTray](https://github.com/bcsutar/BambuddyTray)
-Native macOS **menu-bar** companion. Keeps a status badge (&check; healthy, ! attention, &times; error) in the menu bar with live progress and remaining time, and optionally raises macOS notifications when a print changes state or the server goes unreachable &mdash; so you can watch a print without a browser tab open and without Bambu Handy or any cloud account. Points at your Bambuddy instance with an API key, ships a settings UI and a LaunchAgent to start at login, and is distributed as a signed and notarised `.dmg`.
-
-**Author:** [bcsutar](https://github.com/bcsutar) &middot; [Repository](https://github.com/bcsutar/BambuddyTray)
+<span class="addon-meta">[steth60](https://github.com/steth60/printer-enclosure-lights) · Pi Zero W</span>
 </div>
 
 </div>
 
----
+## :material-nfc: Spool Scanning Hardware { #spool-hardware }
 
-## :material-monitor-dashboard: Dashboards &amp; Displays
+<div class="addon-grid" markdown>
 
-<div class="feature-grid" markdown>
+<div class="addon-card" markdown>
+[:material-nfc: **ESPHome Bambu Spool Reader**](https://github.com/bemble/esphome-bambuddy-reader)
 
-<div class="feature-card" markdown>
-### [:material-mirror: MMM-Bambuddy](https://github.com/fbthpg/MMM-Bambuddy)
-[MagicMirror&sup2;](https://magicmirror.builders/) module that puts your fleet on the mirror &mdash; one entry per printer with name, status (online / printing / offline / error), live progress while printing, and, on an HMS fault, the error message plus a camera snapshot. Every Bambuddy call runs server-side in the module's `node_helper.js`, so the API key never reaches the browser; snapshots are proxied through the module's own route after it mints a short-lived camera token, because Bambuddy's snapshot endpoints are built for `<img>` tags that can't send headers. A single key with **Read Status** covers both the status polling and the snapshot token. No `npm install` &mdash; it uses Node's built-in `fetch`. Works with LAN-only and cloud-connected printers alike, since it only ever talks to your Bambuddy instance.
+NFC reader with a touchscreen that looks up Bambu spools by tag and registers new ones.
 
-**Author:** [fbthpg](https://github.com/fbthpg) &middot; [Repository](https://github.com/fbthpg/MMM-Bambuddy)
+<span class="addon-meta">[bemble](https://github.com/bemble/esphome-bambuddy-reader) · ESP32-S3</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-nfc-search-variant: **ESPoolBuddy**](https://github.com/CSchlipp/espoolbuddy)
+
+[SpoolBuddy](../spoolbuddy/index.md)-style NFC station and optional scale on cheap ESP32 boards, no Pi needed.
+
+<span class="addon-meta">[CSchlipp](https://github.com/CSchlipp/espoolbuddy) · ESP32-S3</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-barcode-scan: **NFC Handheld Case**](https://makerworld.com/en/models/3043887)
+
+Printable handheld enclosure for a SpoolBuddy, ESPoolBuddy or SpoolEase console, wired or battery.
+
+<span class="addon-meta">[CSchlipp](https://github.com/CSchlipp) · MakerWorld model</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-card-search-outline: **Bambuddy Spool Scanner**](https://github.com/greatmastix/bambuddy-spool-scanner)
+
+RFID reader that adds a Bambu spool, or its unopened box, to the inventory with all fields filled in.
+
+<span class="addon-meta">[greatmastix](https://github.com/greatmastix/bambuddy-spool-scanner) · ESP32</span>
 </div>
 
 </div>
 
----
+## :material-cellphone: Apps { #apps }
 
-## :material-google-chrome: Browser Extensions
+<div class="addon-grid" markdown>
 
-<div class="feature-grid" markdown>
+<div class="addon-card" markdown>
+[:material-android: **BuddyDash**](https://github.com/ChronosWing/BuddyDash) <span class="addon-badge">Beta</span>
 
-<div class="feature-card" markdown>
-### [:material-google-chrome: MakerWorld Import Extension](https://github.com/wolfrage76/Bambuddy-Extension)
-Chrome (MV3) extension that sends any MakerWorld print profile to your Bambuddy instance in one click, matching the built-in *Import from MakerWorld* feature. Resolves models via Bambuddy's own resolve endpoint (the URL fragment pre-selects the profile when the page contains `#profileId-XXXXX`), flags profiles already in your library with a ✓ badge, and pulls thumbnails through Bambuddy's proxy so your IP never touches MakerWorld's CDN directly. Configure with your Bambuddy base URL + an API key that has **Manage Library** + **Allow cloud access**; a *Test Connection* helper runs `/health` + `/system/info` + `/makerworld/status` to catch misconfiguration before you save.
+Android dashboard with fleet overview, archives, smart plugs and NFC tag quick actions.
 
-**Author:** [wolfrage76](https://github.com/wolfrage76) &middot; [Repository](https://github.com/wolfrage76/Bambuddy-Extension)
+<span class="addon-meta">[ChronosWing](https://github.com/ChronosWing/BuddyDash) · Android</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-watch: **Bambuddy Mobile**](https://github.com/DoYouHost/bambuddy-mobile) <span class="addon-badge">Beta</span>
+
+Phone and Wear OS app with live status, queue, inventory, alerts and home-screen widgets.
+
+<span class="addon-meta">[DoYouHost](https://github.com/DoYouHost/bambuddy-mobile) · Android, Wear OS</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-cellphone-link: **Bambuddy Companion**](https://github.com/jmassardo/bambuddy-mobile)
+
+Phone and tablet app to monitor printers, manage queues and browse files.
+
+<span class="addon-meta">[jmassardo](https://github.com/jmassardo/bambuddy-mobile) · Android, iOS</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-apple-ios: **NozzleCast**](https://github.com/hibikipr/NozzleCast)
+
+Local-first iOS app with fleet status, cameras, AMS slots, inventory, queue and Live Activities.
+
+<span class="addon-meta">[hibikipr](https://github.com/hibikipr/NozzleCast) · iOS</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-cellphone-nfc: **BambuddySpool**](https://github.com/Murzify/BambuddySpool)
+
+Android app for working with Bambuddy spools over NFC.
+
+<span class="addon-meta">[Murzify](https://github.com/Murzify/BambuddySpool) · Android</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-apple: **BambuddyTray**](https://github.com/bcsutar/BambuddyTray)
+
+macOS menu-bar status badge with progress, remaining time and optional notifications.
+
+<span class="addon-meta">[bcsutar](https://github.com/bcsutar/BambuddyTray) · macOS</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-certificate-outline: **Bambuddy Cert Installer**](bambuddy-cert-installer.md)
+
+macOS menu-bar app that adds the Virtual Printer certificate to OrcaSlicer and Bambu Studio.
+
+<span class="addon-meta">[Fermium Ltd](https://github.com/Fermium/bambuddy-cert-installer) · macOS</span>
 </div>
 
 </div>
 
----
+## :material-monitor-dashboard: Dashboards &amp; Displays { #dashboards }
 
-## :material-home-automation: Home Automation
+<div class="addon-grid" markdown>
 
-<div class="feature-grid" markdown>
+<div class="addon-card" markdown>
+[:material-mirror: **MMM-Bambuddy**](https://github.com/fbthpg/MMM-Bambuddy)
 
-<div class="feature-card" markdown>
-### [:material-toggle-switch-outline: Hubitat Driver](https://github.com/jc21/hubitat-bambuddy)
-Hubitat Elevation driver that talks to Bambuddy over REST (and optionally MQTT). Lets you wire Bambu Lab printer state and commands &mdash; clear plate, light on/off, pause/resume/stop &mdash; into your home-automation rules and physical buttons.
+MagicMirror² module with each printer's status, progress and HMS errors with a snapshot.
 
-**Author:** [jc21](https://github.com/jc21) &middot; [Repository](https://github.com/jc21/hubitat-bambuddy)
+<span class="addon-meta">[fbthpg](https://github.com/fbthpg/MMM-Bambuddy) · MagicMirror²</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-home-assistant: Home Assistant Sidecar Add-ons](https://github.com/tzimpel/homeassistant-bambuddy-sidecar-apps)
-Home Assistant Add-on repository that packages Bambuddy's optional sidecar containers as one-click HA add-ons. Includes the OrcaSlicer API sidecar for server-side slicing &mdash; add the repository URL in Home Assistant's add-on store and install without writing any Docker Compose.
+<div class="addon-card" markdown>
+[:material-palette-swatch-outline: **Digital Swatch Dashboard**](https://github.com/wolfrage76/Filaman-Digital-Swatches)
 
-**Author:** [Jan-Tobias Zimpel](https://github.com/tzimpel) &middot; [Repository](https://github.com/tzimpel/homeassistant-bambuddy-sidecar-apps)
+7" desk display that shows AMS trays as filament swatches next to live print status.
+
+<span class="addon-meta">[wolfrage76](https://github.com/wolfrage76/Filaman-Digital-Swatches) · ESP32-S3</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-home-assistant: Home Assistant App (Bambuddy)](https://github.com/Spegeli/homeassistant-app-bambuddy)
-Home Assistant Add-on repository that packages Bambuddy itself as a first-class HA App for Supervised / HA OS installations. Ships three flavours &mdash; stable, beta, and daily &mdash; with hourly update checks, so new Bambuddy releases appear directly in the HA App Store. Data is persisted in `addon_configs` across upgrades. Note: HA Ingress is not supported (SPA + service worker constraints).
+<div class="addon-card" markdown>
+[:material-gesture-tap-hold: **Bambuddy Touch**](https://github.com/finnleyben-spec/Bambuddy_Touch) <span class="addon-badge">DE</span>
 
-**Author:** [Spegeli](https://github.com/Spegeli) &middot; [Repository](https://github.com/Spegeli/homeassistant-app-bambuddy)
-</div>
+Touch dashboard for an 800×480 Pi screen with status, smart plugs and plate clear.
 
-<div class="feature-card" markdown>
-### [:material-puzzle-outline: HACS Integration](https://github.com/Spegeli/hacs_bambuddy)
-HACS custom integration that exposes a Bambuddy instance to Home Assistant. Adds each printer as a device with sensors (status, progress, layer, temperatures, fan speeds, HMS, diagnostics), a camera entity, the print-job cover image, pause / resume / stop / clear-plate buttons, a chamber-light switch, and a print-speed select. Also surfaces instance-level stats (total prints, filament used, disk usage).
-
-!!! warning "Under active development"
-    The author explicitly flags this integration as not yet production-ready &mdash; expect breaking changes and incomplete features. Track the repo for stable releases.
-
-**Author:** [Spegeli](https://github.com/Spegeli) &middot; [Repository](https://github.com/Spegeli/hacs_bambuddy)
+<span class="addon-meta">[finnleyben-spec](https://github.com/finnleyben-spec/Bambuddy_Touch) · Raspberry Pi</span>
 </div>
 
 </div>
 
----
+## :material-package-variant-closed: Filament &amp; Inventory { #filament }
 
-## :material-package-variant-closed: Filament &amp; Inventory
+<div class="addon-grid" markdown>
 
-<div class="feature-grid" markdown>
+<div class="addon-card" markdown>
+[:material-label-outline: **BamBuddy Label Printer**](https://github.com/superdschin/BamBuddy-Label-Printer)
 
-<div class="feature-card" markdown>
-### [:material-puzzle-outline: FilaMan Bambuddy Plugin](https://github.com/Fire-Devils/filaman-bambuddy-plugin)
-FilaMan driver plugin that connects [FilaMan](https://www.filaman.app) to Bambuddy. Receives real-time AMS slot data via WebSocket, supports manual and automatic spool assignment, and optionally syncs FilaMan's spool inventory into Bambuddy.
+Windows app that prints spool labels on NIIMBOT B1 Bluetooth printers.
 
-**Author:** [FilaMan / Fire-Devils](https://github.com/Fire-Devils) &middot; [Repository](https://github.com/Fire-Devils/filaman-bambuddy-plugin)
+<span class="addon-meta">[superdschin](https://github.com/superdschin/BamBuddy-Label-Printer) · Windows</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-database-import-outline: CSV Spool Import](https://github.com/bsaunder/bambuddy_spoolimport)
-Python toolkit for managing Bambuddy's filament inventory from the command line. Bulk-imports spools from a CSV file (mapping your existing spool IDs to Bambuddy catalog IDs), lists existing spools, and generates printable QR-code PDF labels for physical spool identification. Talks to Bambuddy through its public REST API with an API key &mdash; useful for migrating from other inventory tools.
+<div class="addon-card" markdown>
+[:material-label-multiple-outline: **LabelBuddy**](https://github.com/flom89/LabelBuddy)
 
-**Author:** [bsaunder](https://github.com/bsaunder) &middot; [Repository](https://github.com/bsaunder/bambuddy_spoolimport)
+Prints filament spool labels from Bambuddy.
+
+<span class="addon-meta">[flom89](https://github.com/flom89/LabelBuddy) · Web</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-cash-sync: Spoolman Cost Sync](https://github.com/ojimpo/bambuddy-spoolman-cost-sync)
-Python sidecar that copies per-spool prices from Spoolman into Bambuddy's local `cost_per_kg` field, so per-print cost calculations reflect what each spool actually cost. Read-only against Spoolman, writes only `cost_per_kg` on Bambuddy &mdash; matches RFID-linked spools by `tray_uuid` / `tag_uid` and runs on a configurable interval (default 10 min). Stdlib-only; ships as a Docker sidecar.
+<div class="addon-card" markdown>
+[:material-puzzle-outline: **FilaMan Plugin**](https://github.com/Fire-Devils/filaman-bambuddy-plugin)
 
-**Author:** [ojimpo](https://github.com/ojimpo) &middot; [Repository](https://github.com/ojimpo/bambuddy-spoolman-cost-sync)
+Connects [FilaMan](https://www.filaman.app) to Bambuddy: live AMS slots, spool assignment, inventory sync.
+
+<span class="addon-meta">[Fire-Devils](https://github.com/Fire-Devils/filaman-bambuddy-plugin) · FilaMan</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-cellphone-nfc: Spool NFC PWA](https://github.com/Poltavtcev/spool-nfc-pwa)
-Mobile Progressive Web App for reading and writing OpenTag3D NFC tags (NTAG213/215/216) on unofficial filament spools straight from your phone. Scan a tag to find or link a spool, browse the inventory with material filters and remaining-weight indicators, assign spools to AMS and external slots, and update weights &mdash; all over Bambuddy's REST API with an API key. Installs as a PWA on Android and desktop Chrome, and credentials stay in the browser only. NFC writing needs Chrome on Android with Web NFC; iOS can install the PWA but cannot use NFC.
+<div class="addon-card" markdown>
+[:material-database-import-outline: **CSV Spool Import**](https://github.com/bsaunder/bambuddy_spoolimport)
 
-**Author:** [Poltavtcev](https://github.com/Poltavtcev) &middot; [Repository](https://github.com/Poltavtcev/spool-nfc-pwa)
+Bulk-imports spools from CSV and prints QR-code labels.
+
+<span class="addon-meta">[bsaunder](https://github.com/bsaunder/bambuddy_spoolimport) · Python</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-nfc-variant: BambuMan](https://github.com/bambuman/BambuMan.App)
-Android (built-in NFC) and Windows (PCSC reader like ACR122U) app that reads Bambu Lab spool NFC tags and imports them straight into your Bambuddy inventory. Matches each tag against SpoolmanDB so vendor, material, color, weight, and the corresponding Bambuddy slicer preset are filled in automatically; subsequent scans update the existing spool by `tray_uuid` instead of duplicating. Backend is selectable between Bambuddy and Spoolman in settings, so the spool the AMS reports over MQTT lines up with the one BambuMan imported. Distributed on Google Play and F-Droid; the project also runs its own public NFC tag library at [bambuman.ee](https://bambuman.ee).
+<div class="addon-card" markdown>
+[:material-cash-sync: **Spoolman Cost Sync**](https://github.com/ojimpo/bambuddy-spoolman-cost-sync)
 
-**Author:** [bambuman](https://github.com/bambuman) &middot; [Repository](https://github.com/bambuman/BambuMan.App)
+Copies per-spool prices from Spoolman into Bambuddy for accurate print costs.
+
+<span class="addon-meta">[ojimpo](https://github.com/ojimpo/bambuddy-spoolman-cost-sync) · Sidecar</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-nfc-tap: SpoolTap](https://github.com/dmuth23/spooltap)
-NFC filament tracking orchestrated through Home Assistant. Stick an NTAG215 tag on each AMS slot and each spool, scan with the HA Companion app on Android, and SpoolTap pushes the matching custom filament profile to the printer through Bambuddy &mdash; resolves the spool's profile from Spoolman, applies it to the scanned slot via Bambuddy's API (`setting_id` codes), and pairs with `ha-bambulab` for usage telemetry back into Spoolman. The glue lives entirely in HA automations &mdash; no bespoke server.
+<div class="addon-card" markdown>
+[:material-nfc-variant: **BambuMan**](https://github.com/bambuman/BambuMan.App)
 
-**Author:** [dmuth23](https://github.com/dmuth23) &middot; [Repository](https://github.com/dmuth23/spooltap)
+Reads Bambu spool tags and imports them into the inventory with the matching preset.
+
+<span class="addon-meta">[bambuman](https://github.com/bambuman/BambuMan.App) · Android, Windows</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-barcode-scan: Filament Box Scanner](https://github.com/hibikipr/filament_to_bambuddy)
-Mobile web app (PWA) for adding third-party spools to Bambuddy's inventory by scanning the box barcode or photographing the label. Lookup goes: local per-barcode cache (anything you've confirmed before) → the [Open Filament Database](https://openfilamentdatabase.org) (a spool-barcode-keyed catalogue of brand / material / colour / weight / print temps) → blank form with a paste-the-title auto-fill helper; the label-OCR path uses on-device text recognition so it works over plain HTTP (unlike the live camera which needs HTTPS). Everything you confirm gets remembered per barcode so the same product auto-fills instantly next time. Talks to Bambuddy's inventory API with a key that has **Manage Inventory**. Ships a multi-arch Docker image on GHCR and installs as a PWA on Android and iOS.
+<div class="addon-card" markdown>
+[:material-nfc-tap: **SpoolTap**](https://github.com/wizdumb23/spooltap)
 
-**Author:** [Victor Manuel / hibikipr](https://github.com/hibikipr) &middot; [Repository](https://github.com/hibikipr/filament_to_bambuddy)
+Phone-NFC spool tracking through Home Assistant: tap a spool, tap a slot, done.
+
+<span class="addon-meta">[wizdumb23](https://github.com/wizdumb23/spooltap) · Home Assistant</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-console-line: bambuddy-cli](https://github.com/mailletf/bambuddy-cli)
-Terminal companion for assigning AMS slots and editing print-archive metadata without opening the web UI. Closes the AMS Lite gap &mdash; AMS Lite cannot read RFID, so third-party spools show up as occupied-but-unknown; the CLI calls Bambuddy's assignment API directly to map any inventory spool to any unit/slot. Also patches archived prints (cost, notes, tags, status, failure reason, external URL) from one-shot commands or an interactive picker. Talks to Bambuddy over the REST API with host + printer ID from `.env` or flags; shells out to `curl` to dodge a macOS IPv6 socket quirk.
+<div class="addon-card" markdown>
+[:material-barcode-scan: **Filament Box Scanner**](https://github.com/hibikipr/filament_to_bambuddy)
 
-**Author:** [mailletf](https://github.com/mailletf) &middot; [Repository](https://github.com/mailletf/bambuddy-cli)
+Web app that adds third-party spools by scanning the box barcode or label.
+
+<span class="addon-meta">[hibikipr](https://github.com/hibikipr/filament_to_bambuddy) · PWA</span>
 </div>
 
+<div class="addon-card" markdown>
+[:material-console-line: **bambuddy-cli**](https://github.com/mailletf/bambuddy-cli)
+
+Terminal tool to assign spools to AMS (Lite) slots and edit archive metadata.
+
+<span class="addon-meta">[mailletf](https://github.com/mailletf/bambuddy-cli) · Python</span>
 </div>
 
----
+<div class="addon-card" markdown>
+[:material-store-outline: **Meldsy Bridge**](https://github.com/meldsy/meldsy-bambuddy-bridge)
 
-## :material-folder-multiple-outline: Model Libraries
+Outbound-only bridge that syncs filament stock and print history with Meldsy.
 
-<div class="feature-grid" markdown>
-
-<div class="feature-card" markdown>
-### [:material-folder-sync-outline: Manyfold Sync](https://github.com/hibikipr/bambuddy_to_manyfold)
-Python tool that syncs Bambuddy's print archives **and** file-manager library into [Manyfold](https://manyfold.app), the self-hosted 3D model manager. Bambuddy's folder hierarchy recreates as nested Manyfold collections, MakerWorld metadata (description, tags, cover image) enriches each model, and multiple profiles of the same design can be grouped into one Manyfold model. Uploads use Manyfold's resumable (Tus) API, which needs an OAuth application with **client_credentials** + the `upload` scope (personal access tokens can't carry it — the script probes for it on startup and stops early with instructions if missing). A local state file skips already-synced items on re-runs and `--force` recovers items whose upload background job failed. Ships CLI, Tkinter desktop GUI, and web GUI variants; `--cleanup-empty` deletes zero-file Manyfold models left over from failed uploads (needs the `delete` scope too).
-
-**Author:** [Victor Manuel / hibikipr](https://github.com/hibikipr) &middot; [Repository](https://github.com/hibikipr/bambuddy_to_manyfold)
-</div>
-
-</div>
-
----
-
-## :material-message-text-outline: Bots &amp; Notifications
-
-<div class="feature-grid" markdown>
-
-<div class="feature-card" markdown>
-### [:material-discord: Discord Print Queue Bot](https://github.com/CrazyClone55/bambuddy-discord-bot)
-Discord bot that turns a Forum channel into a print queue. Members submit `.gcode.3mf` files via `!print` in a thread; superusers queue immediately, others go through an approval reaction from a designated approver. Pings the submitter when their print starts and finishes.
-
-**Author:** [CrazyClone55](https://github.com/CrazyClone55) &middot; [Repository](https://github.com/CrazyClone55/bambuddy-discord-bot)
-</div>
-
-<div class="feature-card" markdown>
-### [:material-message-processing-outline: Signal Print Queue Bot](https://github.com/phieb/bambu-bot)
-Signal bot that turns MakerWorld links into Bambuddy print jobs. DM the bot a link and it creates a persistent Signal group, then walks you through profile / plate(s) / per-filament AMS slot selection in numbered replies, re-slices for your target printer, and queues each plate through Bambuddy's REST API. Group commands give live progress with a camera snapshot (`!progress`), the current queue (`!queue`), and cancel-the-last-pending-job (`!cancel`); the bot pings the group when each queued print finishes or fails. Receives messages from an upstream dispatcher (the author's [signal-router](https://github.com/phieb/signal-router) or any forwarder that hits its `/claims` + `/receive` endpoints).
-
-**Author:** [phieb](https://github.com/phieb) &middot; [Repository](https://github.com/phieb/bambu-bot)
-</div>
-
-<div class="feature-card" markdown>
-### [:material-printer-pos: PrinterPrinter](https://github.com/FirstBuild/PrinterPrinter)
-Local Python daemon that watches Bambuddy for print starts and auto-prints a job label on a Brother QL-820NWB. Polls Bambuddy's REST API on a configurable interval (default 5 s), detects new print events, persists them in SQLite, and renders a DK1202 (62&times;100 mm) label per job with filament mass and optional cost (price-per-gram &times; rounded grams). Admin endpoints expose `/health`, `/admin/printers`, `/admin/events`, and a reprint hook (`POST /admin/print-event/{id}`). Ships with an interactive Raspberry Pi installer for always-on deployments.
-
-**Author:** [FirstBuild](https://github.com/FirstBuild) &middot; [Repository](https://github.com/FirstBuild/PrinterPrinter)
-</div>
-
-<div class="feature-card" markdown>
-### [:material-bell-ring-outline: Bambark](https://github.com/rogernolan/Bambark)
-Small Go service that receives Bambuddy's [webhook notifications](../features/notifications.md) and forwards them to [Bark](https://bark.day.app), the open-source iOS push app &mdash; so print-finished and print-failed events land on an iPhone without an account anywhere. Accepts the webhook as POST JSON or GET query parameters, authenticates callers with a bearer token, exposes `/healthz`, and ships systemd units for both root and rootless deployment. Intended to sit on your LAN behind your own reverse proxy: it does not terminate TLS itself.
-
-**Author:** [Roger Nolan](https://github.com/rogernolan) &middot; [Repository](https://github.com/rogernolan/Bambark)
+<span class="addon-meta">[meldsy](https://github.com/meldsy/meldsy-bambuddy-bridge) · Docker</span>
 </div>
 
 </div>
 
----
+## :material-layers-triple-outline: Slicing &amp; Models { #slicing }
 
-## :material-server-network: Deployment &amp; Automation
+<div class="addon-grid" markdown>
 
-<div class="feature-grid" markdown>
+<div class="addon-card" markdown>
+[:material-send-outline: **Bambuddy for OrcaSlicer**](https://github.com/nobodyguy/orca-bambuddy)
 
-<div class="feature-card" markdown>
-### [:material-script-text-outline: Ansible Collection](https://github.com/nils-ost/ansible-collection-bambuddy)
-Ansible collection for installing and configuring Bambuddy at scale. Includes modules for initial setup, login/token fetch, settings, printer management, and the virtual-printer feature &mdash; all callable via `delegate_to: localhost`.
+OrcaSlicer plugin: Print and Send hand the plate to Bambuddy to print, queue or store.
 
-**Author:** [nils-ost](https://github.com/nils-ost) &middot; [Repository](https://github.com/nils-ost/ansible-collection-bambuddy)
+<span class="addon-meta">[nobodyguy](https://github.com/nobodyguy/orca-bambuddy) · OrcaSlicer</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-kubernetes: Helm Chart](https://github.com/npelikan/bambuddy-helm)
-Helm chart for running Bambuddy on Kubernetes. Pins the `ghcr.io/maziggy/bambuddy` image via the chart's `appVersion`, defaults to SQLite on a persistent volume with optional external PostgreSQL via `database.externalDatabase`, and persists `/app/data` and `/app/logs` on separate PVCs. Supports `hostNetwork` for SSDP printer discovery and grants `NET_BIND_SERVICE` so the virtual-printer ports (322, 990, FTP passive range) bind as a non-root user. Single-instance by design &mdash; uses the `Recreate` strategy so the RWO data volume is released cleanly between rollouts.
+<div class="addon-card" markdown>
+[:material-printer-3d-nozzle-outline: **PrusaSlicer to Bambu**](https://github.com/mjparme/prusaslicer-to-bambu)
 
-**Author:** [npelikan](https://github.com/npelikan) &middot; [Repository](https://github.com/npelikan/bambuddy-helm)
+PrusaSlicer profiles and G-code for the A1 (no AMS) with upload to Bambuddy.
+
+<span class="addon-meta">[mjparme](https://github.com/mjparme/prusaslicer-to-bambu) · PrusaSlicer</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-cube-scan: **ScadBuddy**](https://github.com/eh-homelab/ScadBuddy)
+
+Self-hosted OpenSCAD customizer: parameters in, multi-colour 3MF out, sent to library or queue.
+
+<span class="addon-meta">[eh-homelab](https://github.com/eh-homelab/ScadBuddy) · Docker</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-vector-polyline: **os2slice**](https://github.com/saftysquints/os2slice)
+
+Slice and queue Onshape parts on Bambu printers through Bambuddy, from inside Onshape.
+
+<span class="addon-meta">[saftysquints](https://github.com/saftysquints/os2slice) · Onshape</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-server-plus-outline: **Slicer Helper**](https://github.com/matthew-palmer/bambuddy-slicer-helper)
+
+Proxmox helper script that runs the slicer sidecar in its own LXC.
+
+<span class="addon-meta">[matthew-palmer](https://github.com/matthew-palmer/bambuddy-slicer-helper) · Proxmox</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-chip: **ESP Virtual Printer**](https://github.com/mengxyz/ESP_VP)
+
+ESP32 that appears as a printer to the slicer and streams uploads straight into Bambuddy.
+
+<span class="addon-meta">[mengxyz](https://github.com/mengxyz/ESP_VP) · ESP32-S3</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-puzzle: **Bambuddy Browser Import**](bambuddy-browser-import.md)
+
+Imports MakerWorld profiles into your library from the model page, several plates at once.
+
+<span class="addon-meta">[rojosinalma](https://github.com/rojosinalma/bambuddy-browser-import) · Chrome, Firefox</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-google-chrome: **MakerWorld Import Extension**](https://github.com/wolfrage76/Bambuddy-Extension)
+
+One-click import of MakerWorld profiles, with a badge for models already in your library.
+
+<span class="addon-meta">[wolfrage76](https://github.com/wolfrage76/Bambuddy-Extension) · Chrome</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-folder-sync-outline: **Manyfold Sync**](https://github.com/hibikipr/bambuddy_to_manyfold)
+
+Syncs archives and the file manager into [Manyfold](https://manyfold.app) collections.
+
+<span class="addon-meta">[hibikipr](https://github.com/hibikipr/bambuddy_to_manyfold) · Python</span>
 </div>
 
 </div>
 
----
+## :material-home-automation: Home Automation { #home-automation }
 
-## :material-robot-outline: AI &amp; Integrations
+<div class="addon-grid" markdown>
 
-<div class="feature-grid" markdown>
+<div class="addon-card" markdown>
+[:material-puzzle-outline: **HACS Integration**](https://github.com/Spegeli/hacs_bambuddy) <span class="addon-badge">Beta</span>
 
-<div class="feature-card" markdown>
-### [:material-cog-outline: Bambuddy MCP Server](bambuddy-mcp.md)
-Model Context Protocol server that exposes Bambuddy's full REST API as tools for AI assistants like Claude Desktop and Claude Code. Talk to your printers in plain language &mdash; check status, queue prints, control lights, view camera snapshots.
+Each printer as a Home Assistant device with sensors, camera, controls and print speed.
 
-**Author:** [MrMebelMan](https://github.com/MrMebelMan) &middot; [Repository](https://github.com/MrMebelMan/bambuddy-mcp)
+<span class="addon-meta">[Spegeli](https://github.com/Spegeli/hacs_bambuddy) · Home Assistant</span>
 </div>
 
-<div class="feature-card" markdown>
-### [:material-shield-key-outline: Print Concierge](https://github.com/dpdev69/print-concierge)
-Python MCP / CLI safety layer that sits between agent clients (Claude, Codex, Hermes, OpenClaw) and a Bambuddy server. Exposes a curated tool set for searching the archive, discovering models via 3DSEARCH, importing from MakerWorld / Printables / Thingiverse, slicing with explicit presets, hash-verifying outputs, and assembling deterministic print plans &mdash; but deliberately does **not** expose raw queue / start / pause / cancel. The only sensitive action is a scoped `queue_print_request(request_id)` that submits a pre-approved, plan-hash-bound request, with audit logging and Bambuddy's manual-start as the default. Talks to Bambuddy over the REST API with a least-privilege API key (`BAMBUDDY_BASE_URL` + `BAMBUDDY_API_KEY`). Ships a sandbox backend mode for no-hardware demos.
+<div class="addon-card" markdown>
+[:material-home-assistant: **Home Assistant App**](https://github.com/Spegeli/homeassistant-app-bambuddy)
 
-**Author:** [dpdev69](https://github.com/dpdev69) &middot; [Repository](https://github.com/dpdev69/print-concierge)
+Runs Bambuddy itself as a Home Assistant App, in stable, beta and daily flavours.
+
+<span class="addon-meta">[Spegeli](https://github.com/Spegeli/homeassistant-app-bambuddy) · Home Assistant</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-home-assistant: **Home Assistant Sidecar Apps**](https://github.com/tzimpel/homeassistant-bambuddy-sidecar-apps)
+
+Bambuddy's slicer sidecars as one-click Home Assistant apps.
+
+<span class="addon-meta">[tzimpel](https://github.com/tzimpel/homeassistant-bambuddy-sidecar-apps) · Home Assistant</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-toggle-switch-outline: **Hubitat Driver**](https://github.com/jc21/hubitat-bambuddy)
+
+Printer state and commands for Hubitat rules and buttons.
+
+<span class="addon-meta">[jc21](https://github.com/jc21/hubitat-bambuddy) · Hubitat</span>
+</div>
+
+</div>
+
+## :material-message-text-outline: Bots &amp; Notifications { #bots }
+
+<div class="addon-grid" markdown>
+
+<div class="addon-card" markdown>
+[:material-discord: **Discord Print Queue Bot**](https://github.com/CrazyClone55/bambuddy-discord-bot)
+
+Turns a Discord forum channel into a print queue with approvals and start/finish pings.
+
+<span class="addon-meta">[CrazyClone55](https://github.com/CrazyClone55/bambuddy-discord-bot) · Discord</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-message-processing-outline: **Signal Print Queue Bot**](https://github.com/phieb/bambu-bot)
+
+Send a MakerWorld link over Signal and the bot slices and queues it.
+
+<span class="addon-meta">[phieb](https://github.com/phieb/bambu-bot) · Signal</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-printer-pos: **PrinterPrinter**](https://github.com/FirstBuild/PrinterPrinter)
+
+Prints a job label on a Brother QL printer whenever a print starts.
+
+<span class="addon-meta">[FirstBuild](https://github.com/FirstBuild/PrinterPrinter) · Python</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-bell-ring-outline: **Bambark**](https://github.com/rogernolan/Bambark)
+
+Forwards Bambuddy webhooks to the Bark iOS push app.
+
+<span class="addon-meta">[rogernolan](https://github.com/rogernolan/Bambark) · Go</span>
+</div>
+
+</div>
+
+## :material-server-network: Deployment { #deployment }
+
+<div class="addon-grid" markdown>
+
+<div class="addon-card" markdown>
+[:material-script-text-outline: **Ansible Collection**](https://github.com/nils-ost/ansible-collection-bambuddy)
+
+Installs and configures Bambuddy, its printers and virtual printers with Ansible.
+
+<span class="addon-meta">[nils-ost](https://github.com/nils-ost/ansible-collection-bambuddy) · Ansible</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-kubernetes: **Helm Chart**](https://github.com/npelikan/bambuddy-helm)
+
+Runs Bambuddy on Kubernetes, with SQLite or external PostgreSQL.
+
+<span class="addon-meta">[npelikan](https://github.com/npelikan/bambuddy-helm) · Kubernetes</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-umbrella-outline: **Umbrel Community Store**](https://github.com/marcinbauer-ohf/bambuddy-umbrel-store)
+
+Installs Bambuddy as an umbrelOS app from a community app store.
+
+<span class="addon-meta">[marcinbauer-ohf](https://github.com/marcinbauer-ohf/bambuddy-umbrel-store) · umbrelOS</span>
+</div>
+
+</div>
+
+## :material-robot-outline: AI &amp; Automation { #ai }
+
+<div class="addon-grid" markdown>
+
+<div class="addon-card" markdown>
+[:material-cog-outline: **Bambuddy MCP Server**](bambuddy-mcp.md)
+
+Exposes the full REST API as tools for AI assistants such as Claude.
+
+<span class="addon-meta">[MrMebelMan](https://github.com/MrMebelMan/bambuddy-mcp) · MCP</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-shield-key-outline: **Print Concierge**](https://github.com/dpdev69/print-concierge)
+
+Safety layer for AI agents: curated tools and human-confirmed queueing.
+
+<span class="addon-meta">[dpdev69](https://github.com/dpdev69/print-concierge) · MCP, CLI</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-head-cog-outline: **Bambuddy Skill**](https://github.com/mpapierski/bambuddy-skill)
+
+Agent skill for printer status, camera checks, uploads, slicing and the queue.
+
+<span class="addon-meta">[mpapierski](https://github.com/mpapierski/bambuddy-skill) · AI agents</span>
+</div>
+
+<div class="addon-card" markdown>
+[:material-shield-check-outline: **Plate Guard**](https://github.com/jeremyjacob/PrintFarming)
+
+Webhook service that checks first layers and cleared plates with AI before the next job starts.
+
+<span class="addon-meta">[jeremyjacob](https://github.com/jeremyjacob/PrintFarming) · Go</span>
 </div>
 
 </div>
@@ -338,12 +535,11 @@ Python MCP / CLI safety layer that sits between agent clients (Claude, Codex, He
 
 ## Contributing an add-on
 
-If you've built something that integrates with Bambuddy &mdash; hardware, browser extensions, mobile shortcuts, scripts, dashboards, anything &mdash; we'd love to list it here.
+Built something that works with Bambuddy? Open a PR on the [wiki repository](https://github.com/maziggy/bambuddy-wiki) that adds a card to this page.
 
-To submit:
-
-1. Make sure the project has a clear README and a license.
-2. Open a PR against the [wiki repository](https://github.com/maziggy/bambuddy-wiki) adding a page under `docs/community/` and a card on this hub page.
-3. Keep it interoperability-focused &mdash; add-ons should use Bambuddy's public API, not internal endpoints.
+- The project has a public repository with a README and a license.
+- It uses Bambuddy's public API and doesn't replace or patch Bambuddy's own files.
+- The card has one sentence of at most 25 words, your name, the platform, and the category it belongs in. Details go in your README.
+- Add a <span class="addon-badge">Beta</span> badge while the project is in beta.
 
 Questions? Drop into the [Discord](https://discord.gg/aFS3ZfScHM).

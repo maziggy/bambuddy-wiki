@@ -187,7 +187,7 @@ restore, firmware installs). The ten toggles you can set on a key are:
     as an upload from before authentication was on, needs an `_all`
     permission; the one exception, as for the person, is starting a waiting
     queue job without an owner (a [virtual printer](virtual-printer.md)
-    upload), which makes it the key owner's job. Before Bambuddy 1.2.6 such a
+    upload sent with the VP's own access code), which makes it the key owner's job. Before Bambuddy 1.2.6 such a
     key was refused outright with
     `403 API key owner does not have 'library:delete_all' permission`.
 
@@ -362,6 +362,7 @@ http://your-server:8000/api/v1
 | `/archives/stats` | GET | Get print statistics |
 | `/inventory/spools` | GET | List spools |
 | `/inventory/spools/by-tag` | GET | Find a spool by NFC `tray_uuid`/`tag_uid` |
+| `/inventory/preset-nozzle-range` | GET | The nozzle temperature range a slicer preset carries (a custom Bambu Cloud preset is looked up with the key owner's sign-in, if the key has *Allow cloud access*) |
 | `/slicer-pipelines` | GET | List saved slicer pipelines |
 | `/slicer-pipelines/{id}/run` | POST | Run a pipeline (needs Manage Queue + Manage Library) |
 | `/pipeline-runs` | GET | List pipeline runs |

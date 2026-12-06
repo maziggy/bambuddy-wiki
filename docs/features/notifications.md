@@ -132,6 +132,7 @@ Professional push notification service:
 | **User Key** | From Pushover account |
 | **API Token** | From your Application |
 | **Priority** | Message priority, `-2` (lowest) to `2` (Emergency). Defaults to `0` (normal). |
+| **Notification Sound** | Optional. Pick one of Pushover's [built-in sounds](https://pushover.net/api#sounds) from the suggestions (`cashregister`, `siren`, `spacealarm`, ...; clear the field to see them all) or type the name of a custom sound you uploaded to your Pushover account. Leave it empty to keep the sound set on your device. |
 
 !!! warning "Emergency priority (2)"
     Priority `2` is Pushover's **Emergency** level: the notification keeps re-alerting on your device until you acknowledge it. Pushover requires two extra parameters for this, and Bambuddy exposes them **only when you set Priority to `2`**:
@@ -142,6 +143,9 @@ Professional push notification service:
     | **Emergency Expire (s)** | When Pushover stops re-alerting if never acknowledged | 30–10800 s (max 3 h) | 3600 s |
 
     Values outside the allowed range are clamped automatically. These fields have no effect at any other priority.
+
+!!! tip "Custom sounds"
+    Pushover lets you upload your own sounds to your account on the [Pushover website](https://pushover.net/). Enter the sound's name exactly as Pushover shows it there; Bambuddy sends it to Pushover as is. A custom sound must belong to the Pushover account that owns the application whose **API Token** you entered. After typing a name, click **Test Configuration** to check that the test notification arrives with the sound you expect.
 
 ---
 
@@ -654,6 +658,7 @@ When a camera snapshot is available (e.g. First Layer Complete, Print Started, P
 | **Print Failed** | Print fails or errors (includes scaled filament usage and progress) |
 | **Print Stopped** | Manual cancellation (includes scaled filament usage and progress) |
 | **Plate Clear Required** | A print reached a terminal state and the queue is gated until the build plate is confirmed clear. Off by default — it fires after every print, at the same moment as Print Completed. Also published over [MQTT](mqtt.md). |
+| **Plate Changer Empty** | A printer's plate changer used its last plate, so the queue sends it nothing until someone presses **Refilled / Emptied** on the printer card. **On by default.** It only fires for printers that have a [plate changer capacity](printer-control.md#plate-changer-capacity), so providers hear nothing new until you set one. |
 | **Outcome Confirmation** | A completed print that opted in to [outcome confirmation](archiving.md#post-print-outcome-confirmation) asks for its good/reject verdict. On **ntfy** and **Telegram** the notification carries Good/Reject buttons that answer it directly; every other channel, Pushover, Bark and Gotify included, gets a link that opens the outcome dialog in Bambuddy. Set *External URL* so these links work from a phone — without it they point at `APP_URL`, which defaults to `localhost`. Telegram can take a 👍 / 👎 reaction on the message instead, which needs no External URL — see [Verdict mode](#verdict-mode). The one-tap verdict links are also available as `{good_url}` / `{reject_url}` for your own templates, but the default body leaves them out, because anything that opens links in a message (a preview card, a mail scanner) would reach them. On by default — it only ever fires for prints where you enabled *Ask for Outcome*, so this toggle just mutes a channel. |
 | **Missing Spool Assignment** | Print started with required AMS trays that have no assigned spool (off by default) |
 | **First Layer Complete** | First layer finished — check adhesion remotely (includes camera snapshot) |
@@ -758,9 +763,12 @@ completed cycle from notifying, and appears as `?` in the default message.
 | **Job Assigned** | Off | Model-based job assigned to a printer |
 | **Job Started** | Off | Queue job started printing |
 | **Job Waiting** | **On** | Job waiting for filament (actionable). With [Loaded Filament First](print-queue.md#loaded-filament-first) on, it is sent once per job: when the job gets priority after its maximum wait, or, with no limit, when it starts waiting |
+| **Filament Out of Stock** | Off | A queued job waits for a forced color with none left in the inventory. Only sent while **Show inventory colours** is on (see [Inventory Colours](print-queue.md#inventory-colours)). Sent once per job, when its waiting reason first says so. **Job Waiting** already carries the same text, so turn this on only if you want it as its own message |
 | **Job Skipped** | **On** | Job skipped due to previous print failure |
 | **Job Failed** | **On** | Job failed to start (upload error, etc.) |
 | **Queue Complete** | Off | All queued jobs finished |
+
+For a job for **Any [model]** the **Filament Out of Stock** event has no printer yet, so it goes to providers set to "All" (see [Per-Printer Filtering](#per-printer-filtering)). A job pinned to a printer reaches the providers of that printer.
 
 !!! tip "Actionable Queue Notifications"
     The most important queue notifications (Waiting, Skipped, Failed) are enabled by default because they require user action - load the right filament, check why a print failed, etc.
@@ -977,6 +985,17 @@ The default message bodies include `{subtype}` and `{color}` (the titles still s
 - `{confirm_url}` - Link that opens the outcome dialog for this print in Bambuddy (used by the default template)
 - `{good_url}` / `{reject_url}` - Single-use links that record Good or Reject after a confirmation click. Keep them out of channels that build link previews or scan links; see [What a One-Tap Link Does](archiving.md#what-a-one-tap-link-does)
 - `{finish_photo_url}` - Finish photo, when one was taken
+
+**Filament Out of Stock:**
+
+- `{job_name}` - Name of the queued job
+- `{target_model}` - Printer model the job is queued for (empty for a job pinned to a printer)
+- `{filament}` - The forced filament(s) with none left, e.g. "PLA (Earth Brown)"
+
+**Plate Changer Empty:**
+
+- `{printer}` - Printer name
+- `{capacity}` - The printer's plate changer capacity
 
 **Common:**
 

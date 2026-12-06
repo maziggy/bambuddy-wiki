@@ -69,9 +69,11 @@ affect placement.
 
 Click **+ Add Spool** to create a new inventory entry.
 
-You can also **copy** an existing spool. Copying opens the Add Spool form with the existing spool data pre-filled, so you only need to change what is different.
+You can also **copy** an existing spool. Copying opens the Add Spool form with the existing spool data pre-filled, so you only need to change what is different. Set **Quantity** to make several copies at once: the button then reads **Create 3 copies** (for 3), and every copy gets the same printer profiles, suppliers and 3D Filament Profiles link.
 
 When editing an existing spool, the modal header shows the spool's numeric ID (e.g. **Edit Spool #42**) so you can confirm which record you are modifying.
+
+With a [3D Filament Profiles](3d-filament-profiles.md) account connected, the form can also be filled in from a spool's barcode, and shows the filament's store prices with a **Reorder** link.
 
 ![Edit Spool — Filament Info](../assets/inventory-edit-spool.png){ .screenshot }
 
@@ -84,9 +86,10 @@ When editing an existing spool, the modal header shows the spool's numeric ID (e
 | **Brand** | Filament manufacturer |
 | **Subtype** | Basic, Matte, Silk, HF, Metal, etc. |
 | **Label Weight** | Net weight as printed on the spool (default: 1000g) |
-| **Quantity** | Number of identical spools to create (1–100, default: 1) |
-| **Color** | Visual color picker with recent colors, brand palettes, and hex input |
-| **Extra colours** | Optional. Comma-separated list of 2 to 8 hex stops (e.g. `EC984C,#6CD4BC,A66EB9,D87694`). Leave blank for a solid colour. Without set *Effect* they will be rendered as gradient, or as colour wheel pie when **Subtype = Multicolor** is set |
+| **Nozzle temperature** | Optional minimum and maximum nozzle temperature of the filament, in °C. It is printed on labels, shown on the SpoolBuddy spool card and sent to the printer when the spool is assigned to an AMS slot. Picking a **Slicer Preset** fills it in, marked **from preset** — see [Nozzle Temperature from the Preset](#nozzle-temperature-from-the-preset). Not shown in Quick Add or in Spoolman mode. |
+| **Quantity** | Number of identical spools to create (1–100, default: 1). Shown in Quick Add mode and when copying a spool |
+| **Color** | Visual color picker with recent colors, the brand's catalog colours (see [Colours of the Brand](#colours-of-the-brand)), a fallback palette, and hex input |
+| **Extra colours** | Optional. Comma-separated list of 2 to 8 hex stops (e.g. `EC984C,#6CD4BC,A66EB9,D87694`). Leave blank for a solid colour. Without set *Effect* they will be rendered as gradient, or as colour wheel pie when **Subtype = Multicolor** is set. On a printer with manual multi-colour editing (the H3C), Assign also gives the slot these colours |
 | **Effect** | Optional. Visual rendering hint, see below.  |
 
 #### Effects
@@ -102,9 +105,75 @@ Colour lists for multi-color filaments can easily be gathered from a site like 3
 
 ![Effect overview for all subtypes](../assets/inventory-effect-overview.png){ .screenshot }
 
+#### Nozzle Temperature from the Preset
+
+Most spools have a slicer preset, and the preset already states the filament's nozzle temperature range. When you pick a **Slicer Preset** in **Add Spool**, **Edit Spool** or **Copy Spool**, Bambuddy looks the range up and fills the **Nozzle temperature** field with it, marked **from preset**, so you do not type it a second time. **Add Spool** does the same for a preset it opens with, the one remembered from your last spool or a [profile default](#profile-defaults-for-new-spools). A spool that already has a range keeps it: a preset only fills an empty field.
+
+| Preset | Where the range comes from |
+|--------|----------------------------|
+| A **local** preset ([Local Profiles](local-profiles.md)) | The range stored with the imported profile |
+| A custom **Bambu Cloud** preset | The preset in **your own** Bambu Cloud sign-in, with the profile it inherits from. An API key uses its owner's sign-in, and only if the key has **Allow cloud access**. Without a sign-in the field stays empty |
+| A **Bambu** filament (`GF…`) | OrcaSlicer's profile for that filament |
+
+- **Saved only when it is yours.** The range is saved when you typed it or when picking a preset filled it in. Opening a spool and saving it again leaves its range as it was, and a range you typed, or the spool already had, is not replaced when you pick another preset. A range that a preset filled in is removed as soon as you pick a different preset, and filled in again from the new one if it states a range.
+- **Clear it** by emptying both fields. Enter both the minimum and the maximum (whole degrees, 1–500, minimum not above the maximum) or leave both empty.
+- **No range found?** A preset that states no range, an unknown preset, an offline lookup and a Bambu Cloud preset without a sign-in all leave the field empty. Type the range yourself if you want one.
+- **Quick Add and Spoolman mode** have no such field: Quick Add has no preset, so nothing is checked or saved for it there, and Spoolman keeps a single temperature on the filament.
+
+The lookup is also available to scripts: see [Nozzle Range of a Preset](../reference/api.md#nozzle-range-of-a-preset).
+
+### Colours of the Brand
+
+Under **Color** the form lists the [Color Catalog](#color-catalog) colours of the chosen **Brand** and **Material**. It also finds a brand's **product lines**:
+
+- **Brand Polymaker, material PLA** lists the colours of *PolyTerra PLA* and *PolyLite PLA*.
+- **Brand PolyTerra, material PLA** lists the colours of *PolyTerra PLA*.
+- Only the **plain** product is listed. PLA-CF, PLA+, Carbon Fiber PLA and similar do not appear for PLA, unless the material or subtype in the form names them.
+- A brand that is only a material or variant word (*Silk*, *Basic*, *PLA*) is not treated as a product line.
+- With **no brand**, nothing changes.
+
+Click **Show all colors** to widen the list to **every** catalog colour of the brand, matching ones first. Click **Show matching only** to go back. If the brand has catalog colours but none fits the material, the same choice appears next to the fallback palette as **All \<brand\> colors**. The list starts narrow again when you change brand or material.
+
+#### Order by Colour
+
+Two small buttons next to the catalog colours switch their order ([#3633](https://github.com/maziggy/bambuddy/issues/3633)):
+
+- :material-sort-alphabetical-ascending: **By name**: the catalog order, product line by product line. This is the default.
+- :material-palette: **By colour**: the same order as the **Color** column of the [inventory list](#sorting): the colour wheel from red to pink, then brown, then white through grey to black, and clear last. A multicolour spool sorts by its first colour.
+
+Use **By colour** to find the swatch of the spool in your hand. With **Show all colors**, the colours of the chosen material stay first and the brand's other colours follow, each part in the chosen order. The recent colours and the standard palette are not sorted.
+
+!!! note "Per browser"
+    The choice is remembered in this browser, like the recent colours. Another browser or device starts with **By name**.
+
+The same colour list is used on the [Write Tag](../spoolbuddy/usage.md#new-spool) page of SpoolBuddy.
+
+### Starting From the Last Spool
+
+When you add many colours of one product, you do not have to type it all again. A new spool starts with the values of the **last spool you created** in this browser ([#3619](https://github.com/maziggy/bambuddy/issues/3619)). A line at the top of the form says so, for example **Started with your last spool (Polymaker PLA Matte) · Clear**. Click **Clear** to start with an empty form.
+
+| Carried over | Not carried over |
+|--------------|------------------|
+| Brand, material, subtype | Colour, colour name, extra colours, effect |
+| Slicer preset | Note |
+| Label weight, empty spool weight | Used weight |
+| Storage location | Tag and RFID data |
+| Cost per kg, category | Last dried, material number, low-stock threshold |
+| Suppliers | Supplier article numbers |
+
+- It applies to **Add Spool** only. **Edit** and **Copy** open the spool you chose, as before.
+- The values are saved after a spool is created, also with **Quick Add** and with a quantity above 1. Cancelling saves nothing.
+- A storage location, empty spool entry or supplier that you have deleted since is left out.
+- Suppliers are carried only when the new spool did not already inherit suppliers from its product. Inherited ones are never replaced. The next form then starts with the suppliers the spool really got.
+- A slicer preset you carried over stays, even when a [profile default](#profile-defaults-for-new-spools) exists. If you change brand, material or subtype, the new product's default can replace it. An empty preset is filled from the default as usual.
+- With [Spoolman](spoolman.md) the form has its **own memory**. The Spoolman filament link is not carried, because the colour belongs to that filament. If you pick a Spoolman filament, a carried-over empty spool weight is dropped and the filament's own weight applies; a weight you enter yourself stays.
+
+!!! note "Per browser"
+    The memory is kept in your browser. Another browser or device starts with an empty form. It holds what the last create had, so a value you changed for one spool is what the next form starts with.
+
 ### Quick Add (Stock Spools)
 
-Toggle **Quick Add (Stock)** at the top of the spool form to switch to a simplified mode. This hides the slicer preset and the Printers tab — only **Material** (required), **Brand**, **Subtype** (both optional), **Label Weight**, **Quantity**, and **Color** are shown.
+Toggle **Quick Add (Stock)** at the top of the spool form (click the switch or its label) to switch to a simplified mode. This hides the slicer preset and the Printers tab — only **Material** (required), **Brand**, **Subtype** (both optional), **Label Weight**, **Quantity**, and **Color** are shown.
 
 Use Quick Add when you want to inventory filament without picking a specific slicer profile. These are called "stock" spools — they track weight and usage like any other spool, but they aren't linked to a printer filament profile. You can always edit a stock spool later to assign a slicer preset, at which point it becomes a "configured" spool.
 
@@ -112,13 +181,13 @@ Use Quick Add when you want to inventory filament without picking a specific sli
     Only **Material** is required when you edit or copy an existing spool, whichever way it was created. Slicer preset, brand and subtype stay optional there, so you can change a stock spool's storage location, cost or notes — or duplicate it — without first assigning a profile. The Quick Add toggle itself is a create-only convenience; the edit form always shows every field.
 
 !!! tip "Bulk Buying"
-    Set the **Quantity** field to create multiple identical spools at once — for example, if you bought a 5-pack of PLA. All spools are created in a single operation with the same material, color, weight, and other settings. The quantity field is only available in Quick Add mode.
+    Set the **Quantity** field to create multiple identical spools at once — for example, if you bought a 5-pack of PLA. All spools are created in a single operation with the same material, color, weight, and other settings. The quantity field is shown in Quick Add mode and when copying a spool; turning Quick Add off again hides it and adds a single spool.
 
 !!! tip "Group Similar Spools"
     After adding multiple identical spools, use the **Group** toggle in the inventory toolbar to collapse them into a single row with a count badge. This keeps your inventory clean when you have many spools of the same filament. Click a group to expand and see individual spools.
 
 !!! tip "Multi-colour gradients and transparency"
-    Multi-colour spools (gradient, dual-colour, tri-colour, multicolour) and translucent filaments now render correctly in the inventory. **Paste a hex list** like `EC984C,#6CD4BC,A66EB9,D87694` into the **Extra colours** field — that's the same format 3dfilamentprofiles.com puts on its filament details pages, so you can copy and paste directly. The swatch becomes a gradient strip; setting the spool's **Subtype** to *Multicolor* makes it render as a colour wheel pie instead. Transparency in the base colour (alpha < FF) shows through a checkerboard pattern beneath the colour layer, so partially translucent spools actually look translucent on the inventory page. Pick an **Effect** (*Sparkle*, *Wood*, *Marble*, *Glow*, *Matte*) for an overlay that mimics how the spool looks in real life. None of these affect the slicer profile or anything the printer sees — they're purely a visual hint to help you tell spools apart at a glance. The same fields exist on entries in **Settings → Color Catalog**, so a multi-colour combo can be saved once and reused across spools.
+    Multi-colour spools (gradient, dual-colour, tri-colour, multicolour) and translucent filaments now render correctly in the inventory. **Paste a hex list** like `EC984C,#6CD4BC,A66EB9,D87694` into the **Extra colours** field — that's the same format 3dfilamentprofiles.com puts on its filament details pages, so you can copy and paste directly. The swatch becomes a gradient strip; setting the spool's **Subtype** to *Multicolor* makes it render as a colour wheel pie instead. Transparency in the base colour (alpha < FF) shows through a checkerboard pattern beneath the colour layer, so partially translucent spools actually look translucent on the inventory page. Pick an **Effect** (*Sparkle*, *Wood*, *Marble*, *Glow*, *Matte*) for an overlay that mimics how the spool looks in real life. None of these affect the slicer profile, and on most printers nothing the printer sees — they're a visual hint to help you tell spools apart at a glance. The exception is a printer with manual multi-colour editing, such as the H3C: there, assigning the spool to a slot gives the slot its extra colours too, as a gradient, or as multi-colour for a *Multicolor*, *Dual Color* or *Tri Color* spool, so the printer screen and Bambu Studio show them. Effects are never sent. The same fields exist on entries in **Settings → Color Catalog**, so a multi-colour combo can be saved once and reused across spools.
 
 ### Where Presets Come From
 
@@ -128,7 +197,7 @@ The **Slicer Preset** dropdown merges filament profiles from three sources, chec
 |--------|-------|-------------|
 | **Bambu Cloud** | — | Your personal cloud presets synced from BambuStudio. Includes both Bambu's official presets and any custom presets you've created (e.g., "# Overture Matte PLA @BBL P1S"). Requires [Cloud Profiles](cloud-profiles.md) login. |
 | **Local Profiles** | `Local` (green) | OrcaSlicer presets you've imported via [Local Profiles](local-profiles.md). Useful if you don't use Bambu Cloud. |
-| **Built-in Fallback** | `Built-in` (amber) | A static table of ~150 Bambu Lab filament IDs (PLA Basic, PETG HF, ABS, etc.). Always available, no login needed. |
+| **Built-in Fallback** | `Built-in` (amber) | Bambu's own filament presets (about 100: PLA Basic, PETG HF, ABS, the Generic ones, etc.), taken from Bambu Studio's profiles. Always available, no login needed. |
 
 Presets from all three sources are merged and deduplicated. If cloud login fails, local + built-in presets still appear — the preset list is never empty.
 
@@ -140,11 +209,27 @@ Presets from all three sources are merged and deduplicated. If cloud login fails
     picking a preset. Switching between presets still replaces the values the
     earlier preset contributed.
 
+    In **Add Spool**, if **Material** is a product name such as **PLA Basic**
+    and matches the selected preset and subtype, the new spool stores **PLA**
+    as **Material** and **Basic** as **Subtype**. You can choose the material
+    or preset first.
+
+!!! info "Custom cloud presets when nobody is signed in"
+    A custom Bambu Cloud preset (one you created in Bambu Studio, e.g. "# Overture Matte PLA @BBL P1S") has to be looked up in Bambu Cloud to know which filament it is, before it can be sent to an AMS slot. That needs a Bambu Cloud sign-in. Most of the time there is one: yours, when you assign a spool. But some actions run without anyone signed in: the AMS reading a spool's tag, a SpoolBuddy pre-assignment being applied, or an API key that belongs to no user.
+
+    - **Login off:** the shared Bambu Cloud sign-in from **Settings** is used, as everywhere.
+    - **Login on:** every user signs in to Bambu Cloud on their own. When your preset list loads (the **Slicer Preset** field), Bambuddy notes each of your custom presets as yours, and an action without a user then looks the preset up with **your** sign-in, the same lookup as when you assign the spool yourself.
+    - **Fallback:** Bambuddy also keeps the result of each successful lookup: which filament the preset is, its name and its material type. When no sign-in can be used (it has expired, or Bambu Cloud cannot be reached), that last result is used instead. No sign-in or token is stored for this.
+
+    A custom preset nobody's preset list has shown yet, and that has never been looked up, cannot be resolved without a sign-in. The slot then keeps what it had, and the log says so. Opening the spool once in **Edit Spool** fixes that.
+
 ### Brand and Material Suggestions
 
 The **Brand** and **Material** dropdowns both list everything Bambuddy knows about — the [Color Catalog](#color-catalog), your slicer presets, and a built-in brand list — plus whatever the spool you are editing already has stored.
 
 When one of the two fields is set, the combinations known from the catalog and presets are grouped at the top under **Suggested**, and everything else follows under **All**. This is only an ordering: nothing is hidden, so an unusual-but-real combination (Elegoo ASA, when the catalog only knows Elegoo PLA) is always one click away. Typing a name that doesn't exist yet still offers a **Use custom brand / material** entry at the bottom of the list.
+
+The **Empty Spool Weight** list ([Additional Section](#additional-section)) follows the **Brand** in the same way. Entries named after the brand come first under **Suggested**, for example *PolyMaker - Cardboard* for Polymaker. The rest follows under **All**, and your typing filters both groups. The product lines of the brand count too, taken from the Color Catalog: for Polymaker, *PolyTerra PLA - Cardboard* is suggested as well, and for PolyTerra, *PolyMaker - Cardboard*. Nothing is hidden. With no brand the list is unchanged.
 
 !!! info "Inventory vs AMS Slot Configuration"
     The spool inventory is for tracking **your filament collection** — every spool you own, regardless of whether it's loaded in a printer. You can inventory a spool of PETG sitting on a shelf even if no printer is currently using it.
@@ -171,7 +256,7 @@ Custom materials work just like built-in ones for inventory tracking, usage hist
 
 | Field | Description |
 |-------|-------------|
-| **Empty Spool Weight** | Select from the spool catalog or enter manually (for accurate remaining calculations) |
+| **Empty Spool Weight** | Select from the spool catalog or enter manually (for accurate remaining calculations). With a brand set, the catalog entries of that brand are listed first under **Suggested** (see [Brand and Material Suggestions](#brand-and-material-suggestions)) |
 | **Remaining Weight** | Current filament remaining — shows `label_weight - weight_used` with a reference maximum |
 | **Cost per kg** | Used for archive cost roll-ups in Statistics. |
 | **Category** | Free-text label like *Production*, *Prototype*, or *Client A*. Used purely for organisation — appears as an inventory filter chip and as a way to group spools that share a different low-stock threshold. The form autocompletes from categories already in use across your other spools so casing stays consistent. Optional. |
@@ -216,9 +301,13 @@ badges them. The same filament often exists in more than one of those sources,
 and which one you pick is what reaches the printer.
 
 The list offers each model only the presets that name it, so an X1C preset is
-never proposed for an H2C. Presets whose name doesn't identify a model — which
-is most user-authored and OrcaSlicer ones — stay available everywhere, and a
-preset you have already saved is never hidden from you.
+never proposed for an H2C. The size in a name may be written `0.2 nozzle`,
+`0.2mm nozzle`, `0.2mm` or just `0.2`, and a trailing tag such as `(Custom)` is
+ignored. An imported profile that lists its printers in `compatible_printers`
+is offered by that list instead, on the rows for exactly those models and
+nozzle sizes, whatever its name says. Presets whose name doesn't identify a
+model — which is most user-authored and OrcaSlicer ones — stay available
+everywhere, and a preset you have already saved is never hidden from you.
 
 **Auto-match** fills every size of every model with the variant of the spool's
 own preset that names it, preferring the variant for that exact nozzle size and
@@ -327,7 +416,7 @@ You can start an assignment from either the printer card or the spool itself.
 
 ![Assign Spool](../assets/inventory-assign.png){ .screenshot }
 
-3. Select a spool from the filtered list. Each result includes its `#ID`, which helps distinguish otherwise identical spools. Or click **Scan a spool QR** and scan the spool's label instead — see [Scanning from the Assign Spool dialog](#scanning-from-the-assign-spool-dialog).
+3. Select a spool from the filtered list. With a mouse or trackpad the search box already has the cursor when the dialog opens, so you can type a spool name straight away; on a phone, tablet or the SpoolBuddy kiosk it stays unfocused until you tap it, so the on-screen keyboard doesn't cover the list ([#3093](https://github.com/maziggy/bambuddy/issues/3093)). Each result includes its `#ID`, which helps distinguish otherwise identical spools. Or click **Scan a spool QR** and scan the spool's label instead — see [Scanning from the Assign Spool dialog](#scanning-from-the-assign-spool-dialog).
 4. Click **Assign Spool** to confirm
 
 The assign modal automatically:
@@ -403,7 +492,7 @@ A Bambu Lab spool whose tag is still in the AMS after archiving (an empty core w
 
 ### Bambu Lab Spools
 
-Slots containing Bambu Lab spools (identified by RFID) do not show assign/unassign buttons. These spools are managed automatically by the AMS.
+Bambu Lab RFID slots keep the filament settings read by the AMS, unless the spool has a slicer preset of its own: when the AMS reads the tag of a spool whose preset is a different filament than the tag's, Bambuddy sends the spool's preset, as a manual assign does: when the spool is loaded or its tag is linked, and again whenever the tag's profile comes back on that slot (after **Re-read RFID** or a printer restart, say). Bambuddy's own **Re-read RFID**, like the queue's read of the AMS before a job, also applies a preset the spool was given after it was loaded. A filament picked for the slot in the slicer or on the printer stays, and a restart of Bambuddy itself sends nothing. Bambu Studio then shows the pen icon for that slot instead of the eye. A spool without its own preset, or with the tag's own profile, keeps the tag's settings. This works the same in Spoolman mode. In built-in inventory, an unassigned RFID slot offers **Link to existing spool…**. A slot assigned through RFID linking offers **Wrong spool? Move tag…**. See [Choosing which spool a tag belongs to](#choosing-which-spool-a-tag-belongs-to).
 
 !!! info "Auto-Unlink"
     When a Bambu Lab spool is inserted into a slot that has a manual spool assignment, the assignment is automatically removed.
@@ -416,7 +505,27 @@ Slots containing Bambu Lab spools (identified by RFID) do not show assign/unassi
     Spool assignments are preserved across Bambuddy restarts. If the same spool is still in the slot (verified by RFID identifiers), the assignment is kept without sending any commands to the printer.
 
 !!! info "Auto-tracking new Bambu spools"
-    When a Bambu Lab spool is detected in the AMS and no inventory row already has its tray UUID, Bambuddy first looks for an existing **untagged** spool (matching material, color, and brand of "Bambu" / "Bambu Lab" / unspecified) and attaches the RFID to it — so a spool you logged ahead of time via Quick Add reuses your existing record (with your weight, notes, and cost data) rather than producing a duplicate. If no match is found, a new inventory row is created from the AMS data.
+    Bambuddy first checks whether an active inventory spool already carries the tag. For a new Bambu Lab tag, it looks for active, untagged spools with the same material and RGBA colour and a Bambu or unspecified brand. It prefers an exact subtype match. If there is none, it considers spools with no subtype. When no spool matches, the [auto-add setting](#auto-add-unknown-rfid-spools) determines whether to create a spool or ask first.
+
+### Choosing which spool a tag belongs to
+
+With built-in inventory, a single matching spool gets the tag automatically. When several spools match, Bambuddy links the oldest if all have zero recorded usage. If any has recorded usage, the slot stays unassigned and a prompt asks which spool you loaded. This applies even when auto-add is on.
+
+The prompt lists the matches oldest first. Each row shows the spool ID, name, used weight and note. Other untagged spools of the same material follow. Choose a spool and click **Link to #…** to assign it to the slot. **Add as new spool** creates a separate inventory record. **Cancel** leaves the slot unassigned.
+
+**Link to existing spool…** also lets you choose a spool the matcher missed, for example one with a different colour value or brand. If you dismissed the prompt, open the RFID slot on the printer card. An unassigned slot offers untagged spools of the same material, with the same colour first.
+
+**Wrong spool? Move tag…** appears on the slot card when its assigned spool received the tag through RFID linking. You can also select **Move Tag…** next to **Clear RFID Tag** in the spool dialog. If the spool is assigned to several slots, select the one that contains the tag. Choose the correct spool and confirm the move.
+
+A move transfers the tag UID and tray UUID that identify the spool. If the tag is in a slot, that slot is assigned to the new spool. The printer must be online and report the same tag in that slot. If the spool is already on the shelf, remove its old slot assignment before moving the tag. During a print, Bambuddy records the layer where the assignment changed. Moving a tag between spools on the shelf only changes the inventory records.
+
+!!! warning "Usage already booked stays where it is"
+    Filament usage already booked to the old spool stays with it. If either spool’s remaining weight needs adjusting, edit its weight in the spool dialog.
+
+Choosing a spool requires permission to read and update inventory. Slot actions also require permission to view assignments.
+
+!!! note "API"
+    To link a tag in a slot, send its identifier and the three slot fields (`printer_id`, `ams_id` and `tray_id`) to `PATCH /api/v1/inventory/spools/{id}/link-tag`. To move a tag, also send `"move": true` and `source_spool_id`. Omit the slot fields for a shelf move. If the tag, source or slot changed after the dialog opened, refresh the inventory and choose again.
 
 ### Configure AMS Slot
 
@@ -444,7 +553,7 @@ The preset list in the Configure Slot modal comes from the same three sources as
 |--------|-------------|
 | **Bambu Cloud** | Cloud presets filtered by model suffix (e.g., `@BBL P1S`, `@BBL H2D`). Custom presets you created in BambuStudio appear here with a `Custom` badge. |
 | **Local Profiles** | OrcaSlicer imports filtered by `compatible_printers`. |
-| **Built-in Fallback** | Bambu Lab's filament catalog (~150 entries). Always available. |
+| **Built-in Fallback** | Bambu's own filament presets (about 100, from Bambu Studio's profiles). Always available. |
 
 Only presets compatible with the specific printer model are shown, reducing clutter and preventing mismatches.
 
@@ -499,9 +608,9 @@ For all spools — both Bambu Lab (RFID) and third-party — Bambuddy uses the p
 - For **queue prints**: uses the stored AMS mapping for exact slot-to-tray resolution
 - For **single-filament prints**: uses the printer's active tray for reliable tracking
 - For **completed** prints: uses the full slicer estimate
-- For **failed/aborted** prints: each filament's slicer estimate, times the share of that filament the G-code had fed when the print stopped, with linear progress scaling as fallback. A cancelled print never costs more than the finished one
+- For **failed/aborted** prints: each filament's slicer estimate, times the share of that filament the G-code had fed when the print stopped, with linear progress scaling as fallback. This works with both absolute and relative extrusion. A cancelled print never costs more than the finished one
 - For **mid-print spool changes**: when a spool runs out and you load a new one in the same slot, assign the new spool while the print is still running. The print is split between the two at the layer you assigned it: the old spool is charged up to there, the new one from there on, weighed by the filament the G-code feeds in each part. A slot that had no spool at print start is charged to the spool you assign, for the whole print. A spool unlinked mid-print keeps its share: the assignments from print start are kept
-- For **[AMS Filament Backup](ams.md#ams-filament-backup) switches**: when a spool runs out and the AMS carries on from a matching spool in another slot, the filament is split between the two spools at the layer of the switch: weighed by the filament the G-code feeds in each part when the 3MF has per-layer G-code, by layer otherwise. A cancelled or failed print is split up to the layer it stopped at. In a print with several filaments only the filament that switched is split; the others stay on their slots. That needs the AMS mapping from print start (a print sent from Bambuddy, its queue or a slicer). Without it, or when the printer's tray log doesn't fit a backup switch (a filament fed from the external spool, a tray two filaments share, a backup tray of another material or colour, a filament going back and forth between two trays), the filament is charged to its mapped slot in full and the log says why
+- For **[AMS Filament Backup](ams.md#ams-filament-backup) switches**: when a spool runs out and the AMS carries on from a matching spool in another slot, the filament is split between the two spools at the layer of the switch: weighed by the filament the G-code feeds in each part when the 3MF has per-layer G-code, by layer otherwise. A cancelled or failed print is split up to the layer it stopped at. In a print with several filaments only the filament that switched is split; the others stay on their slots. That needs the AMS mapping from print start (a print sent from Bambuddy, its queue or a slicer). Without it, or when the printer's tray log doesn't fit a backup switch (a filament fed from the external spool, a tray two filaments share, a backup tray of another material or colour, a filament going back and forth between two trays), the filament is charged to its mapped slot in full and the log says why. A slot whose spool was empty when the print started goes to its backup from the first layer: when the printer loads a tray during the print before any of the print's own, it is taken as the backup of the filament whose slot the log never names (with several, the one of its material and colour), charged that filament from the layer it was loaded, and not charged again from its remaining %.
 
 ### AMS Remain% Delta (Fallback)
 
@@ -598,7 +707,7 @@ Configure in **Settings → Filament**:
 | Setting | Description |
 |---------|-------------|
 | **Default Filament Cost** | Fallback cost per kg when a spool doesn't have an individual cost set (default: 25.00) |
-| **Currency** | Currency symbol used for cost display throughout the app (USD, EUR, GBP, MYR, and 23 more) |
+| **Currency** | Currency symbol used for cost display throughout the app (USD, EUR, GBP, MYR, SAR and 30 more) |
 
 !!! tip "Set Costs on Your Spools"
     For the most accurate cost tracking, set `cost_per_kg` on each spool when you add it to inventory. The default cost is a rough estimate — individual spool prices give you precise per-print cost data.
@@ -812,13 +921,15 @@ In the **Logistics** view a graph shows predicted stock variations based on reor
 
 ## :material-printer: Printable Labels
 
-Bambuddy can generate labels for any selection of spools, as a PDF or as PNG images. A label carries the colour swatch (with multi-colour gradient stripes for spools that have extra colours), and you choose which lines go with it: brand, material, name, storage location, temperatures, weight and more, the spool ID, and a QR code that deep-links straight back to that spool's row in Bambuddy when scanned with a phone — useful for finding the right spool in storage.
+Bambuddy can generate labels for any selection of spools, as a PDF or as PNG images. A label carries the colour swatch (with multi-colour gradient stripes for spools that have extra colours), and you choose which lines go with it: brand, material, name, storage location, temperatures, weight and more, the spool ID, and a QR code that deep-links straight back to that spool's row in Bambuddy when scanned with a phone — useful for finding the right spool in storage. With a network Brother QL label printer set up, Bambuddy can also print the labels straight on it, from any device, without a PDF. See [Printing on a label printer](#printing-on-a-label-printer).
 
 ### Ways to start
 
 - **Per-spool icon** — every spool card and table row has a small printer icon. Click it to print just that one spool's label.
 - **Header button** — *Print labels…* in the inventory page header. With spools ticked in the list, the picker opens with those selected; with none ticked, it opens with every spool currently visible (i.e. matching your filters). Refine the selection in the modal.
 - **Selection bar** — tick spools in the list and click **Print labels** in the bar that appears.
+
+With a [label printer](#printing-on-a-label-printer) set up, all three open the same picker, and it has a **Print on label printer** button.
 
 ### The picker
 
@@ -855,6 +966,7 @@ Pick the template that matches your label stock or holder:
 | **Box label** | 62 × 29 mm | 1 | Brother PT/QL or Dymo small labels. |
 | **Avery L7160** | 38.1 × 63.5 mm | 21 | EU sheet stock — A4 paper, 21 labels per sheet (3 columns × 7 rows). |
 | **Avery 5160** | 25.4 × 66.7 mm | 30 | US sheet stock — Letter paper, 30 labels per sheet (3 columns × 10 rows). |
+| **Roll (label printer tape)** | tape width × 20–200 mm, or 29 × 90 mm | 1 | Continuous tape or DK-11201 die-cut labels in a [network label printer](#printing-on-a-label-printer). Continuous tape has an adjustable length; die-cut labels have a fixed length. |
 
 Sizes are exact — the renderer measures in points, not pixels, so Avery layouts align to <0.1 mm and don't drift across the page.
 
@@ -862,6 +974,21 @@ Sheet stock that isn't in this list (another brand, a local store's A4 labels, a
 
 !!! tip "Print sheets at 100% scale"
     In the print dialog, choose **Actual size** / **100%**, not **Fit to page** or **Fit to printable area**. Fitting shrinks the whole page by a few percent, so every label comes out slightly small and the error adds up across the sheet until the lower rows miss their labels. Sheets whose labels run to the edge of the page are the most affected: most printers can't reach the outer few millimetres, and fitting is how print dialogs make up for it.
+
+### Roll format
+
+Choose **Roll (label printer tape)** in the **Label size** list to make labels for continuous tape, such as the Brother DK-22223 (50 mm), or die-cut labels, such as the DK-11201 (29 × 90 mm). Two fields appear:
+
+| Field | What to enter |
+|---|---|
+| **Media size** | Continuous tape: 12, 29, 38, 50, 54 or 62 mm; die-cut: 29 × 90 mm (DK-11201). With a label printer set up, it starts at the media in the settings. |
+| **Length (mm)** | For continuous tape, 20 to 200 mm, with a default of 40 mm. For DK-11201, the length is fixed at 90 mm and cannot be changed. |
+
+The label is always drawn landscape, one label per page. A label at least as long as the tape is wide reads along the tape. A shorter one reads across the tape: with 50 mm tape and a length of 20 mm you get a 47 × 20 mm label, printed unturned. On continuous tape, the first label after loading tape comes out a few centimetres longer, with a blank lead. The preview shows it as it will print. A roll label can also be downloaded as a PDF or PNG. The **Starting label position** does not apply: a roll has no sheet.
+
+With die-cut media, the preview uses the fixed label size. Content is fitted within the printable area, rather than extending past the edge of the label. This also applies to project labels and the printer test label.
+
+A short label, under about 21 mm tall, such as the 20 mm roll label, has little room for text. When the colour name would otherwise not be drawn at all, it takes the place of the colour code, and a long name is cut off on its one line. Labels with more room show both, as before. On 12 mm tape, which prints 9 mm, the spool ID would not fit under the brand and material lines. There it stands at the right, beside them, and the line it leaves free shows the spool's name, or the colour code when there is no name.
 
 ### Custom sheets and saved templates
 
@@ -950,6 +1077,38 @@ Built-in inventory and Spoolman labels are built from the same fields, so a spoo
 
 The QR encodes the URL Bambuddy can be reached at + `/inventory?spool=<id>`. By default this is the request's own scheme + host (`https://bambuddy.your-server.local/inventory?spool=42`) — if you set **Settings → Network → External URL** to your public Bambuddy address, the QR uses that instead, so a phone outside your LAN can still resolve it. The same QR is what [Scan to Location](#scan-to-location-qr) reads.
 
+### Printing on a label printer
+
+With a label printer [set up](#label-printer), Bambuddy prints the labels itself. No PDF and no extra software. The print runs on the Bambuddy server, so it works the same from a phone, a tablet or a desktop, and also behind a reverse proxy.
+
+**From the picker**
+
+1. Choose **Roll (label printer tape)** and select the media size. Set the length for continuous tape; die-cut labels use their fixed length. The media must match the one set in **Settings > Filament > Label printer**.
+2. Check the preview.
+3. Click **Print on label printer**.
+
+Labels print in black and white, whatever the **Monochrome** option says. The button shows **Printing N labels…** while the printer works, and a toast says **Printed N labels** when it is done. You can close the picker once the print has started. The toast follows the print. If something is wrong, the toast says what, for example that the cover is open.
+
+The button is off, with a hint under it, when:
+
+- the label size is not the roll format, or the media size differs from the printer's media. The hint names the media to choose. Sheet templates cannot be printed on a roll printer
+- more than **100 labels** are selected
+- the labels need more than **4000 mm** of tape in total (labels × length). A DK-11201 die-cut label counts as 90 mm, so at most 44 fit in one print
+
+**Per spool.** The printer icon on a spool opens the same picker with that spool selected. Click **Print on label printer** there.
+
+**When you add a spool**
+
+With a label printer set up, the **Add Spool** form has a **Print label after saving** checkbox under its header. Tick it and each new spool gets a label when it is saved. With a **Quantity** above 1 (**Quick Add** or **Copy**), one label is printed per created spool. The box is remembered on that device. It is not shown when no printer is set up, and not when you edit a spool.
+
+The label uses the roll format with the media from the settings: a length of 40 mm for continuous tape or the fixed 90 mm length for DK-11201. If the printer fails, the spool is still saved, and a toast says why the label did not print.
+
+!!! note "Tape is used"
+    Printing needs `inventory:update`, because every label uses tape. Downloading and previewing labels stay at `inventory:read`. Without `inventory:update` the picker shows no **Print on label printer** button, and the **Add Spool** form has no **Print label after saving** checkbox.
+
+!!! tip "Print queue"
+    Prints wait for each other. If two people print at once, the second print starts when the first has finished.
+
 ### PDF or PNG
 
 - **PDF** opens in a new browser tab. From there you can either print directly to a label printer / sheet of blanks, or save the PDF and print later. Since rendering is server-side via [ReportLab](https://docs.reportlab.com/), the output is byte-identical across browsers — no "Chrome prints differently than Firefox" surprises.
@@ -960,6 +1119,7 @@ The QR encodes the URL Bambuddy can be reached at + `/inventory?spool=<id>`. By 
 - Up to **500 spools per request**. Plenty for any realistic batch (a full Avery L7160 sheet is 21, a sheet of 5160 is 30; 500 covers ~24 sheets).
 - **PNG of sheets** is limited to pages × dpi of 15,000: 25 sheet pages at 600 dpi, 50 at 300 dpi, 73 at 203 dpi. The built-in sheets never reach it, but a custom sheet with only one or two labels per page can. The picker then says so and disables **Download PNG**; use PDF, a lower resolution or fewer spools.
 - A line too wide for the label, such as a long colour or filament name, continues on up to three lines, as long as every line ticked below it still gets its own. Only what still doesn't fit is cut off with an ellipsis. If a spool name is consistently cut off on a small template, consider a shorter `name` field on the spool itself, or untick lines you don't need.
+- **Printing on a label printer:** up to **100 labels** and **4000 mm** of tape per request. Continuous roll labels are 20 to 200 mm long; DK-11201 die-cut labels have a fixed length of 90 mm.
 
 ---
 
@@ -972,6 +1132,8 @@ Add spools in bulk and get your inventory back out as a spreadsheet. Two buttons
 *Export CSV* downloads your current active inventory (archived spools are excluded) using the fixed column schema below. `rgba` is written without a leading `#`, and `remaining` is filled in for you, so the file is ready to read in a spreadsheet and re-imports cleanly — handy for backups and for migrating between Bambuddy instances.
 
 The first column is each spool's `id`. Printed [labels](#printable-labels) carry it in their QR code, so a spool imported on another instance keeps it and its label still finds it.
+
+After the schema columns the export adds every other field Bambuddy keeps for a spool ([#3324](https://github.com/maziggy/bambuddy/issues/3324)), such as the last weighing and drying, the creation and update times and the internal ids. They are taken from the spool record itself, so a field added in a later release shows up in the export without any change on your side. They are export-only: the import leaves them out, and the preview lists them as not imported instead of reporting them as unknown columns.
 
 !!! tip "Moving a whole instance"
     The CSV holds the spools only. To move everything, including usage history, slot assignments and K-profiles, make a [backup](backup.md) under **Settings > Backup** and restore it on the new instance.
@@ -1031,6 +1193,11 @@ Files that Excel saves with `;` between fields, as it does with German, French o
 | `material_number` | | Your internal [material number](#material-numbers), up to 64 characters, trimmed. Round-trips on export/import. Import does not inherit it — a blank cell leaves the spool without a number. |
 | `suppliers` | | All assigned [suppliers](#suppliers), separated by `;` (e.g. `Extrudr; Filament24`). Matched against your existing supplier list by name, trimmed and case-insensitive. Import **never creates suppliers**: an unknown name is a warning in the preview, that assignment is dropped and the row still imports. |
 | `purchase_supplier` | | The *Bought here* supplier, or blank. Matched the same way; it counts as an assignment even if the `suppliers` cell leaves it out. |
+| `tag_uid` / `tray_uuid` | | The RFID tag UID and the Bambu Lab spool UUID the spool is linked to. Round-trip on export/import, so a spool that comes back in from a file stays linked to its tag instead of becoming a second, unlinked copy. A file from another tool with these columns, for example a BambuMan export, imports with its tags. Both are stored the way the printer reports them, hex digits in upper case (`04:a3:...` becomes `04A3...`); a value with no hex digits, or only zeros, counts as no tag. A row whose tag is already linked to an active spool, or that repeats a tag from an earlier row, is an error, so two spools never share a tag. An imported tag that an archived spool still carries is taken off the archived spool. |
+| `slicer_filament` / `slicer_filament_name` | | The slicer preset ID and name. Round-trip on export/import. |
+| `core_weight` | | Empty spool weight in grams, a whole number. Round-trips on export/import. |
+| `data_origin` / `tag_type` | | How the spool's data was filled in (`manual`, `rfid_auto`, …) and the tag vendor. Round-trip on export/import. |
+| `weight_locked` | | Whether the used weight is locked against the AMS sync (`True` / `False`; `1` / `0` and `yes` / `no` work too). Round-trips on export/import. Left out or empty, an imported used weight is locked. |
 
 !!! note "`remaining` is display-only"
     Remaining weight is always derived from `label_weight − weight_used`, so it's exported for readability but ignored on import. `weight_used` is the single source of truth — set that to control how full a spool is.
@@ -1060,12 +1227,13 @@ Choose between:
 
 #### Auto-add unknown RFID spools
 
-When a spool with an RFID tag Bambuddy hasn't seen before is loaded into the AMS, Bambuddy's default behaviour is to create an inventory record automatically using the data the AMS reads from the tag (material, colour, brand). Turn this **off** if you prefer to pre-register new spools manually on delivery — the auto-matcher only links to a pre-existing record when material, sub-type, colour and brand match exactly, so partial matches would silently create duplicates.
+For a new Bambu Lab tag with no matching inventory spool, this setting controls whether Bambuddy creates a spool from the AMS data automatically or asks first. When several spools match and any has recorded usage, built-in inventory asks you to choose with either setting.
 
 With the toggle **off**, Bambuddy still detects the unknown spool — but instead of writing a new inventory row immediately, a confirmation modal pops up wherever you are in the app:
 
 - Shows the printer name, AMS label (e.g. `AMS-B Slot 4`), the spool's material, and a colour swatch
 - **Add to Inventory** creates the record and assigns it to the slot in one step
+- **Link to existing spool…** (built-in inventory) links the tag to a spool you already logged and assigns it to the slot, see [Choosing which spool a tag belongs to](#choosing-which-spool-a-tag-belongs-to)
 - **Cancel** dismisses the prompt for this insertion
 
 The modal only re-appears if you physically remove the spool and re-insert it (or insert a different unknown spool). It does not nag you every few seconds.
@@ -1084,7 +1252,7 @@ Use this to recover from corrupted weight data — for example, if a printer pow
 - **Locked weights:** a weight you set by hand in the spool form, or measured on the SpoolBuddy scale, is locked, so the automatic AMS sync during normal use does not overwrite it with the coarser AMS percentage. **Sync Weights from AMS** is the explicit override: it updates locked spools as well and releases their lock, for every slot whose printer is online and reports a valid AMS percentage. A spool on an offline printer, or in a slot without a reading, keeps its weight and its lock.
 - **Printing printers:** spools on a printer that is printing (or preparing a print, or still finishing one) are left alone, and the result says how many. Their print's usage is charged when it completes, so a weight synced halfway through would be charged twice. Sync again once the print has finished. The same applies to **Sync Spoolman Weights from AMS**.
 - **Between syncs (built-in inventory only):** while a spool sits in an AMS slot, Bambuddy also follows the AMS percentage on its own, but only upward in consumption: when the AMS reports less filament left than the spool's recorded weight says, the recorded use is raised to match. It never lowers it, skips locked spools, and leaves a printer alone while it prints. Spoolman mode does not do this; there, weights change only through print usage and the explicit sync.
-- **New spools:** a used weight entered when adding a spool, with **Add copies**, or in a CSV import locks the spool too, so this follow-up cannot overwrite the weight you entered. A spool added with no used weight stays unlocked and follows the AMS.
+- **New spools:** a used weight entered when adding a spool, with **Add copies**, or in a CSV import without a `weight_locked` value locks the spool too, so this follow-up cannot overwrite the weight you entered. A spool added with no used weight stays unlocked and follows the AMS.
 
 !!! warning "Low Resolution"
     AMS remain% is integer-precision (1% steps = ~10g for a 1kg spool). For precise tracking, rely on the automatic 3MF-based usage tracker during normal printing. Use AMS sync only as a recovery tool.
@@ -1102,7 +1270,7 @@ Pre-defined empty spool weights for quick selection when adding spools. Ships wi
 
 ### Color Catalog
 
-Pre-defined color palettes from filament brands. Ships with 600+ colors across 20 brands. Used in the color picker when adding, editing, or copying spools, **and as the single source of truth for resolving hex colors to human-readable names everywhere in the UI** — the Printer tab AMS popup, the inventory list, the print modal filament override cards, the SpoolBuddy kiosk, and auto-provisioned inventory entries all look up display names from this table. If a color name shows up wrong (e.g. "Scarlet Red" instead of "Cherry Pink"), edit the offending entry or use **Sync** to pull the canonical name from FilamentColors.xyz.
+Pre-defined color palettes from filament brands. Ships with 800+ colors across 20 brands; Bambu Lab's come from Bambu Studio's color list. Used in the color picker when adding, editing, or copying spools, **and as the single source of truth for resolving hex colors to human-readable names everywhere in the UI** — the Printer tab AMS popup, the inventory list, the print modal filament override cards, the SpoolBuddy kiosk, and auto-provisioned inventory entries all look up display names from this table. If a color name shows up wrong (e.g. "Scarlet Red" instead of "Cherry Pink"), edit the offending entry or use **Sync** to pull the canonical name from FilamentColors.xyz.
 
 | Button | Description |
 |--------|-------------|
@@ -1111,6 +1279,9 @@ Pre-defined color palettes from filament brands. Ships with 600+ colors across 2
 | **Sync** | Fetch new colors from [FilamentColors.xyz](https://filamentcolors.xyz/) — a community database of measured filament colors. Only adds new entries, never modifies existing ones |
 | **Reset** | Restore the built-in default catalog (overwrites all entries) |
 | **+ Add** | Manually add a new color entry with manufacturer, color name, hex code, and material |
+
+!!! info "New default colors after an update"
+    When an update brings new default colors, Bambuddy adds them to your catalog at the next start ([#3850](https://github.com/maziggy/bambuddy/issues/3850)). It only adds: a color the catalog already has (same manufacturer, material and name) is left as it is, including any change you made to it. A default color you deleted is not added back. **Reset** restores every default.
 
 !!! info "Display names come from this catalog"
     Bambuddy resolves every spool color name by looking up the hex in this catalog (Bambu Lab entries are preferred when the same hex is registered under multiple brands). There is no hardcoded `tray_id_name` → name mapping in the backend or frontend — adding a color here is the supported way to correct or extend display names. Restart-free: the frontend refetches the catalog on next page load.
@@ -1147,6 +1318,52 @@ Color catalog entries:
 !!! tip "Community Sharing"
     Use **Export** to share your catalog with others, and **Import** to load shared catalogs. This is useful for adding colors from brands not yet in the default database.
 
+### Label printer
+
+Print spool labels straight on a network label printer. **Settings > Filament > Label printer**. [#3612](https://github.com/maziggy/bambuddy/issues/3612)
+
+| Setting | Description |
+|---------|-------------|
+| **Printer type** | **Off** or **Brother QL (network)**. While it is **Off** the other fields are disabled, and no Print button or checkbox appears anywhere |
+| **Address** | The printer's IP address or name, for example `192.168.1.50` or `label-printer.local`. Add `:port` for another port. The default is 9100 |
+| **Model** | QL-800, QL-810W or QL-820NWB. The default is QL-820NWB |
+| **Loaded tape** | Select the media in the printer. Continuous tape options are 12, 29, 38, 50, 54 and 62 mm; die-cut labels are **29 × 90 mm die-cut (DK-11201)**. The 29 mm continuous roll is a separate option |
+| **Test print** | Prints a test label with the values on the page, saved or not. On die-cut media it uses the fixed label size |
+
+The settings save like the others on the page.
+
+**Set up a Brother QL-820NWB**
+
+1. Connect the printer to your network, by cable or Wi-Fi.
+2. Give it a **fixed IP address**: a reservation in your router, or a static address in the printer's own network settings. Bambuddy keeps the address, so it must not change.
+3. Make sure **raw port 9100** is on. It is on by default. It is the port the printer takes print data on, and it needs no password. If you changed it, enter it in **Address** as `192.168.1.50:9100`.
+4. Load the tape, for example DK-22223 (50 mm), and close the cover.
+5. In Bambuddy open **Settings > Filament > Label printer**. Choose **Brother QL (network)**, enter the address, choose **QL-820NWB** and **50 mm continuous (DK-22223)**.
+6. Click **Test print**.
+
+For DK-11201 labels, load the die-cut roll instead and choose **29 × 90 mm die-cut (DK-11201)** under **Loaded tape**. The same media setting is used for spool labels and project labels.
+
+**What the test answer means**
+
+| Answer | Meaning |
+|--------|---------|
+| **Test label sent. Printer answered: 50 mm continuous tape** | It worked, and the printer reported the tape it has. Check that it is the tape you chose |
+| **Test label sent.** | It worked. This printer sent no status, so Bambuddy could not read the tape. It prints anyway |
+| **Printer reports: …** | The printer reported a problem, for example **cover open** or **no tape loaded**. Fix it and try again |
+| **The printer has 62 mm tape loaded, the settings say 50 mm** | The loaded media does not match **Loaded tape**: another width, continuous tape instead of DK-11201 or the other way round, or die-cut labels of another length. Change one of them |
+| **Label printer not reachable at …** | Bambuddy cannot connect. See [Troubleshooting](../reference/troubleshooting.md#label-printer-issues) |
+
+The test label shows "Bambuddy test label", the tape, the model and the date. It prints on the media you chose, using a short section of continuous tape or one fixed-size die-cut label.
+
+!!! info "Who can change it"
+    Changing the settings and the test print need the `settings:update` permission. Printing spool labels needs `inventory:update`, and project labels `projects:update`. The address is not shown to users without `settings:read`; they only learn that a printer is set up.
+
+!!! warning "Use a trusted network"
+    Port 9100 takes print data from anyone who can reach it. Keep the printer on your home or workshop network, not on the internet.
+
+!!! note "Other printers"
+    Brother QL is the first supported family. Others can be added without changes to how you print.
+
 ---
 
 ## :material-frequently-asked-questions: FAQ
@@ -1171,7 +1388,7 @@ When you configure an AMS slot, the preset list is automatically filtered by tha
 
 ### Is inventory only for loaded filaments?
 
-No. The inventory tracks **all your spools** — loaded and unloaded. You can add every spool you own to the inventory, even spools sitting on a shelf. The "In Printer" summary card shows how many are currently loaded in AMS slots, but unloaded spools are tracked just the same (weight remaining, usage history, cost, etc.).
+No. The inventory tracks **all your spools** — loaded and unloaded. You can add every spool you own to the inventory, even spools sitting on a shelf. The "In Printer" summary card shows how many are currently loaded in AMS slots, but unloaded spools are tracked just the same (weight remaining, usage history, cost, etc.). The print dialog can use this too: with **Show inventory colours** on, the [filament override](print-queue.md#two-groups) of a job for **Any [model]** offers the filaments in your inventory that are not loaded, with how many spools and how much filament are left.
 
 ### Where do the "Slicer Preset" profiles come from?
 
@@ -1179,7 +1396,7 @@ They come from three sources, checked in order:
 
 1. **Your Bambu Cloud account** — if you've logged in via [Cloud Profiles](cloud-profiles.md), all your synced filament presets appear (including custom ones you've created in BambuStudio or OrcaSlicer and synced to cloud)
 2. **Local OrcaSlicer imports** — if you've imported `.orca_filament`, `.bbscfg`, or `.bbsflmt` files via [Local Profiles](local-profiles.md)
-3. **Built-in fallback table** — ~150 Bambu Lab filament IDs that are always available, no login needed
+3. **Built-in fallback table** — about 100 of Bambu's own filament presets, from Bambu Studio's profiles, always available, no login needed
 
 If you're not logged into Bambu Cloud, you'll still see local imports and the built-in table.
 

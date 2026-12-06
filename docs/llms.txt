@@ -17,7 +17,7 @@ This wiki covers installation, every feature in detail, the optional SpoolBuddy 
 - [Camera streaming](https://wiki.bambuddy.cool/features/camera/): Built-in chamber camera, external camera URLs, go2rtc integration for RTSP.
 - [AMS and humidity](https://wiki.bambuddy.cool/features/ams/): Multi-AMS support, dry-cabinet warnings, queue auto-drying for humid environments, scheduled drying sessions, per-filament humidity thresholds (different trigger per material, e.g. Nylon at 20% vs PLA at 60%; most-restrictive wins for mixed AMS units).
 - [Printer control](https://wiki.bambuddy.cool/features/printer-control/): Print job control, bed jog (with bed-slinger model awareness), calibration runs, per-printer Maintenance Mode for taking units out of service (disconnects MQTT, drops from queue/scheduler/notifications, card stays visible with amber wrench banner).
-- [Virtual printer (Proxy Mode)](https://wiki.bambuddy.cool/features/virtual-printer/): Bambu Studio and OrcaSlicer connect to Bambuddy as if it were the printer; Bambuddy forwards to the real printer. Works over Tailscale or any VPN for remote printing without exposing the printer.
+- [Virtual printer](https://wiki.bambuddy.cool/features/virtual-printer/): Bambu Studio and OrcaSlicer connect to Bambuddy as if it were the printer. Modes: File Manager (store the upload), Review (hold it for approval), Queue (store and queue it for a target printer or any free printer of a model) and Proxy (forward to the real printer; works over Tailscale or any VPN for remote printing without exposing the printer). With authentication on, users sign the slicer in with a personal access code, checked against their permissions; a certificate script adds Bambuddy's CA to the slicer.
 
 ## Print management
 
@@ -52,7 +52,9 @@ This wiki covers installation, every feature in detail, the optional SpoolBuddy 
 - [Notifications](https://wiki.bambuddy.cool/features/notifications/): Email, Discord, ntfy, Pushover, Bark, Notify!, Gotify, Home Assistant, Telegram, generic webhook.
 - [Smart plugs](https://wiki.bambuddy.cool/features/smart-plugs/): Tasmota, Shelly, Tuya, generic REST.
 - [API keys and webhooks](https://wiki.bambuddy.cool/features/api-keys/): Programmatic access with scoped permissions including the narrow `can_update_energy_cost` flag for Home Assistant tariff sync.
+- [MCP server](https://wiki.bambuddy.cool/features/mcp/): Built-in Model Context Protocol endpoint at `/mcp` for AI assistants, authenticated and scoped by API keys.
 - [MQTT publishing](https://wiki.bambuddy.cool/features/mqtt/): Re-publish printer state to your own MQTT broker.
+- [Home Assistant discovery](https://wiki.bambuddy.cool/features/home-assistant-discovery/): Opt-in MQTT discovery so printers and AMS units appear in Home Assistant as read-only devices.
 - [Prometheus metrics](https://wiki.bambuddy.cool/features/prometheus/): Endpoint for Grafana dashboards.
 - [External links](https://wiki.bambuddy.cool/features/external-links/): Per-printer custom links (e.g. to a fleet wiki, ERP, ticketing system).
 
@@ -82,7 +84,9 @@ This wiki covers installation, every feature in detail, the optional SpoolBuddy 
 ## Community add-ons
 
 - [BamButton](https://wiki.bambuddy.cool/community/bambutton/): Third-party physical print-start button, integrates via Bambuddy's API.
+- [Bambuddy Panel](https://wiki.bambuddy.cool/community/bambuddy-panel/): Third-party ESP32 touch panel per printer for status, queue and plate-clear controls, integrates via Bambuddy's API.
 - [bambuddy-mcp](https://wiki.bambuddy.cool/community/bambuddy-mcp/): Third-party MCP server letting LLM agents query Bambuddy printer state.
+- [Bambuddy Cert Installer](https://wiki.bambuddy.cool/community/bambuddy-cert-installer/): Third-party macOS menu bar app that adds Bambuddy's Virtual Printer certificate to OrcaSlicer and Bambu Studio.
 
 ## Optional
 

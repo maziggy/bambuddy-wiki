@@ -82,9 +82,9 @@ Once the viewer is open, a **plate switcher** in its header moves between the pl
     - **Filament** (the default) shows the print in the colours you assigned at slice time, so a multi-material model looks like what will come off the plate.
     - **Feature** gives walls, sparse and solid infill, bridges, supports, skirt, gap fill, ironing and the prime tower each their own colour — the slicer's own palette, so it matches what you are used to.
     - **Height** and **Width** shade the toolpath along a graduated scale, for spotting a variable layer height or an unexpectedly thin wall.
-- **Hide what is in the way** - Every entry in the legend is a switch. Click a filament or a feature to take it out of the view; it is removed rather than merely hidden, so it stops covering whatever sits behind it and you can look inside a part without its supports in the way. Click again to bring it back.
+- **Hide what is in the way** - Every entry in the legend is a switch. Click a filament or a feature to take it out of the view; it is removed rather than merely hidden, so it stops covering whatever sits behind it and you can look inside a part without its supports in the way. Click again to bring it back. In Filament view, all 16 filament slots can be hidden individually.
 - **Layer range** (right side) - Two handles, so you can isolate a band of layers rather than only cap the top.
-- **Travel moves** - Off by default; switch on to see where the nozzle moves without printing.
+- **Travel moves** - Off by default; switch on to see where the nozzle moves without printing. The preview follows absolute and relative XYZ moves, for straight lines and arcs. Text after a semicolon on a move is ignored. Full-line slicer annotations still mark layers and feature types.
 - **Mouse** - Left-drag to rotate, scroll to zoom, right-drag to pan
 - **Bed size** - Automatically matches the printer model the archive was sliced for (H2D → 350 × 320 × 325 mm, X1C/P1S → 256³, A1 → 256³, etc.), no configuration needed
 
@@ -188,7 +188,7 @@ Each archive displays as a card with key information:
 - **Project** - Assigned project badge
 - **Uploaded by** - Username who uploaded (when authentication is enabled)
 - **N prints badge** - Orange badge shown when this archive has been printed more than once. Click it to open the [archive window](#the-archive-window) with every print of it.
-- **AMS mapping saved badge** - Green badge shown when the archive carries the AMS slots the slicer itself picked, saved by a virtual printer with [Save AMS mapping](virtual-printer.md#print-queue-mode-save-ams-mapping) on. It names the printer the slots were resolved against, because tray numbers only mean something on that printer — see [Reuse the slicer's saved mapping](#reuse-the-slicers-saved-mapping) below.
+- **AMS mapping saved badge** - Green badge shown when the archive carries the AMS slots the slicer itself picked, saved by a virtual printer with [Save AMS mapping](virtual-printer.md#queue-mode-save-ams-mapping) on. It names the printer the slots were resolved against, because tray numbers only mean something on that printer — see [Reuse the slicer's saved mapping](#reuse-the-slicers-saved-mapping) below.
 
 Click a card (or the name in the list view) to open the [archive window](#the-archive-window). The buttons and badges on a card still do what they say, and the right-click menu is unchanged.
 
@@ -270,7 +270,7 @@ Each archive card has action buttons at the bottom for quick access:
 | Button | Description |
 |--------|-------------|
 | **Print** | Open the print modal to choose ASAP, Queue, Schedule |
-| :material-open-in-new: | Open in Slicer (Bambu Studio or OrcaSlicer — set via **Settings → Workflow → Slicer → Open in Slicer**, which can differ from the API slicer) |
+| :material-open-in-new: | Open in Slicer (Bambu Studio or OrcaSlicer — set via **Settings → Workflow → Slicer & Pipelines → Slicer → Open in Slicer**, which can differ from the API slicer) |
 | :material-web: | Open external link (if set) |
 | :material-cube-outline: | 3D Preview |
 | :material-download: | Download 3MF file |
@@ -324,7 +324,7 @@ A print the printer reports as *Completed* can still be scrap — warped, out of
 ### Opting In
 
 - **Per print**: in the print dialog under *Print Options*, enable **Ask for Outcome**. The flag travels with the queue item and sticks to the archive, so a reprint of that archive asks again.
-- **Global default**: *Settings → Workflow → Queue & Dispatch → Default Print Options → Ask for Outcome* pre-sets the toggle for new prints. Off by default — nothing changes unless you opt in.
+- **Global default**: *Settings → Workflow → Printing → Default Print Options → Ask for Outcome* pre-sets the toggle for new prints. Off by default — nothing changes unless you opt in.
 - **Prints Bambuddy did not start**: a print started at the printer, in Bambu Studio or in the Handy app has no queue item to carry the flag, so it is never asked about — unless *Also ask for prints started outside Bambuddy* (in the same card) is on, which gives those archives the same prompt. Also off by default, and it never overrides a queue item that has *Ask for Outcome* switched off.
 
 ### Answering
@@ -398,6 +398,9 @@ Compact table view for data-focused browsing:
 - Three-dot menu for full context menu access
 - Best for managing large archives
 
+!!! tip "Page controls at the top"
+    In the grid and list views the page controls (page number, previous / next and page size) appear above the results as well as below them when there is more than one page, so you can change page without scrolling to the bottom first ([#3079](https://github.com/maziggy/bambuddy/issues/3079)).
+
 ### Calendar View
 
 Browse prints by date:
@@ -464,7 +467,7 @@ The checkbox is opt-in per delete — it resets to off every time the dialog clo
 
 ### Linked queue items are removed with the archive
 
-When you delete an archive that has queue items pointing at it (for example, a multi-plate Send All from a slicer enqueued **one item per plate** &mdash; see [Send All on multi-plate projects](virtual-printer.md#print-queue-mode-send-all-on-multi-plate-projects)), the delete cascades to every linked row in the print queue regardless of status. Both the default (soft) and the checkbox (hard) delete paths behave the same way &mdash; the queue rows are removed, not left behind as orphan "cancelled" entries.
+When you delete an archive that has queue items pointing at it (for example, several plates of a multi-plate archive queued for reprinting), the delete cascades to every linked row in the print queue regardless of status. Both the default (soft) and the checkbox (hard) delete paths behave the same way &mdash; the queue rows are removed, not left behind as orphan "cancelled" entries.
 
 Before the dialog closes, Bambuddy queries the archive for any related queue items:
 
@@ -517,7 +520,7 @@ When the archive carries a saved slicer AMS pick — see the **AMS mapping saved
 
 **The button only appears on the printer the mapping belongs to.** A tray number means nothing on a different machine, so selecting another printer hides the button and the panel auto-matches as usual — even though the archive card still shows the badge. The badge is a property of the archive; the button depends on what you are printing to.
 
-It also appears when you edit a still-pending queue item, since that is the same panel. Library files never have one: a saved mapping comes from a virtual printer upload, and library files are not archived that way.
+It also appears when you edit a still-pending queue item, since that is the same panel. A saved mapping comes only from a Queue-mode virtual printer with **Save AMS mapping** on: it stays on the queue job until the job prints, and then goes onto the archive that print makes. Files added to the queue from the File Manager by hand never have one.
 
 !!! note "It does not re-check the spool"
     The saved mapping records a tray number, not a spool. If you have swapped the filament in that tray since the original print, the button will still select it. Use **Re-read** and the per-slot dropdown if you are not sure what is loaded.

@@ -1,6 +1,6 @@
 ---
 title: Virtual Printer
-description: Bambuddy poses as a Bambu Lab printer on your network so Bambu Studio / OrcaSlicer can send prints to it. Modes — Immediate, Review, Print Queue (with optional auto-dispatch, force-color-match, save-AMS-mapping, and G-code injection), and Proxy.
+description: Bambuddy poses as a Bambu Lab printer on your network so Bambu Studio / OrcaSlicer can send prints to it. Modes — File Manager, Review, Queue (with optional auto-dispatch, force-color-match, save-AMS-mapping, and G-code injection), and Proxy. Personal access codes per user.
 keywords:
   - virtual printer
   - bambu studio
@@ -22,6 +22,9 @@ keywords:
   - setup check
   - diagnostic
   - ca certificate
+  - file manager
+  - personal access code
+  - certificate script
 ---
 
 # Virtual Printer
@@ -30,9 +33,9 @@ keywords:
 
 <div class="grid cards" markdown>
 
--   :material-archive: **Print Archiving**
+-   :material-folder-upload: **Collect Files**
 
-    Send prints to Bambuddy for archiving without starting them.
+    Send prints to Bambuddy's File Manager without starting them.
 
 -   :material-playlist-plus: **Queue Building**
 
@@ -67,7 +70,7 @@ When enabled, each virtual printer:
 
 - Can be discovered automatically via SSDP (same LAN) or added manually by IP (VPN, remote, Docker bridge)
 - Accepts print jobs over secure TLS connections (MQTT + FTP)
-- Archives prints directly, queues them for review, or adds them to the print queue
+- Stores files in the File Manager, holds them for review first, or adds them to the print queue
 - Works with the same workflow as sending to a real Bambu Lab printer
 - Runs on its own dedicated bind IP with independent services
 
@@ -77,23 +80,59 @@ The virtual printer supports four modes:
 
 | Mode | Description |
 |------|-------------|
-| **Immediate** | Files are archived automatically when received |
-| **Review** | Files go to pending uploads for manual review before archiving |
-| **Print Queue** | Files are archived AND added to the print queue (unassigned). Four optional toggles:<ul><li>**Auto-dispatch** (on by default) — incoming prints start automatically when a printer is free; turn it off to require manual dispatch.</li><li>**Force color match** (off by default) — the scheduler refuses to dispatch onto a printer that does not have the exact filament type and colour loaded. Without it, the queue uses model-only matching and may pick a printer with the wrong colour.</li><li>**Save AMS mapping** (off by default) — keeps the AMS slots the slicer itself resolved, instead of letting Bambuddy re-derive them from the file's filament type and colour. See [below](#print-queue-mode-save-ams-mapping).</li><li>**G-code injection** (off by default) — opts this VP's incoming Send / Print jobs into the per-model [auto-print G-code injection](print-queue.md#auto-print-g-code-injection), applying the start/end snippets configured for the target printer's model.</li></ul> |
+| **File Manager** | Files are stored in the virtual printer's [File Manager folder](#where-files-go). Nothing is archived until a file is printed. |
+| **Review** | Files wait as **pending uploads** on the File Manager page until someone adds them to the File Manager or discards them. |
+| **Queue** | Files are stored in the File Manager and a print queue job is made from each. The job goes to the **Target Printer**, or with **Any available &lt;model&gt;** to the first free printer of that model; the archive is made when the job prints. Four optional toggles:<ul><li>**Auto-dispatch** (on by default) — incoming prints start automatically when a printer is free; turn it off to require manual dispatch.</li><li>**Force color match** (off by default) — the scheduler refuses to dispatch onto a printer that does not have the exact filament type and colour loaded. Without it, the queue uses model-only matching and may pick a printer with the wrong colour.</li><li>**Save AMS mapping** (off by default) — keeps the AMS slots the slicer itself resolved, instead of letting Bambuddy re-derive them from the file's filament type and colour. See [below](#queue-mode-save-ams-mapping).</li><li>**G-code injection** (off by default) — opts this VP's incoming Send / Print jobs into the per-model [auto-print G-code injection](print-queue.md#auto-print-g-code-injection), applying the start/end snippets configured for the target printer's model.</li></ul> |
 | **Proxy** | Forwards traffic directly to a real printer (remote printing) |
 
-![A Print Queue mode virtual printer showing the Auto-dispatch, Force color match, and G-code injection toggles](../assets/virtual-printer-queue-mode.png){ .screenshot .centered }
+![A Queue mode virtual printer showing the Auto-dispatch, Force color match, and G-code injection toggles](../assets/virtual-printer-queue-mode.png){ .screenshot .centered }
+
+Older versions called these modes **Immediate** (or **Archive**) and **Print Queue**; existing virtual printers were switched to File Manager and Queue mode on upgrade, and archives made before stay where they are.
 
 The first three are **server modes** — Bambuddy runs its own FTP/MQTT servers and receives files locally. **Proxy mode** is different — Bambuddy uses transparent TCP proxying to forward traffic to a real printer, with end-to-end TLS between the slicer and printer for most protocols.
 
+### Where files go
+
+Each server-mode virtual printer has a **File Manager folder** setting on its card. By default it is the shared top-level folder **Virtual Printer** (listed as *Virtual Printer (shared)*); pick another File Manager folder to keep one virtual printer's files apart. External folders are not offered: a mounted folder refuses a second file of the same name, and slicers send the same name again and again. If the chosen folder is deleted, files go to the shared folder. In Review mode, approved files land there.
+
+In Queue mode one more switch decides what happens to the file:
+
+- **Remove from File Manager once it prints** (off by default) — the file leaves the File Manager when its print starts; the archive keeps its own copy. Off, the job prints the File Manager file and it stays there.
+
+See [Files from a Virtual Printer](file-manager.md#files-from-a-virtual-printer) for the pending uploads and who may approve them.
+
+### Target Printer in Queue mode
+
+In Queue mode the **Target Printer** decides where jobs go:
+
+- a printer — every job goes to that printer
+- **Any available &lt;model&gt;** (the first entry) — each job goes to the first free printer of the virtual printer's model. There is no fixed printer then, so there is no [live mirror](#live-target-printer-mirror); the access code stays as it was
+
+In File Manager and Review mode the first entry is **None**.
+
 !!! tip "Server modes with a target printer mirror its live state to the slicer"
-    When you set a **target printer** on an Immediate / Review / Print Queue VP, the slicer sees the target's live AMS slots, FTS / dual-extruder routing, k-profiles, nozzle / temperature state, the camera stream, and the progress of whatever it is currently printing — same view a direct slicer connection would get, but with Bambuddy's queue / archive / review workflow on the receiving end, and with the **Send** button still available while the printer is busy. AMS load / dry / calibration commands from the slicer pass through to the real printer too. See [Live target-printer mirror](#live-target-printer-mirror) for setup and the access-code rule (Bambuddy auto-derives the VP's access code from the target so the bridge can authenticate; the field becomes read-only in the card once a target is picked). If you don't set a target, the VP behaves as a pure file receiver with no live data — which is fine if you only need slice-and-archive.
+    When you set a **target printer** on a File Manager / Review / Queue VP, the slicer sees the target's live AMS slots, FTS / dual-extruder routing, k-profiles, nozzle / temperature state, the camera stream, and the progress of whatever it is currently printing — same view a direct slicer connection would get, but with Bambuddy's queue / archive / review workflow on the receiving end, and with the **Send** button still available while the printer is busy. AMS load / dry / calibration commands from the slicer pass through to the real printer too. See [Live target-printer mirror](#live-target-printer-mirror) for setup and the access-code rule (Bambuddy auto-derives the VP's access code from the target so the bridge can authenticate; the field becomes read-only in the card once a target is picked). If you don't set a target, the VP behaves as a pure file receiver with no live data — which is fine if you only need to collect files.
 
     Deleting the target printer deletes the VP with it.
 
 ## Connecting a slicer as a user
 
-With [user authentication](authentication.md) on, every user has a **personal access code**. Entered in the slicer instead of a virtual printer's own access code, it signs the user in, and Bambuddy knows that what arrives was sent by them. The virtual printer checks at every sign-in whether the user may send to it: their account must be active and hold the permissions the mode needs (File Manager upload, plus queue creation in Print Queue mode). For a virtual printer with a target printer, they also need to be allowed to see that printer. Personal codes don't work in Proxy mode, whose sign-in goes to the real printer.
+With [user authentication](authentication.md) on, every user has a **personal access code**. Entered in the slicer instead of a virtual printer's own access code, it signs the user in, and Bambuddy knows that what arrives was sent by them: the File Manager file, the pending upload and the queue job belong to that user, and [jobs that wait for review](authentication.md#jobs-that-wait-for-review) wait for theirs too. A file approved from review stays the sender's.
+
+The virtual printer checks at every sign-in whether the user may send to it, so deactivating someone, removing a permission or replacing a code takes effect at the next sign-in:
+
+| Needed | When |
+|---|---|
+| an active account | always |
+| **library:upload** | every server mode |
+| **queue:create** | Queue mode |
+| **printers:read**, and the printer in the user's [printer access](authentication.md#printer-access) | the virtual printer has a target printer |
+
+Through the [live mirror](#live-target-printer-mirror), a slicer signed in with a personal code sees the target printer, but its commands (stop, pause, G-code, AMS) only reach the real printer if the user has **printers:control** for it, and the camera view needs **camera:view**.
+
+A personal code has 8 digits, like a printer's, and is never the same as another user's, a virtual printer's or a printer's code. You see and change your own in the **Slicer access code** card at the top of **Settings → Virtual Printer** (**Show code**, **Copy code**, **New code**), or on the [Connect slicer](#the-connect-slicer-page) page. A new code replaces the old one at once: bind the virtual printer in your slicer again with it.
+
+Personal codes don't work in Proxy mode, whose sign-in goes to the real printer. Five wrong codes within a minute from one address block further sign-ins from it for the rest of that minute (FTP, MQTT and the camera alike).
 
 ### The Connect slicer page
 
@@ -124,10 +163,11 @@ Each virtual printer uses these ports on its dedicated bind IP:
 | Bind | 3000, 3002 | TCP | Slicer bind/detect handshake (required for all modes) |
 | SSDP | 2021 | UDP | Printer discovery (same LAN only, not needed for VPN/remote) |
 | MQTT | 8883 | TCP/TLS | Printer communication |
-| File Transfer | 6000 | TCP/TLS | Verify job & file upload tunnel (proxy mode) |
-| RTSP Camera | 322 | TCP/TLS | Camera streaming for X1/H2/P2 series (proxy mode, **and non-proxy modes when a target printer is configured** — required for the slicer's live camera view to work through the VP). Bambuddy listens on the VP's dedicated bind IP and transparently passes the RTSPS session through to the real printer's `:322`, end-to-end TLS, same as proxy mode. |
+| File Transfer / Camera | 6000 | TCP/TLS | Proxy mode: verify job & file upload tunnel. Server modes with an A1 / P1 target printer: the slicer's camera view (chamber image), through the camera bridge described below. |
+| RTSP Camera | 322 | TCP/TLS | Camera streaming for X1/X2/H2/P2 series. In proxy mode the RTSPS session is passed through to the real printer. In server modes with a target printer, a **camera bridge** answers instead: it ends the slicer's TLS with the virtual printer's certificate, opens its own TLS connection to the printer and signs in there with the printer's access code. That is what lets the camera work with a [personal access code](#connecting-a-slicer-as-a-user). |
 | FTPS | 990 | TCP/TLS | File transfer control |
-| FTP Data | 50000-50029 (default; 10 per VP) | TCP | File transfer passive data — per-VP non-overlapping slice ([#1646](https://github.com/maziggy/bambuddy/issues/1646)). VP 1 → 50000-50009, VP 2 → 50010-50019, etc. Proxy mode still uses 50000-50100. |
+| FTP Data | 10 ports per VP, from 50000 | TCP | File transfer passive data — a non-overlapping slice per VP ([#1646](https://github.com/maziggy/bambuddy/issues/1646)). The slice follows the virtual printer's internal id, not its position in the list: id 1 → 50000-50009, id 2 → 50010-50019, and so on up to 50999. After deleting and re-creating virtual printers, a VP's slice can lie above 50029: open the ranges for the ids you have. Proxy mode still uses 50000-50100. |
+| Auxiliary | 2024-2026 | TCP | Proxy mode only: proprietary ports some models use (Bambu Studio needs 2024 to print, OrcaSlicer also 2025). |
 
 !!! note "Dual Bind Ports"
     Different versions of BambuStudio and OrcaSlicer use different ports for the bind/detect handshake. Bambuddy listens on **both 3000 and 3002** to support all slicer versions.
@@ -146,7 +186,36 @@ Each virtual printer uses these ports on its dedicated bind IP:
     Bambuddy virtual printers use TLS encryption with a self-signed CA certificate, which must be appended to `printer.cer`.
     If the Bambuddy certificate isn't present in `printer.cer`, the slicer may show an error like `Connect <printer name> failed! [SN:<###>, code=-1]` when attempting to connect to Bambuddy virtual printers.
     The location of `printer.cer` varies by platform and install method but the process is otherwise similar.
-    Upgrading or reinstalling the slicer will likely overwrite any changes to `printer.cer`, in which case you will need to re-do this process.
+    Upgrading or reinstalling the slicer will likely overwrite any changes to `printer.cer`. On Windows the certificate script below adds it again by itself; elsewhere, run the script (or the manual steps) again.
+
+### The easy way: the certificate script
+
+Bambuddy builds a script with its certificate written into it, for Bambu Studio and OrcaSlicer. It needs no connection to Bambuddy and no API key.
+
+1. Go to **Settings → Virtual Printer**, or, without Settings access, to the [Connect slicer](#the-connect-slicer-page) page
+2. In the **Slicer certificate** card, under **Add it to the slicer automatically**, click **Windows** or **Linux / macOS**
+3. Run it:
+    - **Windows** — double-click `bambuddy-slicer-cert.cmd` and confirm the administrator prompt. If Windows SmartScreen warns about a downloaded file, choose **More info → Run anyway**. The script also installs a scheduled task (running as SYSTEM at startup, at logon and every hour) that adds the certificate again after a slicer update. The task only changes slicers installed under Program Files; for one installed elsewhere, run the script again after an update. `bambuddy-slicer-cert.cmd /uninstall` removes the task; the certificate stays in the slicer.
+    - **Linux / macOS** — `bash bambuddy-slicer-cert.sh`. It asks for your password (sudo) when a slicer is installed system-wide. Run it again after a slicer update.
+4. Restart the slicer
+
+The script finds the slicers' `printer.cer` files on its own: package installs (`/usr`, `/opt`), Flatpak (system and user), AppImages extracted to a `squashfs-root` folder, and `/Applications` on macOS; on Windows, Program Files and the per-user `%LOCALAPPDATA%\Programs`. For each file it:
+
+- keeps a copy of the original next to it, as `printer.cer.before-bambuddy`
+- changes nothing if the certificate is already there
+- removes an earlier issue of the same certificate (same name, other dates), which the slicer would otherwise use instead. A certificate named plainly `Virtual Printer CA` is left alone: older Bambuddy installs all used that name, and it may belong to another one
+
+An AppImage itself can't be changed. The Linux script lists any it finds and tells you to extract it once (`./<slicer>.AppImage --appimage-extract`), run the script again, and start the slicer from `./squashfs-root/AppRun` from then on.
+
+On macOS, if a change fails, allow your terminal under **System Settings → Privacy & Security → App Management** and run the script again. Changing a file inside a signed app can also make macOS refuse to start it; the community [Bambuddy Cert Installer](../community/bambuddy-cert-installer.md) app re-signs the slicer after the change.
+
+If you add the certificate by hand instead, make sure it starts on a line of its own: OrcaSlicer's `printer.cer` has no line break at its end, and a certificate pasted straight after it breaks the last one already there. The script takes care of this.
+
+To check the result, see [Step 3](#step-3-verify-the-append-worked).
+
+### Doing it by hand
+
+The steps below do the same as the script.
 
 ### Step 1: Get the CA Certificate
 
@@ -295,7 +364,7 @@ After opening the file:
 
 ### Step 3: Verify the Append Worked
 
-If the Bambuddy certificate is missing or invalid, connecting the slicer to a virtual printer can fail with a generic connection error like `Connect <printer name> failed! [SN:<###>, code=-1]`.
+If the Bambuddy certificate is missing or invalid, connecting the slicer to a virtual printer can fail with a generic connection error like `Connect <printer name> failed! [SN:<###>, code=-1]` (a wrong clock on the slicer's computer gives the same error, see [TLS Connection Failed](#tls-connection-failed-error-1)).
 In a macOS or Linux terminal, you can check the `printer.cer` content with a command like this, which prints a summary of all certificates in the file:
 
 ```bash
@@ -761,7 +830,7 @@ AmbientCapabilities=CAP_NET_BIND_SERVICE
 **For manual runs**, grant the capability to the Python binary:
 ```bash
 sudo setcap cap_net_bind_service=+ep $(readlink -f $(which python3))
-    ```
+```
 
 **Firewall rules (if using UFW):**
 
@@ -774,7 +843,7 @@ sudo ufw allow 990/tcp   # FTPS
 sudo ufw allow 6000/tcp  # File transfer tunnel
 sudo ufw allow 322/tcp   # RTSP camera (X1/H2/P2)
 sudo ufw allow 2024:2026/tcp  # Proprietary slicer ports (A1/P1S)
-sudo ufw allow 50000:50099/tcp  # FTP passive data (10 ports per VP from 50000; widen for >10 VPs)
+sudo ufw allow 50000:50099/tcp  # FTP passive data (10 ports per VP id from 50000; widen if your VP ids go above 10)
 ```
 
 **Firewall rules (if using firewalld):**
@@ -788,7 +857,7 @@ sudo firewall-cmd --permanent --add-port=990/tcp   # FTPS
 sudo firewall-cmd --permanent --add-port=6000/tcp  # File transfer tunnel
 sudo firewall-cmd --permanent --add-port=322/tcp   # RTSP camera (X1/H2/P2)
 sudo firewall-cmd --permanent --add-port=2024-2026/tcp  # Proprietary slicer ports (A1/P1S)
-sudo firewall-cmd --permanent --add-port=50000-50099/tcp  # FTP passive data (10 ports per VP from 50000; widen for >10 VPs)
+sudo firewall-cmd --permanent --add-port=50000-50099/tcp  # FTP passive data (10 ports per VP id from 50000; widen if your VP ids go above 10)
 sudo firewall-cmd --reload
 ```
 
@@ -834,7 +903,7 @@ sudo ufw allow 990/tcp   # FTPS
 sudo ufw allow 6000/tcp  # File transfer tunnel
 sudo ufw allow 322/tcp   # RTSP camera (X1/H2/P2)
 sudo ufw allow 2024:2026/tcp  # Proprietary slicer ports (A1/P1S)
-sudo ufw allow 50000:50099/tcp  # FTP passive data (10 ports per VP from 50000; widen for >10 VPs)
+sudo ufw allow 50000:50099/tcp  # FTP passive data (10 ports per VP id from 50000; widen if your VP ids go above 10)
 ```
 
 **Firewall rules (if using firewalld):**
@@ -848,7 +917,7 @@ sudo firewall-cmd --permanent --add-port=990/tcp   # FTPS
 sudo firewall-cmd --permanent --add-port=6000/tcp  # File transfer tunnel
 sudo firewall-cmd --permanent --add-port=322/tcp   # RTSP camera (X1/H2/P2)
 sudo firewall-cmd --permanent --add-port=2024-2026/tcp  # Proprietary slicer ports (A1/P1S)
-sudo firewall-cmd --permanent --add-port=50000-50099/tcp  # FTP passive data (10 ports per VP from 50000; widen for >10 VPs)
+sudo firewall-cmd --permanent --add-port=50000-50099/tcp  # FTP passive data (10 ports per VP id from 50000; widen if your VP ids go above 10)
 sudo firewall-cmd --reload
 ```
 
@@ -878,7 +947,7 @@ services:
       - "8883:8883"                    # MQTT
       - "322:322"                      # RTSP camera (X1/H2/P2)
       - "2024-2026:2024-2026"          # Proprietary slicer ports (A1/P1S)
-      - "50000-50029:50000-50029"      # FTP passive data (3 VPs × 10-port slice; widen for more VPs; proxy mode needs 50000-50100)
+      - "50000-50029:50000-50029"      # FTP passive data (VP ids 1-3 × 10-port slice; widen for higher ids; proxy mode needs 50000-50100)
     volumes:
       - bambuddy_data:/app/data
       - bambuddy_logs:/app/logs
@@ -904,6 +973,9 @@ volumes:
     - **`VIRTUAL_PRINTER_PASV_ADDRESS`** — the address used for the FTP passive data connection.
 
     Neither is needed on host or macvlan networking.
+
+!!! warning "Docker Desktop on macOS: slicer on the same Mac"
+    Docker Desktop on macOS has been seen (4.99.0, [#3777](https://github.com/maziggy/bambuddy/issues/3777)) resetting connections to published ports below 1024, such as 990 (FTPS) and 322 (camera), when they arrive on the Mac's LAN IP, while 8883 and 3002 work. The slicer then connects and shows live status, but sending fails with "Connection failed!". If the slicer runs on the same Mac, set `VIRTUAL_PRINTER_ADVERTISE_ADDRESS` and `VIRTUAL_PRINTER_PASV_ADDRESS` to `127.0.0.1`. Changing only the IP in the slicer is not enough, because it uploads to the advertised address.
 
 !!! warning "Default bridge (docker0 NAT): uploads need `VIRTUAL_PRINTER_ADVERTISE_ADDRESS`"
     Bridge networking with port mapping works for detection, MQTT, status, and camera, but **print uploads fail by default** (typically stalling around 10% with "Failed to send"). The upload is the one flow where the printer advertises its own IP to the slicer, and inside a default-bridge container the only address that exists is the NAT IP (e.g. `172.17.0.10`) — which your LAN clients can't route to.
@@ -958,24 +1030,26 @@ volumes:
 
 1. Complete the platform setup above first
 2. Go to **Settings** in Bambuddy
-3. Scroll to the **Virtual Printer** section
+3. Open the **Virtual Printer** tab
 4. Click **Add Virtual Printer**
 5. Set a **Name** for this virtual printer
-6. Choose your **Mode**: Immediate, Review, Print Queue, or Proxy
+6. Choose your **Mode**: File Manager, Review, Queue, or Proxy
 7. For Proxy mode only, choose the **Target Printer**
 8. Click **Create**
 
     Those are the only fields in the dialog. Everything else is configured on
     the virtual printer's own card, which appears in the list underneath.
+    Cards start collapsed: click a card's header to open it.
 
-9. Choose the **Printer Model** to emulate
-10. Set an **Access Code** (exactly 8 characters) — not needed for Proxy mode
-11. Pick a **Bind Interface** — the dedicated IP address this virtual printer
+9. Choose the **Printer Model** to emulate (not in Proxy mode: a proxy takes the model of its target printer)
+10. Set an **Access Code** (exactly 8 characters) — not needed for Proxy mode. With a target printer in a server mode, the code is taken from that printer and can't be edited (see [Live target-printer mirror](#live-target-printer-mirror))
+11. In a server mode, choose the **File Manager folder** and, if you want the live mirror or (in Queue mode) a fixed printer for the jobs, the **Target Printer** — see [Where files go](#where-files-go)
+12. Pick a **Bind Interface** — the dedicated IP address this virtual printer
     listens on. The dropdown lists one entry **per IP address**, not per
     adapter, so a single network card carrying several addresses gives you
     several choices. See [Dedicated Bind IP](#dedicated-bind-ip) below for
     how to add those addresses.
-12. Toggle the card to **Enabled** — a virtual printer with no bind IP will
+13. Toggle the card to **Enabled** — a virtual printer with no bind IP will
     not start
 
 You can create multiple virtual printers, each with its own mode, model, and bind IP. They appear as separate printers in your slicer.
@@ -1304,8 +1378,8 @@ Choose which Bambu printer model the virtual printer should emulate:
 
 | SSDP Code | Printer | Serial Prefix |
 |-----------|---------|---------------|
-| 3DPrinter-X1-Carbon | X1C (default) | 00M |
-| 3DPrinter-X1 | X1 | 00M |
+| BL-P001 | X1C (default) | 00M |
+| BL-P002 | X1 | 00M |
 | C13 | X1E | 03W |
 | N6 | X2D | 20P |
 | N9 | A2L | 26A |
@@ -1320,8 +1394,11 @@ Choose which Bambu printer model the virtual printer should emulate:
 | O1C2 | H2C (from 2026) | 31B |
 | O1S | H2S | 094 |
 | N10 | H3C | 32X |
+| N11 | P3C | 331 |
 
-Bambu Studio recognises a printer by the first characters of its serial. For the H2C, pick the entry whose serial prefix matches the start of your printer's serial.
+Bambu Studio recognises a printer by the first characters of its serial. For the H2C, pick the entry whose serial prefix matches the start of your printer's serial; with the wrong one, Bambu Studio's sync reports "Printer not connected".
+
+A **Proxy** virtual printer has no model choice: it takes the model of its target printer (for an H2C, the printer's serial decides between the two entries).
 
 !!! note "Model Change"
     Changing the printer model will automatically restart the virtual printer. You may need to re-add the printer in your slicer since the serial number changes.
@@ -1354,7 +1431,7 @@ Bambu Studio recognises a printer by the first characters of its serial. For the
 1. Ensure the virtual printer is enabled and running
 2. In Bambu Studio/OrcaSlicer, go to **Device** tab
 3. Click **Refresh** or wait for discovery
-4. The virtual printer "Bambuddy" should appear
+4. The virtual printer appears under the name you gave it
 5. Click to add it, entering the access code when prompted
 
 ### Manual Addition (Bind with Access Code)
@@ -1374,16 +1451,13 @@ If automatic discovery doesn't work (VPN, remote, bridge mode):
 
 ## Sending Prints to Bambuddy
 
-### Server Modes (Immediate / Review / Print Queue)
+### Server Modes (File Manager / Review / Queue)
 
-!!! warning "Use Send, Not Print"
-    You must use the **Send** button, not the **Print** button!
-
-    - **Send** → Transfers the file to Bambuddy (correct)
-    - **Print** → Attempts to start printing immediately (won't work — there's no real printer)
+!!! tip "Use Send"
+    Use the slicer's **Send** button. **Print** delivers the file the same way (it is stored or queued, not printed), but its dialog is made for a real printer: Send is the clearer choice.
 
 1. Slice your model as usual
-2. Select "Bambuddy" from the printer dropdown
+2. Select the virtual printer from the printer dropdown
 3. Click the **Send** button (next to the Print button)
 4. The file will be transferred to Bambuddy
 
@@ -1391,16 +1465,16 @@ If automatic discovery doesn't work (VPN, remote, bridge mode):
 
 **What Happens Next:**
 
-- **Immediate**: The file is automatically archived
-- **Review**: The file appears in **Pending Uploads** for you to review, assign to a project, add notes, or queue for printing
-- **Print Queue**: The file is archived and added to the print queue as an unassigned job
+- **File Manager**: The file is stored in the virtual printer's [File Manager folder](#where-files-go)
+- **Review**: The file waits under **Pending uploads** on the File Manager page, where you add it to the File Manager (with tags, notes and a project) or discard it — see [Files from a Virtual Printer](file-manager.md#files-from-a-virtual-printer)
+- **Queue**: The file is stored in the File Manager and a queue job is made from it, for the target printer or for the first free printer of the model. The archive is made when the job prints
 
 !!! tip "Send Button Location"
     In Bambu Studio/OrcaSlicer, the Send button is typically a small icon next to the large Print button, or accessible via the dropdown arrow on the Print button.
 
-#### Print Queue mode: Force color match
+#### Queue mode: Force color match
 
-When **Print Queue** mode is selected, extra toggles appear on the VP card:
+When **Queue** mode is selected, extra toggles appear on the VP card:
 
 - **Auto-dispatch** (on by default) — controls whether the queued job starts automatically or sits as `manual_start` until you click Start.
 - **Force color match** (off by default — opt-in) — when on, Bambuddy parses the per-slot filament requirements out of the sliced 3MF at upload time and pins them onto the queue item. The scheduler then refuses to dispatch onto a printer that does not have the exact filament **type and colour** loaded.
@@ -1415,7 +1489,9 @@ When **Print Queue** mode is selected, extra toggles appear on the VP card:
 
 Per-VP setting (so different virtual printers can have different policies if you have a "best-fit" VP and a "first-available" VP). The default for new and existing virtual printers is **off** — no behaviour change for upgraders.
 
-#### Print Queue mode: Save AMS mapping
+A forced job you later spread over several printers in the queue's edit dialog keeps the spool you pick per printer there; the forced colour no longer overrides those picks ([#3711](https://github.com/maziggy/bambuddy/issues/3711)).
+
+#### Queue mode: Save AMS mapping
 
 Bambu Studio and OrcaSlicer resolve the physical AMS tray for each filament themselves, right before sending — either automatically, or from the slicer's own per-filament AMS-slot dialog. That choice rides along in the print command as `ams_mapping`.
 
@@ -1426,35 +1502,35 @@ It is the wrong answer when the type-and-colour match isn't unique. Two spools o
 **Save AMS mapping** (off by default — opt-in) keeps that pick:
 
 - The queue item dispatches to exactly the trays the slicer resolved, instead of the ones Bambuddy would have matched
-- The mapping is also stored on the archive, so a **reprint** can reuse the same physical spools — the print modal grows a **Mapping** button next to **Re-read** that selects every slot from the saved pick in one click, and the archive card shows an **AMS mapping saved** badge naming the printer it belongs to
+- The mapping stays on the queue job until it prints, and then goes onto the archive the print makes, so a **reprint** can reuse the same physical spools — the print modal grows a **Mapping** button next to **Re-read** that selects every slot from the saved pick in one click, and the archive card shows an **AMS mapping saved** badge naming the printer it belongs to
 
 **Requires a target printer.** A tray number only means something against one printer's AMS layout — tray 5 on one machine can hold a completely different spool than tray 5 on the next. So the saved mapping records which printer it was resolved against, and is only ever reused on that same printer. A model-based ("Any [model]") VP has no fixed printer and no live AMS layout for the slicer to have resolved against, so the toggle has no effect there.
 
-**Interaction with Force color match.** If both are on, `Force color match` wins for the print being dispatched: you asked Bambuddy to match strictly against the printer's live trays, and it does. The slicer's pick is still saved onto the archive for later reprints.
+**Interaction with Force color match.** If both are on, `Force color match` wins for the print being dispatched: you asked Bambuddy to match strictly against the printer's live trays, and it does. The slicer's pick still goes onto the archive for later reprints.
 
 **Why this is opt-in.** Honouring the slicer's mapping means Bambuddy's own matching never runs for that job, and with it `Prefer lowest filament` and the AMS-backup gate. That's the right trade when you want the slicer's pick and the wrong one when you don't, so nothing changes for existing virtual printers until you turn it on.
 
-#### Print Queue mode: print options from the slicer
+#### Queue mode: print options from the slicer
 
-The print options you pick in the slicer's Send dialog travel with the job: bed levelling, flow calibration, nozzle offset calibration (dual-nozzle printers), vibration calibration, first layer inspection, timelapse and AMS on/off. An option the slicer does not send takes its default from **Settings → Workflow** (AMS stays on). AMS on/off is kept only when the virtual printer has a **target printer**: the slicer sees the virtual printer, which has no AMS, so for a virtual printer that sends to any printer of a model the AMS stays on and the dispatch settles it against the printer the job goes to.
+The print options you pick in the slicer's Send dialog travel with the job: bed levelling, flow calibration, nozzle offset calibration (dual-nozzle printers), vibration calibration, first layer inspection, timelapse and AMS on/off. An option the slicer does not send takes its default from **Settings → Workflow → Printing → Default Print Options** (AMS stays on). AMS on/off is kept only when the virtual printer has a **target printer**: the slicer sees the virtual printer, which has no AMS, so for a virtual printer that sends to any printer of a model the AMS stays on and the dispatch settles it against the printer the job goes to.
 
 On an H2C, the slicer's choice of rack nozzle is kept only when the virtual printer has a **target printer**: the nozzle positions name that printer's rack. A virtual printer for any H2C leaves the choice to the dispatch, which picks nozzles from the rack of the printer the job goes to. The same happens when the queue moves a job to another printer.
 
-#### Print Queue mode: Send All on multi-plate projects
+#### Queue mode: Send All on multi-plate projects
 
-Bambu Studio and OrcaSlicer's **Send All** button on a multi-plate project uploads a single 3MF containing every plate &mdash; one FTP transfer, one filename &mdash; with `slice_info.config` inside listing each plate as its own `<plate>` block. From 0.2.5 ([#1733](https://github.com/maziggy/bambuddy/issues/1733)), a Print Queue mode VP enqueues **one queue item per plate** when it receives a multi-plate Send All:
+Bambu Studio and OrcaSlicer's **Send All** button on a multi-plate project uploads a single 3MF containing every plate &mdash; one FTP transfer, one filename &mdash; with `slice_info.config` inside listing each plate as its own `<plate>` block. From 0.2.5 ([#1733](https://github.com/maziggy/bambuddy/issues/1733)), a Queue mode VP enqueues **one queue item per plate** when it receives a multi-plate Send All:
 
 - Each plate becomes an independent queue row, with the plate index (`plate_id` = 1, 2, 3, …) taken from the 3MF
 - Queue positions are consecutive in slicer plate order, so the slicer's plate sequence becomes the queue's execution sequence
 - Each plate's `required_filament_types` and any colour overrides are computed **per plate**, so the scheduler's per-printer "Any [model]" matching dispatches each plate onto a printer with the right filaments loaded for *that* plate (not for plate 1's set)
-- All plates share **one archive** &mdash; the single 3MF upload is archived once and every queue item references that same archive row
+- All plates share **one File Manager file** &mdash; the single 3MF upload is stored once and every queue item refers to it; each plate's print makes its own archive. With **Remove from File Manager once it prints**, the upload is stored as its own file, so removing it touches no other job
 - The VP's `auto_dispatch` and `manual_start` posture are inherited unchanged by every plate
 
-**Single-plate Send** (or Send All on a single-plate project) is unchanged &mdash; one upload, one queue item, one archive.
+**Single-plate Send** (or Send All on a single-plate project) is unchanged &mdash; one upload, one queue item, one archive when it prints.
 
 #### <a name="live-target-printer-mirror"></a>Live target-printer mirror in non-proxy modes
 
-If you set a **target printer** on an Immediate / Review / Print Queue VP, the slicer sees the target printer's live state through the VP — AMS slots, FTS / dual-extruder routing, k-profiles, nozzle / bed / chamber temperatures, lights, and camera. AMS load / dry / calibration commands the user issues from the slicer pass through to the real printer. The slicer behaves as if it were directly connected to the real printer for *reads* and *device management*, while file uploads still terminate at Bambuddy and feed the queue / archive / review workflow. **No second MQTT session is opened on the printer** — the bridge fans out from Bambuddy's existing per-printer subscription, so the firmware in-flight budget is not affected.
+If you set a **target printer** on a File Manager / Review / Queue VP, the slicer sees the target printer's live state through the VP — AMS slots, FTS / dual-extruder routing, k-profiles, nozzle / bed / chamber temperatures, lights, and camera. AMS load / dry / calibration commands the user issues from the slicer pass through to the real printer. The slicer behaves as if it were directly connected to the real printer for *reads* and *device management*, while file uploads still terminate at Bambuddy and feed the File Manager / review / queue workflow. **No second MQTT session is opened on the printer** — the bridge fans out from Bambuddy's existing per-printer subscription, so the firmware in-flight budget is not affected.
 
 This is what makes it possible to slice an FTS / dual-extruder file with the VP selected as the active device — Studio reads the target printer's nozzle diameters, AMS contents, and FTS ID through the VP and bakes the right values into the `.3mf`. The earlier guidance "don't slice with the VP active" no longer applies when the VP has a target printer set.
 
@@ -1462,9 +1538,11 @@ This is what makes it possible to slice an FTS / dual-extruder file with the VP 
 
 That comes with one deliberate limitation. Bambu Studio and OrcaSlicer decide "this printer is busy, hide the Send button" and "this printer is printing, draw the progress bar" from the *same* internal flag, so a VP cannot both show a running print and accept a new one. Bambuddy resolves it in favour of accepting jobs: the progress is real, but the slicer's **Pause**, **Resume**, and **Stop** buttons stay greyed out for a server-mode VP. Control the running print from Bambuddy itself, or use **Proxy Mode**, where the slicer talks to the real printer and those buttons work normally.
 
-**Setup:** in Settings → Virtual Printer, set the target printer for each Immediate / Review / Print Queue VP. The bridge starts automatically.
+**Setup:** in Settings → Virtual Printer, set the target printer for each File Manager / Review / Queue VP. The bridge starts automatically. In Queue mode, **Any available &lt;model&gt;** has no fixed printer and so no mirror.
 
-**Access-code rule (auto-managed by Bambuddy).** The bridge forwards the slicer's MQTT and RTSPS auth bytes through to the real printer — the slicer holds **one** code in its profile (the one it bound the VP with), and that code has to satisfy both the VP's listener and the real printer at the other end of the bridge. The only way both pass is if the VP's code equals the real printer's code. **Bambuddy now derives the VP's access code from the target automatically**: when you pick a target printer in Settings → Virtual Printer, the VP's access-code field switches to read-only and inherits the printer's LAN access code. Changing the target re-syncs the code; re-add the VP in your slicer afterwards so it picks up the new value. Earlier Bambuddy releases let the codes diverge — a one-time startup migration silently fixes mismatched VPs on first launch after upgrade. If you didn't set a target, the VP has its own independent code (and the field is editable) — the bridge is off in that case, so there's no other side to match.
+**With a personal access code**, the slicer sees the same live state, but its commands (stop, pause, G-code, AMS) only reach the printer if the user has **printers:control** for it, and the camera only shows with **camera:view**. See [Connecting a slicer as a user](#connecting-a-slicer-as-a-user).
+
+**Access-code rule (auto-managed by Bambuddy).** A VP with a target printer uses that printer's access code. The camera no longer needs this — its bridge signs in to the printer with the printer's own code, whatever code the slicer used — but the rule stays. **Bambuddy derives the VP's access code from the target automatically**: when you pick a target printer in Settings → Virtual Printer, the VP's access-code field switches to read-only and inherits the printer's LAN access code. Changing the target re-syncs the code; re-add the VP in your slicer afterwards so it picks up the new value. Earlier Bambuddy releases let the codes diverge — a one-time startup migration silently fixes mismatched VPs on first launch after upgrade. If you didn't set a target, the VP has its own independent code (and the field is editable) — the bridge is off in that case, so there's no other side to match.
 
 **If you don't want a live mirror.** Leave the target printer unset, or use the VP without binding it to a real printer at all. The slicer will see synthetic stub state and you set filaments manually — the original "file receiver" behaviour, useful when you want to slice for a class of printer without picking a specific one yet.
 
@@ -1542,7 +1620,7 @@ Unlike the server modes that archive files locally, **Proxy Mode** forwards your
 **Network Requirements:**
 
 - Bambuddy server accessible from the slicer (same LAN, VPN, or internet)
-- Ports **3000 + 3002** (bind), **990** (FTP), **6000** (file transfer), **8883** (MQTT), **322** (RTSP camera), **2024-2026** (A1/P1S proprietary), and **FTP data** reachable from the slicer (10 ports per VP starting at 50000 — VP 1 = 50000-50009, etc.; proxy mode uses the full 50000-50100)
+- Ports **3000 + 3002** (bind), **990** (FTP), **6000** (file transfer), **8883** (MQTT), **322** (RTSP camera), **2024-2026** (A1/P1S proprietary), and **FTP data** reachable from the slicer (10 ports per VP starting at 50000, by the VP's internal id — id 1 = 50000-50009, etc.; proxy mode uses the full 50000-50100)
 - Static IP or dynamic DNS for your Bambuddy server (if remote)
 
 **Supported Network Configurations:**
@@ -1593,10 +1671,10 @@ To access from outside your home network, forward these ports on your router:
 
 #### Step 3: Enable Proxy Mode in Bambuddy
 
-1. Go to **Settings → Virtual Printer**
-2. Select **Proxy** mode from the mode options
-3. Select your **Target Printer** from the dropdown
-4. Click the toggle to **Enable Virtual Printer**
+1. Go to **Settings → Virtual Printer** and click **Add Virtual Printer**
+2. Select **Proxy** mode, choose your **Target Printer** and click **Create**
+3. Open the new card (click its header) and pick a **Bind Interface**: a virtual printer without one does not start
+4. Toggle the card to **Enabled**
 5. Verify the status shows "Running" with the proxy ports
 
 #### Step 4: Configure Your Slicer
@@ -1627,14 +1705,14 @@ For setups where Bambuddy has interfaces on two networks (e.g., printer on LAN A
 
 ### Proxy Mode vs Server Modes
 
-| Feature | Immediate | Review | Print Queue | **Proxy** |
-|---------|-----------|--------|-------------|-----------|
+| Feature | File Manager | Review | Queue | **Proxy** |
+|---------|--------------|--------|-------|-----------|
 | Files stored locally | Yes | Yes | Yes | No |
 | Sends to real printer | No | No | No | Yes |
 | Remote printing | No | No | No | Yes |
 | Requires target printer | No | No | No | Yes |
-| Uses printer's access code | No | No | No | Yes |
-| Requires Bambuddy access code | Yes | Yes | Yes | No |
+| Uses printer's access code | With target | With target | With target | Yes |
+| Slicer signs in with | VP's code or a personal code | VP's code or a personal code | VP's code or a personal code | Printer's code |
 | Live print progress in slicer | With target | With target | With target | Yes |
 | Send while the printer is busy | Yes | Yes | Yes | No |
 | Pause / Resume / Stop from slicer | No | No | No | Yes |
@@ -1643,7 +1721,7 @@ For setups where Bambuddy has interfaces on two networks (e.g., printer on LAN A
 
 ## Setup Check
 
-Every virtual printer card has a **stethoscope button** (next to the delete button) that runs a built-in setup diagnostic. Reach for it whenever a virtual printer doesn't show up in the slicer or won't accept a print — it checks the things that usually go wrong so you don't have to guess.
+Every virtual printer card has a **stethoscope button** (next to the delete button, once the card is open) that runs a built-in setup diagnostic. Reach for it whenever a virtual printer doesn't show up in the slicer or won't accept a print — it checks the things that usually go wrong so you don't have to guess.
 
 The check probes, from Bambuddy's side:
 
@@ -1654,7 +1732,8 @@ The check probes, from Bambuddy's side:
 | **Bind network interface** | The bind IP still matches a live interface on the host — a stale bind IP after a DHCP lease change or a container restart is a common cause of "it vanished" |
 | **Access code set** | Non-proxy modes have an access code configured |
 | **Target printer** | Proxy mode has a target printer selected and reachable |
-| **Service ports** | A live connection test of the FTP (990), MQTT (8883) and discovery (3002) ports on the bind IP. This is the decisive check — it confirms a service is genuinely listening, catching a port conflict that a "Running" status alone would hide |
+| **Service ports** | A live connection test of the FTP (990), MQTT (8883) and discovery ports on the bind IP — 3002 in Proxy mode, both 3000 and 3002 in the server modes. This is the decisive check — it confirms a service is genuinely listening, catching a port conflict that a "Running" status alone would hide |
+| **Privileged port binding** | Only when port 990 didn't answer, on Linux: whether Bambuddy may open ports below 1024 at all. A failure here explains the dead port and names the fix (`AmbientCapabilities=CAP_NET_BIND_SERVICE`, `setcap`, or Docker's `cap_add: [NET_BIND_SERVICE]`) |
 | **TLS certificate** | The certificate chain exists on disk |
 
 Each row is marked pass, fail, warning or skipped, with a short explanation of what to fix. After making a change, hit **Run again** to re-check.
@@ -1675,8 +1754,8 @@ Each row is marked pass, fail, warning or skipped, with a short explanation of w
    nc -zv BAMBUDDY_IP 3000
    nc -zv BAMBUDDY_IP 3002
    ```
-3. **Check firewall** — ports 3000/tcp, 3002/tcp, 2021/udp, 8883/tcp, 990/tcp, 2024-2026/tcp, and the FTP-data range must be open. The FTP-data range is **10 ports per VP** starting at 50000 (VP 1 → 50000-50009, VP 2 → 50010-50019, etc.); proxy-mode VPs need the full 50000-50100 forwarded
-5. **Same network?** — SSDP discovery only works on the same LAN/subnet. Use "bind with access code" for VPN, remote, or Docker bridge setups
+3. **Check firewall** — ports 3000/tcp, 3002/tcp, 2021/udp, 8883/tcp, 990/tcp, 2024-2026/tcp, and the FTP-data range must be open. The FTP-data range is **10 ports per VP** starting at 50000, by the VP's internal id (id 1 → 50000-50009, id 2 → 50010-50019, etc.); proxy-mode VPs need the full 50000-50100 forwarded. For the slicer's camera view through a server-mode VP with a target printer, also 322/tcp (X1, X2, H2, P2 targets) or 6000/tcp (A1, P1 targets)
+4. **Same network?** — SSDP discovery only works on the same LAN/subnet. Use "bind with access code" for VPN, remote, or Docker bridge setups
 
 ### Virtual Printer Not Running After a Restart
 
@@ -1722,6 +1801,12 @@ sudo chown -R $(whoami):$(whoami) /path/to/bambuddy/data/virtual_printer
 1. Verify access code matches in both Bambuddy and slicer
 2. Access code must be exactly 8 characters
 3. Try removing and re-adding the printer in your slicer
+4. **Using a personal access code?** It is refused when:
+    - authentication is off, or the virtual printer is in Proxy mode
+    - the account is deactivated
+    - the user lacks a permission the mode needs: **library:upload**, plus **queue:create** in Queue mode, plus **printers:read** and access to the printer when the VP has a target (see [Connecting a slicer as a user](#connecting-a-slicer-as-a-user))
+    - the code was replaced with **New code** since the slicer was bound
+5. **Too many wrong codes**: five failed sign-ins within a minute from one address block further attempts from it for the rest of that minute. Wait a minute and try again with the right code.
 
 ### Wrong IP in SSDP / TLS Handshake Fails (Multi-NIC)
 
@@ -1734,7 +1819,12 @@ If Bambuddy has multiple network interfaces (LAN + VPN, Docker bridges, etc.), t
 
 ### TLS Connection Failed / Error -1
 
-An error like `Connect <printer name> failed! [SN:<###>, code=-1]` typically means the slicer doesn't trust the virtual printer's certificate.
+An error like `Connect <printer name> failed! [SN:<###>, code=-1]` means the slicer refused the TLS connection to the virtual printer. The slicer reports nothing more specific. The usual causes:
+
+- the slicer doesn't have this Bambuddy's certificate in its `printer.cer` (never added, or a slicer update put the stock file back)
+- the clock of the computer running the slicer is wrong. A virtual printer's certificate is made anew at every start and is valid from a day before; a slicer whose clock is more than a day behind still refuses it. Older Bambuddy versions started the certificate at the second it was made, so even a clock a few seconds behind gave `-1` right after a restart: update Bambuddy if that matches.
+
+The quickest fix for the first is the [certificate script](#the-easy-way-the-certificate-script): it finds every slicer, adds the certificate and replaces an outdated one.
 
 !!! tip "Linux AppImage / Flatpak users — start here"
     The `printer.cer` shipped inside an AppImage or Flatpak is read-only, so editing it in place isn't possible without extracting the bundle. Recent Linux builds have
@@ -1804,15 +1894,27 @@ If the slicer connects and shows printer status but shows a connection dialog wh
 
 ### Security
 
-- **Bind protocol** (ports 3000, 3002): In proxy mode, Bambuddy responds with the VP's own identity (not forwarded to printer). Unencrypted TCP — transmits printer identity only, no sensitive data
+**All modes**
+
+- **Bind protocol**: port 3002 is TLS, port 3000 plain TCP. Bambuddy answers with the VP's own identity (in proxy mode too; nothing is forwarded to the printer). Transmits the printer identity only, no sensitive data
 - **MQTT control channel**: TLS-terminated at Bambuddy (TLS 1.2). In proxy mode, printer IP addresses in MQTT payloads are rewritten to prevent the slicer from bypassing the proxy
+- Self-signed certificates are auto-generated: the shared CA persists, each virtual printer's own certificate is made anew at every start and is valid from a day before (see [TLS Connection Failed](#tls-connection-failed-error-1))
+- Access code authentication required for all connections (8 characters). Five wrong codes within a minute from one address block further sign-ins from it for the rest of that minute (FTP, MQTT, camera)
+
+**Server modes (File Manager / Review / Queue)**
+
+- **FTP**: TLS 1.2, terminated at Bambuddy; the file is received by Bambuddy
+- **Camera** (port 322, or 6000 for A1 / P1 targets): a bridge ends the slicer's TLS with the VP's certificate and opens its own TLS connection to the printer, signing in with the printer's code. The slicer never needs the printer's code
+- **Personal access codes**: with authentication on, a user's own code signs them in; permissions are checked at every sign-in (see [Connecting a slicer as a user](#connecting-a-slicer-as-a-user))
+
+**Proxy mode**
+
 - **File transfer tunnel** (port 6000): End-to-end TLS (transparent proxy)
 - **Camera streaming** (port 322): End-to-end TLS RTSP (transparent proxy)
 - **Proprietary ports** (ports 2024-2026): End-to-end TLS (transparent proxy). Used by A1/P1S models for slicer–printer communication
 - **FTP control channel**: End-to-end TLS (transparent proxy)
-- **FTP data channel**: In proxy mode, transparent proxy — encryption depends on slicer/printer negotiation. Bambu Studio does not encrypt the data channel. Use a VPN for end-to-end data encryption
-- Self-signed certificates are auto-generated (shared CA persists, per-instance device cert regenerates per serial)
-- Access code authentication required for all connections (8 characters)
+- **FTP data channel**: transparent proxy — encryption depends on slicer/printer negotiation. Bambu Studio does not encrypt the data channel. Use a VPN for end-to-end data encryption
+- Sign-in uses the real printer's access code; personal codes are not accepted
 - Certificates stored in `virtual_printer/certs/` (shared CA) and `virtual_printer/certs/{id}/` (per-instance certs)
 
 ### Limitations

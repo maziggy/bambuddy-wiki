@@ -145,6 +145,12 @@ Each file shows:
 - Uploaded by (when authentication is enabled)
 - Last-modified date (optional — toggle it on from the sort controls; see [Sorting](#sorting))
 
+### Clears the Plate Automatically
+
+In the file details, **Clears the plate automatically** marks a file that ends with a plate change or push-off. After a successful print of such a file the queue starts the next job without waiting for a plate confirmation, unless the printer's own **Require plate-clear confirmation** is **On**. New print jobs from this file start with this setting. Click **Save** to apply it. Switching it on also needs the **Clear Plate** permission (`printers:clear_plate`), the one that confirms a cleared plate; without it the switch is locked.
+
+Details and the interplay with the global setting: [Files and Jobs That Clear Their Own Plate](print-queue.md#files-and-jobs-that-clear-their-own-plate).
+
 ---
 
 ## :material-view-column: Column View
@@ -327,6 +333,35 @@ Because tags are cross-cutting, the folder you have selected is **ignored** whil
 
 ---
 
+## :material-printer-3d: Files from a Virtual Printer
+
+A [virtual printer](virtual-printer.md) in **File Manager**, **Review** or **Queue** mode stores what the slicer sends in the File Manager, not in the archive. An archive is only made when a file is printed.
+
+**Which folder.** Each virtual printer has a **File Manager folder** setting on its card in **Settings → Virtual Printer**. By default it is the top-level folder **Virtual Printer**, which Bambuddy creates when the first file arrives and shares with everyone. Pick another folder to keep one virtual printer's files apart; external folders are not offered. If the chosen folder is deleted, files go to the shared folder again.
+
+**The same file again.** A file sent again under the same name into the same folder is the file already there, so sending a plate twice doesn't leave two copies (in Queue mode each send still makes its own job). A file someone put there by hand is never taken over, and neither is another user's.
+
+**Who owns it.** A file sent with a user's [personal access code](virtual-printer.md#connecting-a-slicer-as-a-user) belongs to that user, and so does the queue job made from it. A file sent with the virtual printer's own code has no owner.
+
+**Queue mode.** The queue job prints the File Manager file. With **Remove from File Manager once it prints** switched on for the virtual printer, the file leaves the File Manager when its print starts and the archive keeps its own copy; such an upload is always stored as its own file, so removing it never touches another job's.
+
+### Pending uploads (Review mode)
+
+A virtual printer in **Review** mode holds each file back. The File Manager page then shows **Pending uploads (N)** at the top, and the **File Manager** entry in the sidebar carries a badge with the count.
+
+For each upload you can set **Tags**, **Notes** and a **Project**, then:
+
+- **Add to File Manager** — stores it in the virtual printer's File Manager folder, with the tags, notes and project you set. The file keeps its sender as owner.
+- **Discard** — deletes it. This cannot be undone.
+
+**Add all** and **Discard all** do the same for every pending upload.
+
+| You need | For |
+|---|---|
+| **queue:read_all** (all uploads) or **queue:read_own** (your own) | seeing pending uploads |
+| **queue:create** and **library:upload** | adding to the File Manager |
+| **queue:delete_all** | discarding |
+
 ## :material-tray-arrow-down: Drag-and-Drop Upload
 
 Drop files anywhere on the File Manager page to start uploading — no need to open the upload modal first. The file picker still lives behind the **Upload Files** toolbar button if you prefer that flow, but the page-wide drop zone shortcuts the same modal: a full-screen overlay appears once you drag a file over the page, and on release the upload modal opens pre-populated with the dropped files.
@@ -353,6 +388,8 @@ Upload ZIP archives to automatically extract their contents into your library.
 |--------|-------------|
 | **Preserve folder structure from ZIP** | Maintains folder hierarchy from inside the ZIP |
 | **Create folder from ZIP filename** | Creates a new folder named after the ZIP file (e.g., `MyProject.zip` → `MyProject/`) and extracts all files into it |
+
+The upload dialog, for single files and for ZIPs, also has **Files clear the plate automatically**. Tick it only for sliced files that end with a plate change or push-off; it marks every file of the upload (see [Files and Jobs That Clear Their Own Plate](print-queue.md#files-and-jobs-that-clear-their-own-plate)).
 
 !!! tip "Combining Options"
     Both options can be used together. If you enable both, a folder is created from the ZIP filename, and the internal folder structure is preserved inside it.
@@ -571,7 +608,7 @@ What the action does depends on whether you run the [slicer sidecar](slicer-api.
 | Off (default) | :material-open-in-new: | Hands the file to your locally-installed slicer over its URI scheme, the same handoff the **Open in Slicer** button uses |
 | On | :material-cog: | Opens Bambuddy's slice modal and slices server-side, dropping a `.gcode.3mf` in the same folder |
 
-Which desktop slicer receives the handoff comes from **Settings &rarr; Workflow &rarr; Slicer &rarr; Open in Slicer**, falling back to your **Preferred Slicer** when it is left on *Same as API slicer*.
+Which desktop slicer receives the handoff comes from **Settings &rarr; Workflow &rarr; Slicer & Pipelines &rarr; Slicer &rarr; Open in Slicer**, falling back to your **Preferred Slicer** when it is left on *Same as API slicer*.
 
 !!! note "With Bambu Studio, the handoff is 3MF-only"
     Bambu Studio's URI handler loads `.3mf` and nothing else &mdash; hand it an STL or a STEP and it answers `Download failed, unknown file format.` without fetching the file. So with **Open in Slicer** set to Bambu Studio, the Slice action appears on `.3mf` files only. Set it to OrcaSlicer, whose handler has no such limit, and `.stl`, `.step` and `.stp` get it back. This applies to the desktop handoff alone: with **Use Slicer API** on, Slice goes to the sidecar and takes `.3mf` and `.stl` whatever the desktop target is.
@@ -641,6 +678,7 @@ Print files from File Manager with full configuration options.
    - **Plate selection** - For multi-plate 3MF files, select which plate to print
    - **Filament mapping** - Map required filaments to loaded AMS slots
    - **Print options** - Bed levelling, flow calibration, timelapse, etc.
+   - **Clears plate automatically** - Starts with the file's setting. Switch it for this job if the file ends with a plate change or push-off; see [Files and Jobs That Clear Their Own Plate](print-queue.md#files-and-jobs-that-clear-their-own-plate). With several files selected, each file keeps its own setting
    - **Dispatch option** - ASAP, Queue, or Schedule
 5. Click **Print** to submit the job to the scheduler
 
@@ -685,9 +723,41 @@ If you own printers that need different slices — an H2S and an H2C, say — se
 
 The print modal replaces the printer picker with the candidate list, ordered by preference. See [Cross-Model Alternatives](print-queue.md#cross-model-alternatives) for the full behaviour.
 
-To make the pairing permanent, select the files and choose **Group as versions**. Grouped files carry a **N versions** badge, and printing any one of them then offers the whole group as alternatives without re-selecting. The count includes members stored in other folders.
+To make the pairing permanent, select the files and choose **Group as versions**. The group is then **one** card, row or column entry (see [Version Groups in the File Manager](#version-groups-in-the-file-manager)), and printing it offers the whole group as alternatives without re-selecting. The number of versions counts members stored in other folders.
 
 Remove a file from its group, or drop the group entirely, without affecting the files themselves — each remains independently printable. A group that falls below two members is dissolved automatically, since one file is not a choice.
+
+### Version Groups in the File Manager
+
+A group of versions is shown as **one** entry in all three views, not one per version ([#3628](https://github.com/maziggy/bambuddy/issues/3628)).
+
+- **Collapsed**, it shows the first version's thumbnail, the printer models, the number of versions and the file type. A grey **Mixed** badge means the versions are of different types.
+- **Opened**, it lists each version with its printer model, print time and weight. In the **list** and **columns** view the versions open in place: click the row, or the **Show versions** arrow.
+- In the **grid**, **Show versions** opens a popover under the card on a computer. It flips up or left to stay visible, scrolls inside and is at most 60% of the window high. On a phone it is a bottom sheet with a ✕ button and a dimmed backdrop. The card never changes size or place and no other card moves. Close it with a second click on **Show versions**, a click outside, ++esc++ (focus returns to the toggle), ++tab++ out of it, scrolling the page on a computer, or dragging the card. Only one is open at a time, and an action that opens a dialog, such as delete, closes it first.
+- In the **columns** view the versions open in the detail pane. With the group focused, ++right++ or ++enter++ opens it, ++left++ or ++enter++ closes it, and ++space++ ticks it.
+
+Each version has its own menu: **Preview**, details, download, rename, **Print this version only**, **Remove from group** and delete. The group's menu has:
+
+| Action | What it does |
+|--------|--------------|
+| **Print all versions as one job** | One job with the versions as printer alternatives |
+| **Ungroup** | The versions become separate files again. No file is deleted |
+| **Delete all versions** | Deletes every version. The confirm gives the count and how many sit in other folders |
+
+A version that is stored in another folder is listed with its folder name (**in Benchy folder**), or **in another folder** where the name is not known.
+
+!!! info "You only see what you may read"
+    A group shows only the versions you may read. If that is just one file, it appears as a plain file with no badge, and the version count only counts what you see.
+
+!!! note "Who may change a group"
+    **Ungroup**, **Remove from group**, renaming, reordering and adding a version need permission to change **every** version in the group: you must own all of its files, or have the permission to update all files. **Delete all versions** needs the delete permission for every version. Otherwise the entry is disabled and says why. The server enforces the same rule, so the API refuses it too.
+
+    A user who may only change their own files therefore cannot remove their own file from a group that also holds another user's file, even when they cannot see that file. **Ungroup** and **Remove from group** are then disabled. Ask someone with update-all permission.
+
+    The same user sees a group's name only when they created the group or when it is the name of one of their own files; otherwise the group is shown under the name of its first version they can see. This keeps a group that was named after someone else's file from revealing that file's name.
+
+!!! tip "Selecting and moving a group"
+    Ticking a group's box selects the versions **in the current folder** only, so **Move**, **Delete** and **Tag** never reach into another folder, as when you drag the card. **Print** on the card still prints every version you can see as one job. With several things selected, each fully ticked group is **one** job and the Print button counts jobs, for example **Print (1 group + 2 files)**. If only some versions of a group are ticked you are asked: **Print as one job** (all of them) or **Print selection only**.
 
 ---
 

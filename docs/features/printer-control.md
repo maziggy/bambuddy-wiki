@@ -8,7 +8,7 @@ description: Print from printer cards, view printer info, control print speed, c
 Bambuddy provides control over various printer settings and features directly from the web interface.
 
 !!! info "Refreshed printer card in 0.2.4.8"
-    The printer card was redesigned in 0.2.4.8 with a tighter layout, popovers for all controls (temperature setpoints, fan speeds, jog), and a bottom-aligned power row. Quick-select values in the popovers are user-customizable under **Settings → Workflow → Temperature & Fan Presets**.
+    The printer card was redesigned in 0.2.4.8 with a tighter layout, popovers for all controls (temperature setpoints, fan speeds, jog), and a bottom-aligned power row. Quick-select values in the popovers are user-customizable under **Settings → Workflow → Printing → Temperature & Fan Presets**.
 
 ---
 
@@ -179,6 +179,57 @@ The button also appears while the printer is powered down — with [Auto Power O
 !!! note "Permission Required"
     Requires the **Clear Plate** permission (`printers:clear_plate`). This is a separate, more granular permission than `printers:control`, allowing admins to grant plate-clearing ability without full printer control access.
 
+### Plate Changer Capacity
+
+A printer that clears its own plate (a plate changer or a push-off) can run the queue unattended, but a print started on an empty magazine or into a full bin can damage it. Give the printer a **capacity** and Bambuddy counts the plates for you.
+
+**Setting it up**
+
+1. Open **Edit Printer**
+2. Enter **Plate changer capacity** (1-999), for example the number of plates in the magazine
+3. Save. The changer is counted as full
+
+Leave the field empty or enter 0 to turn counting off. Nothing is counted, blocked or notified then.
+
+**On the printer card**
+
+The card header shows the count as a chip, for example **8/10**: green with plates to spare, amber at the last one, red at 0. Click the chip and confirm **Refilled / Emptied** to reset the count to the capacity. When the plate changer is empty, the expanded card also shows a red **Refilled / Emptied** button. Both work while the printer is offline or powered down.
+
+To keep the card tidy, turn off **Show the plate count on the printer card** in **Edit Printer**. The count is still kept, and an empty plate changer is shown anyway.
+
+**What uses a plate**
+
+A print that finishes **successfully** and needs **no plate-clear confirmation** uses one plate. That means the printer's own **Require plate-clear confirmation** is *Off*, or it uses the setting and the setting is off.
+
+A queue job that [clears its own plate](print-queue.md#files-and-jobs-that-clear-their-own-plate) swaps the plate itself, so its successful finish always uses one plate. That's true even on a printer whose own setting is *On* and still waits for the confirmation. A finish Bambuddy can't match to that job counts by the rule above.
+
+- Failed and cancelled prints do not count
+- The printer's own calibration runs do not count
+- Prints started on the printer itself or from a slicer **are** counted
+
+**At 0**
+
+The queue sends the printer nothing:
+
+- A job pinned to this printer waits with **Plate changer empty: &lt;printer&gt;**
+- A job for a printer model goes to another printer of that model
+- Bambuddy does not wake the printer through its smart plug and does not keep its bed warm
+- The check runs before the dispatch and again after the upload, right before the print starts
+
+Press **Refilled / Emptied** after you have refilled the changer and emptied its bin, and the queue carries on. Drying is not affected.
+
+!!! warning "Printers without a plate changer"
+    For printers that have no plate changer, set **Require plate-clear confirmation** to **On** in the printer's **Edit** dialog. Then they always wait for you to confirm the plate, whatever the global setting or a file says. Counting is only for printers that clear the plate themselves.
+
+!!! warning "Known limits"
+    - **Direct prints are not blocked.** A print started on the printer or from a slicer is counted but not stopped, the same as the plate-clear confirmation.
+    - **A missed completion is not counted.** If Bambuddy is down when a print finishes, that plate is not counted. Press **Refilled / Emptied** when you refill the changer to resync.
+    - **The plate-clear setting is read when the print finishes.** Changing it while a print runs applies to that print's count.
+    - **A count that cannot be saved fails closed.** The printer is treated as empty until you reset it.
+
+!!! note "Permissions"
+    Setting the capacity needs permission to edit printers (`printers:update`). **Refilled / Emptied** needs the **Clear Plate** permission (`printers:clear_plate`).
+
 ### Confirmation Modals
 
 All print control actions require confirmation to prevent accidental clicks:
@@ -348,7 +399,7 @@ For skip objects to work properly:
 
 ## :material-thermometer: Chamber Control
 
-For enclosed printers (X1 series, H2 series, H3C), control the chamber environment:
+For enclosed printers (X1 series, H2 series, H3C, P3C), control the chamber environment:
 
 ### Chamber Temperature
 
@@ -404,7 +455,7 @@ On dual-nozzle printers (H2D), the temperature card opens a wider popover with s
 
 ### Chamber Temperature (heated-chamber models only)
 
-Setting a chamber target via `M141` is only supported on printers with an **active chamber heater**: H2C, H2D, H2D Pro, H2S, H3C, X1E (up to 60 °C), X2D. Sensor-only models (X1C, P2S) still show the chamber reading but the temperature card is read-only there — the route 400s before sending the G-code to avoid a silent no-op at the firmware level.
+Setting a chamber target via `M141` is only supported on printers with an **active chamber heater**: H2C, H2D, H2D Pro, H2S, H3C, X1E (up to 60 °C), X2D. Sensor-only models (X1C, P2S, P3C) still show the chamber reading but the temperature card is read-only there — the route 400s before sending the G-code to avoid a silent no-op at the firmware level.
 
 | Item | Value |
 |------|-------|
@@ -419,7 +470,7 @@ Setting a chamber target via `M141` is only supported on printers with an **acti
 
 ### Customizable Presets
 
-The three quick-select values per temperature category (and per fan category — see [Fan Speed Control](#fan-speed-control) below) are user-configurable under **Settings → Workflow → Temperature & Fan Presets**. The fixed "Off" button is always shown and is not part of the configurable triple. Empty stored value falls back to the built-in defaults shown above.
+The three quick-select values per temperature category (and per fan category — see [Fan Speed Control](#fan-speed-control) below) are user-configurable under **Settings → Workflow → Printing → Temperature & Fan Presets**. The fixed "Off" button is always shown and is not part of the configurable triple. Empty stored value falls back to the built-in defaults shown above.
 
 !!! note "Permission Required"
     Requires the **Printer Control** permission (`printers:control`).
@@ -467,9 +518,9 @@ Click the speed badge to open a dropdown menu with four presets:
 
 ---
 
-## :material-snowflake: Airduct Mode (P2S / X2D / H2* / H3C)
+## :material-snowflake: Airduct Mode (P2S / X2D / H2* / H3C / P3C)
 
-Switch the chamber airduct between **Cooling** and **Heating** modes from the printer card. Available only on P2S, X2D, H2D, H2C, H2S, and H3C — printers without an active airduct don't show the badge.
+Switch the chamber airduct between **Cooling** and **Heating** modes from the printer card. Available only on P2S, X2D, H2D, H2C, H2S, H3C and P3C — printers without an active airduct don't show the badge.
 
 ### Airduct Badge
 
@@ -574,7 +625,7 @@ The top status row of every printer card now shows two compact icon-only badges 
 | Badge | Green | Red / Yellow | Notes |
 |-------|:-----:|:------------:|-------|
 | :material-sd: **SD Card** | inserted | red when missing | All printers |
-| :material-door-closed: **Door** | closed | yellow when open | X1 / P1S / P2S / X2D / H2 series / H3C only |
+| :material-door-closed: **Door** | closed | yellow when open | X1 / P1S / P2S / X2D / H2 series / H3C / P3C only |
 
 Door state is detected from the right MQTT field per printer family (X1: `home_flag` bit 23, others: `stat` bit 23) and pushed live via WebSocket — no waiting for the next status poll.
 
@@ -652,7 +703,7 @@ The Controls section displays compact fan badges showing real-time speeds:
 
     The two models number their auxiliary fans the other way round. On the P2S the second fan is the left one, so the card shows **Left Auxiliary** then **Auxiliary**. On the X2D it is the right one, so the card shows **Left Auxiliary** then **Right Auxiliary**. Either way the badges read left to right.
 
-    The enclosure fan badge is labelled **Exhaust** on the P2S, X2D, H2 series and H3C, matching Bambu Studio. The X1 series and P1S keep the **Chamber** label. Except on the P2S and X2D, the fan is built in and the badge is always shown.
+    The enclosure fan badge is labelled **Exhaust** on the P2S, X2D, H2 series, H3C and P3C, matching Bambu Studio. The X1 series and P1S keep the **Chamber** label. Except on the P2S and X2D, the fan is built in and the badge is always shown.
 
 Badges are always visible with dynamic coloring:
 
@@ -672,7 +723,7 @@ Click any fan badge to open a popover with quick-select buttons (Off + three use
 
 The optimistic UI update applies the new speed to the badge immediately; an error toast plus revert fires if the printer rejects the command.
 
-Customizable presets per fan category live under **Settings → Workflow → Temperature & Fan Presets**.
+Customizable presets per fan category live under **Settings → Workflow → Printing → Temperature & Fan Presets**.
 
 !!! note "Permission Required"
     Requires the **Printer Control** permission (`printers:control`).

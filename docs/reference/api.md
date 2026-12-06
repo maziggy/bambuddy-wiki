@@ -62,6 +62,28 @@ its holder could already see listed.
     [Long-Lived Camera Tokens](../features/camera.md#long-lived-camera-tokens)
     for what the camera scopes do reach.
 
+### Camera Stream and Snapshot
+
+A browser loads the camera as an `<img>`, so the stream and snapshot routes (and
+the plate-detection reference thumbnail,
+`/api/v1/printers/{id}/camera/plate-detection/references/{index}/thumbnail`) take
+a camera stream token in the query string (`?token=`). A server-side integration
+can send an API key in a header instead, which keeps the credential out of a
+reverse proxy's access log:
+
+```bash
+curl -H "X-API-Key: bb_..." \
+  http://localhost:8000/api/v1/printers/1/camera/snapshot -o snapshot.jpg
+
+curl -H "Authorization: Bearer bb_..." \
+  http://localhost:8000/api/v1/printers/1/camera/stream
+```
+
+- The key needs **Read Status** (camera:view) and only reaches the printers it is limited to.
+- An open stream ends when the key is disabled, expires, or loses that access.
+- Only API keys work in the header; a login token there is refused. Browsers keep using `?token=`.
+- When a request carries both a `?token=` and a key, the token decides.
+
 ---
 
 ## :material-web: Interactive API Browser
@@ -204,6 +226,8 @@ GET /printers/{id}/status
 
 `awaiting_plate_clear` is a Bambuddy-side gate, not printer telemetry. It goes `true` when a print reaches a terminal state and stays `true` until the plate is confirmed clear via [Clear Plate](#clear-plate); the queue will not dispatch the next job in the meantime. It survives restarts and Auto Off power cycles, so a printer that reports `IDLE` after a reboot can still be waiting. The same flag is pushed over the [WebSocket](../features/monitoring.md) `printer_status` message and over [MQTT](../features/mqtt.md) — including a dedicated retained topic, which is the better subscription for automations because it does not depend on the printer still being powered on.
 
+`plate_capacity` and `plates_remaining` count the plates of a plate changer. Both are `null` when the printer has no capacity set. `plate_capacity` is 1-999 and can be set with the printer update; `plates_remaining` goes down by one for each successful print that needed no plate-clear confirmation. At `0` the queue sends the printer nothing. Setting `plate_capacity` starts the count full, lowering it clamps the count, and `null` turns counting off. `plates_remaining` can be sent too (0 up to the capacity, otherwise `422`). `plate_changer_show_count` (default `true`) only decides whether the printer card shows the count; an empty plate changer is shown anyway. Changes are pushed as the `printer_plates_changed` [WebSocket](../features/monitoring.md) message with `plates_remaining` and `plate_capacity`. See [Plate Changer Capacity](../features/printer-control.md#plate-changer-capacity).
+
 ### Refresh Printer Status
 
 Request a full status update from the printer via MQTT pushall command. Useful for getting fresh AMS data after swapping spools.
@@ -272,6 +296,21 @@ The printer does **not** have to be online. Clearing the plate only mutates Bamb
 
 - `404` - Printer not found
 - `400` - Printer is not awaiting acknowledgement and is not in `FINISH`/`FAILED` state
+
+**Permission:** `printers:clear_plate`
+
+### Refill Plates
+
+```http
+POST /printers/{id}/refill-plates
+```
+
+Reset the plate changer count after the changer was refilled and its bin emptied. Sets `plates_remaining` to `plate_capacity` and returns the updated printer. It only changes Bambuddy-side state, so the printer does not have to be online, and it does not touch `awaiting_plate_clear`.
+
+**Errors:**
+
+- `404` - Printer not found
+- `400` - The printer has no plate changer capacity set
 
 **Permission:** `printers:clear_plate`
 
@@ -698,6 +737,84 @@ GET /queue
 | `printer_id` | int | Filter by printer |
 | `status` | string | pending, printing, completed |
 
+### Get To Do List
+
+```http
+GET /queue/todo
+```
+
+Everything the pending queue waits on, grouped by printer. It needs the same permissions as `GET /queue` and applies the same filters: you see only your jobs (without read-all) and only printers in your printer scope. A printer entry is returned only while a job you can see could go to that printer. A job queued for a printer model counts only for the printers its creator may use. Nothing is written.
+
+**Response:**
+```json
+{
+  "count": 3,
+  "groups": [
+    {
+      "printer_id": 1,
+      "printer_name": "P1S-1",
+      "target_model": null,
+      "printer_model": "P1S",
+      "entries": [
+        {
+          "kind": "plate_clear",
+          "jobs": [{"id": 12, "name": "Bracket", "can_start": false}],
+          "filaments": [],
+          "printers": [],
+          "detail": null,
+          "plate_capacity": null
+        },
+        {
+          "kind": "load_filament",
+          "jobs": [{"id": 14, "name": "Lid", "can_start": false}],
+          "filaments": [
+            {
+              "type": "PLA", "color": "#8B5A2B", "color_name": "Earth Brown", "no_stock": false, "nozzle": null,
+              "short": false, "short_trays": [], "required_grams": null
+            }
+          ],
+          "printers": [],
+          "detail": null,
+          "plate_capacity": null
+        }
+      ]
+    },
+    {
+      "printer_id": null,
+      "printer_name": "P2S",
+      "target_model": "P2S",
+      "printer_model": "P2S",
+      "entries": [
+        {
+          "kind": "start_staged",
+          "jobs": [{"id": 15, "name": "Case", "can_start": true}],
+          "filaments": [],
+          "printers": [],
+          "detail": null,
+          "plate_capacity": null
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `count` | Number of entries over all groups |
+| `groups[].printer_id` | The printer, or `null` for the group of a printer model (jobs queued as "Any &lt;model&gt;") |
+| `groups[].printer_name` | The printer name, or the model for a model group |
+| `groups[].target_model` | The model of a model group, else `null` |
+| `groups[].printer_model` | The printer's model, or the target model for a model group. It names the slots, for example the external inputs of a rack printer |
+| `entries[].kind` | `plate_clear`, `plate_changer_empty`, `sensor_interlock`, `power_on_failed`, `load_filament` or `start_staged`. Entries come in this order |
+| `entries[].jobs` | The waiting jobs: `id`, `name`, and `can_start` (true only for a staged job you may start now) |
+| `entries[].filaments` | `load_filament` only: the filaments to load, with `type`, `color` (`#RRGGBB` or empty), `color_name`, `no_stock` (no spool in the inventory has any left), `nozzle` (`0` right, `1` left on a dual-nozzle job, else `null`), and for a spool that holds too little `short: true`, `short_trays` (`ams_id`, `tray_id`, `remaining_grams` or `null`; empty when several printers are listed) and `required_grams`. Empty for other kinds |
+| `entries[].printers` | `load_filament` in a model group only: the printers (`id`, `name`) where loading the filaments lets the job start. Empty otherwise |
+| `entries[].detail` | `sensor_interlock`: the sensor name. Otherwise `null` |
+| `entries[].plate_capacity` | `plate_changer_empty`: the count **Refilled / Emptied** resets the plate changer to. Otherwise `null` |
+
+Groups are ordered by the queue position of their first job.
+
 ### Add to Queue
 
 ```http
@@ -712,6 +829,25 @@ POST /queue
   "scheduled_time": "2024-01-15T18:00:00Z"
 }
 ```
+
+#### Clearing the plate
+
+A file or job can clear its own plate: after a successful print the queue does not wait for a plate confirmation. See [Files and Jobs That Clear Their Own Plate](../features/print-queue.md#files-and-jobs-that-clear-their-own-plate).
+
+| Where | Field | Notes |
+|-------|-------|-------|
+| `POST /queue` | `clears_plate` (bool, optional) | Leave it out to take the library file's value; for a job that may run on any printer of a model, the value shared by all its alternatives; else the archive's; else `false`. An explicit value always wins and applies to every alternative |
+| `POST /queue`, `variants[]` | `clears_plate` (bool, optional) | Per alternative; leave it out to take that alternative's file value. The alternative that prints decides |
+| `PATCH /queue/{id}` and `PATCH /queue/bulk` | `clears_plate` (bool, optional) | Sets it for the job(s) and all their alternatives |
+| Queue item response | `clears_plate` (bool) | |
+| `GET /library/files`, `GET /library/files/{id}` | `clears_plate` (bool) | |
+| `PUT /library/files/{id}` | `clears_plate` (bool, optional) | |
+| `POST /library/files` and the ZIP extract | `clears_plate=true` (query parameter) | Marks every uploaded file. Default `false` |
+| Archive response | `clears_plate` (bool) | Copied from the job when it starts, so a reprint inherits it |
+
+**Permission:** switching `clears_plate` on, in any of these requests, needs `printers:clear_plate`; without it the request returns `403` and nothing is written. An API key needs the same access as for [Clear Plate](#clear-plate). `false`, a left-out value and a value the job or file already has need nothing.
+
+The queue skips the plate confirmation only for a `completed` print of a flagged job on a printer whose plate-clear setting follows the global **Require plate-clear confirmation**. A printer whose own setting is *On* still waits, and failed or cancelled prints are unchanged.
 
 ### Remove from Queue
 
@@ -802,6 +938,10 @@ queued items are never cancelled implicitly.
 }
 ```
 
+To clear the project, due date or notes, send `null` for `project_id`,
+`due_date` or `notes` respectively. For example, `{"due_date": null}`
+removes the deadline and keeps the current project and notes.
+
 ### Dispatch Remaining Runs
 
 ```http
@@ -848,6 +988,46 @@ DELETE /queue/batches/{batch_id}
 
 Cancels the batch's pending items and marks the batch cancelled. Items that have
 already run are untouched.
+
+### List Inventory Filaments
+
+```http
+GET /printers/inventory-filaments
+```
+
+The stock of the built-in inventory, per filament type and color. It works whatever the **Show inventory colours** setting says, so external tools can use it to check the stock. Only the print dialog needs the setting. The print dialog uses it for the [filament override](../features/print-queue.md#two-groups).
+
+**Permission:** `queue:create` and `inventory:read`. An API key needs **Queue** and **Read Status**.
+
+**Response:**
+```json
+{
+  "inventory_available": true,
+  "filaments": [
+    {
+      "type": "PLA",
+      "color": "#7D6556",
+      "tray_info_idx": "",
+      "subtype": "Basic",
+      "color_name": "Earth Brown",
+      "rgba": "7D6556FF",
+      "extra_colors": null,
+      "effect_type": null,
+      "spool_count": 2,
+      "remaining_grams": 1380.0
+    }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `inventory_available` | `false` with Spoolman. The list is then empty |
+| `type`, `color` | Filament type and color (`#RRGGBB`) |
+| `tray_info_idx` | The filament variant (e.g. `GFA01`). Empty unless two variants of one color are in stock |
+| `spool_count`, `remaining_grams` | Active spools with filament left, and the filament they hold. `0` means none left |
+
+Entries with no spool left come last. The response holds no spool ids, prices or locations.
 
 ---
 
@@ -961,6 +1141,200 @@ At least one of `tray_uuid` or `tag_uid` must be supplied. Values are normalised
 
 !!! note "Required scope"
     This endpoint accepts **inventory read** *or* **inventory update** access — for API keys, either the **Read Status** scope *or* the **Manage Inventory** scope. This lets a key that can already create, update, and delete spools look one up to dedupe an NFC scan. (Listing spools and fetching a spool by id still require **Read Status**.)
+
+### Assign a Held Spool to the Slot Loaded Next
+
+A SpoolBuddy device that has just identified a spool can ask Bambuddy to assign it to the AMS slot it goes into, so nobody picks the slot on a screen. The spool is assigned when exactly one empty slot of the printer is loaded within the window. In Spoolman mode `spool_id` is the Spoolman spool's id.
+
+```http
+POST /spoolbuddy/devices/{device_id}/pending-load
+```
+
+**Request Body:**
+```json
+{
+  "spool_id": 42,
+  "printer_id": 1,
+  "timeout_s": 60
+}
+```
+
+`timeout_s` is 10 to 600 seconds, 60 by default.
+
+**Response:**
+```json
+{
+  "device_id": "spoolbuddy-1",
+  "state": "pending",
+  "spool_id": 42,
+  "printer_id": 1,
+  "expires_in_s": 60,
+  "ams_id": null,
+  "tray_id": null,
+  "configured": null,
+  "printer_offline": null,
+  "reason": null
+}
+```
+
+How the slot is found:
+
+- When the request arrives, Bambuddy notes which slots of the printer are empty. Only those, or slots that empty afterwards (a spool swapped in the same slot), can take the spool. A slot that held a spool all along doesn't count.
+- A slot is loaded when the AMS reports a spool in it. Bambuddy then waits until the slot has fed the spool, up to 30 seconds, and reads it again.
+- A slot that reports an RFID tag is left to Bambuddy's RFID matching. On a printer that is printing, a slot that already has a spool assigned is not replaced. An AMS that is drying doesn't feed the spool, so the request ends without an assignment when its window runs out.
+- If two slots are loaded, nothing is assigned. If none is, the request expires.
+- Once a loaded slot has passed these checks, the assignment always finishes: cancelling the request, a new request from the device, or another slot loading no longer stops it.
+- The assignment is the same as **Assign to AMS**: the spool leaves any other slot, and the slot gets the spool's own filament settings and K-profile.
+
+Each device has at most one request, and a new one replaces it (one already being assigned still finishes). Each printer has at most one: a request from another device for the same printer gets `409`. Requests are kept in memory, so a restart of Bambuddy clears them.
+
+```http
+GET /spoolbuddy/devices/{device_id}/pending-load
+DELETE /spoolbuddy/devices/{device_id}/pending-load
+```
+
+`GET` returns the request in the same form, and `DELETE` cancels it; one whose spool is already being assigned is returned still `pending`, and ends `assigned`. `state` is `pending` (with the `ams_id` and `tray_id` of a slot that is loading and settling, once one is), `assigned` (with `ams_id`, `tray_id`, and `configured` and `printer_offline` as Assign to AMS returns them: whether the slot's settings reached the printer, and whether they are sent once a printer that is off is back), `expired`, `cancelled` or `failed` (with a `reason`). A finished request is kept for five minutes; after that, or when there is none, `state` is `expired`. When a spool is assigned, the `spool_auto_assigned` websocket event carries the `device_id` and `"source": "pending_load"`.
+
+**Errors:**
+
+- `400` - The spool is archived
+- `404` - The device isn't registered, or the spool or printer doesn't exist
+- `409` - Another device already has a request for this printer
+- `422` - `timeout_s` is outside 10 to 600
+
+!!! note "Required scope"
+    Making or cancelling a request needs **inventory update** access (for API keys, the **Manage Inventory** scope), as assigning a spool does; reading one needs **inventory read**.
+
+### Nozzle Range of a Preset
+
+The nozzle temperature range a slicer preset carries, resolved for the caller. The spool dialog uses it to fill in a new spool's **Nozzle temperature**. Nothing is stored.
+
+```http
+GET /inventory/preset-nozzle-range
+```
+
+**Query Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `slicer_filament` | string | The spool's slicer preset: a local preset id (`12`), a custom Bambu Cloud preset (`PFUS…`, `PFCN…`) or a Bambu filament (`GFA00`, `GFSA00_07`) |
+
+**Response:**
+```json
+{
+  "nozzle_temp_min": 190,
+  "nozzle_temp_max": 240,
+  "source": "system"
+}
+```
+
+`source` is `local`, `cloud` (a custom Bambu Cloud preset) or `system` (a Bambu filament). All three are `null` when the preset is unknown, states no range, or could not be looked up (a Bambu Cloud preset needs the caller's own Bambu Cloud sign-in, or the API key owner's, and for a key only if it has **Allow cloud access**); this is not an error. A missing or empty `slicer_filament` is a `422`.
+
+!!! note "Required scope"
+    Needs inventory read access — for API keys, the **Read Status** scope.
+
+### Print Labels on a Label Printer
+
+Print spool labels on the configured network label printer ([Label printer](../features/inventory.md#label-printer)).
+
+```http
+POST /inventory/labels/print
+POST /spoolman/labels/print
+```
+
+The body is the label request without `format`, `dpi` and `starting_position`.
+
+```json
+{
+  "template": "roll",
+  "roll": { "tape": "50", "length_mm": 40 },
+  "fields": ["brand", "material"],
+  "spool_ids": [12, 13]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `template` | Must be `roll` |
+| `roll.tape` | Tape width in mm as text: `12`, `29`, `38`, `50`, `54` or `62`. Must equal the tape in the settings |
+| `roll.length_mm` | 20 to 200 |
+| `fields` | The lines to print, as for the label download. Optional |
+| `spool_ids` | 1 to 100 spool ids |
+
+The request is checked, the labels are queued, and the answer comes at once. Printing continues on the server.
+
+**Response:** `202 Accepted`
+
+```json
+{ "job_id": "9f1c0b6e2d4a4f0f8a7e6f3b2c1d0e9a", "total": 2 }
+```
+
+**Errors:**
+
+- `400` - No label printer is set up, the template is not `roll`, or the tape differs from the printer's
+- `404` - A spool does not exist
+- `422` - Invalid body, more than 100 labels, or more than 4000 mm of tape in total
+- `503` - 20 jobs already wait for the printer, or too many jobs are unfinished. Try again once some have printed
+
+**Permission:** `inventory:update` (for API keys, the **Manage Inventory** scope). Downloading labels stays at `inventory:read`: each print uses tape.
+
+**Project labels** print the same way through `POST /projects/labels/print`. The body is the [project label](../features/projects.md#project-labels) request without `format`, `dpi` and `starting_position`, with `template: "roll"`, a `roll` and 1 to 100 `items`. It needs `projects:update`; downloading project labels stays at `projects:read`. A project that doesn't exist answers `404`.
+
+### Get a Label Print Job
+
+```http
+GET /labels/print-jobs/{job_id}
+```
+
+```json
+{ "job_id": "9f1c0b6e2d4a4f0f8a7e6f3b2c1d0e9a", "state": "printing", "printed": 0, "total": 2, "error": null }
+```
+
+| `state` | Meaning |
+|---------|---------|
+| `queued` | Waiting for earlier jobs on the same printer. Jobs for one printer run one at a time |
+| `printing` | Being sent to the printer |
+| `done` | The printer confirmed all labels. `printed` equals `total` |
+| `failed` | `error` says why, for example `Label printer reports: cover open`. It does not name the printer's address |
+
+Poll about once a second until `done` or `failed`.
+
+**Errors:**
+
+- `404` - Unknown or expired job id. Jobs are kept in memory for 15 minutes after they finish, up to 200 jobs, and are lost when Bambuddy restarts
+
+**Permission:** `inventory:read` or `projects:read`. The job only says how many labels are out, not what is on them, so spool and project label prints use the same route.
+
+### Test the Label Printer
+
+```http
+POST /settings/label-printer/test
+```
+
+Prints a small test label and waits for the printer. The body is optional. Give any of `type`, `host`, `model` and `tape` to test values you have not saved. Missing ones come from the saved settings.
+
+```json
+{ "type": "brother_ql", "host": "192.168.1.50", "model": "QL-820NWB", "tape": "50" }
+```
+
+**Response:**
+
+```json
+{ "status": { "media_width_mm": 50, "media_type": "continuous", "errors": [], "status_type": "reply", "phase": "waiting" } }
+```
+
+`status` is `null` when the printer sent no status.
+
+**Errors:**
+
+- `400` - No label printer is set up
+- `409` - The tape in the printer is not the tape in the settings
+- `422` - Invalid address, type, model or tape. The address must be a LAN address
+- `502` - The printer is not reachable (the error names the address here) or reports a fault
+- `503` - The printer is busy
+- `504` - The printer did not confirm the label
+
+**Permission:** `settings:update`
 
 ---
 

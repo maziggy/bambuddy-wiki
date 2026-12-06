@@ -911,16 +911,22 @@ See the [Virtual Printer guide](../features/virtual-printer.md#live-target-print
 
 ### Slicer camera shows "LAN connection failed"
 
-Camera streaming requires the VP's **access code to match the target printer's** LAN access code. The slicer authenticates the camera RTSPS stream with the access code stored in its profile, and that auth happens against the real printer. Fix:
+In File Manager, Review and Queue mode, the slicer's camera view goes through Bambuddy's camera bridge, which signs in to the target printer with the printer's own code. Check:
 
-1. Settings → Virtual Printer → set the VP's access code equal to the target printer's LAN access code (Settings → Printers shows the printer's code)
-2. Re-add the VP in Bambu Studio / Orca Slicer so it picks up the new code
+1. **A target printer is set** on the virtual printer. Without one there is no camera to show.
+2. **The camera port is reachable** from the slicer: 322/tcp for X1, X2, H2 and P2 targets, 6000/tcp for A1 and P1 targets (firewall, Docker port mapping).
+3. **The slicer uses the current code.** A VP with a target takes the printer's access code, read-only, and changing the target changes it. If you bound the VP before that, re-add it in Bambu Studio / OrcaSlicer.
+4. **With a personal access code**, the user needs the **camera:view** permission.
 
-MQTT and FTP work either way — only the camera path needs the access codes to match.
+In Proxy mode the camera is passed through to the printer as it is; check that the printer's own LAN live view works.
 
 ### Slicer can't find the Virtual Printer
 
 See [Slicer Can't Find or Connect to Virtual Printer](../features/virtual-printer.md#slicer-cant-find-or-connect-to-virtual-printer) in the Virtual Printer guide — covers SSDP, bind ports (3000/3002), TLS certificate, and cross-subnet setups.
+
+### Slicer reports "code=-1" when connecting to the Virtual Printer
+
+`Connect <printer name> failed! [SN:<###>, code=-1]` means the slicer refused the TLS connection: it doesn't have this Bambuddy's certificate in its `printer.cer` (never added, or removed by a slicer update), or the computer's clock is wrong. Add the certificate with the [certificate script](../features/virtual-printer.md#the-easy-way-the-certificate-script) from **Settings → Virtual Printer** or the **Connect slicer** page, check the clock, and restart the slicer. Details: [TLS Connection Failed / Error -1](../features/virtual-printer.md#tls-connection-failed-error-1).
 
 ### Print uploads fail at ~10% ("Failed to send") in Docker bridge mode
 
@@ -957,7 +963,7 @@ See [Docker (macOS / Windows)](../features/virtual-printer.md#docker-macos-windo
 
 ### Uploads to the VP arrive corrupt / the real printer can't start the job
 
-If files sent to a Virtual Printer are archived and queued but the physical printer then fails to parse or start them — and the received `.gcode.3mf` is smaller than what the slicer exported (often ending at an exact multiple of 4096 bytes) — your server is likely running under **uvloop**, whose SSL layer can silently drop the tail of an upload on slow storage (e.g. a microSD / eMMC on an SBC).
+If files sent to a Virtual Printer are stored in the File Manager (and queued) but the physical printer then fails to parse or start them — and the received `.gcode.3mf` is smaller than what the slicer exported (often ending at an exact multiple of 4096 bytes) — your server is likely running under **uvloop**, whose SSL layer can silently drop the tail of an upload on slow storage (e.g. a microSD / eMMC on an SBC).
 
 **Fix:** launch uvicorn with `--loop asyncio`. The Docker image already does this; native installs must add it to the run command / service unit:
 
@@ -1005,6 +1011,8 @@ These errors mean the file was sliced for a different nozzle diameter than the o
 1. **Update to Bambuddy v0.2.5b2 or later.** The AMS Slot picker now reads the nozzle actually installed on the printer (per-nozzle on dual-nozzle H2D) and offers the matching profiles. Bambuddy also validates the sliced nozzle size before sending the job and, on a mismatch, fails the queue item with a clear message — *"File sliced for a 0.6mm nozzle, but the printer has 0.4mm installed"* — instead of letting the printer throw the HMS error.
 
     A job queued for any printer of a model (**Any A1**, say) doesn't fail on a mismatch: it only goes to a printer whose nozzle fits, and waits while none does. See [Nozzle Size](../features/print-queue.md#nozzle-size).
+
+    On an H2D or X2D with two nozzle sizes, each side the file prints from is checked: *"File sliced to print with the left nozzle for 0.4mm, but the printer has 0.2mm on the left"*. Re-slice it; Bambuddy now slices on the side that has the profile's nozzle size, or pick the side in the Slice dialog ([two nozzle sizes](../features/slicer-api.md#two-nozzle-sizes-on-a-dual-nozzle-printer)).
 
 2. **Make the nozzle sizes agree.** Either re-slice the file for the nozzle that's installed, or install the nozzle the file was sliced for. Bambuddy filters filament and process profiles by the selected printer preset's nozzle size, so pick a printer preset whose name matches your installed nozzle (e.g. `… 0.6 nozzle`) when slicing.
 
@@ -1065,6 +1073,49 @@ systemctl show bambuddy -p ReadWritePaths   # confirm
 **Solution (Docker):** bind-mount the path into the container -- see [Backup & Restore](../features/backup.md#docker-setup).
 
 Bambuddy now checks the output directory when you save it and reports exactly this, with the command to fix it. If the share itself is genuinely mounted read-only (a stale CIFS/NFS mount after a network blip does this), remount it -- `findmnt -no OPTIONS /mnt/nasbackup` will show `ro`.
+
+---
+
+## :material-label: Label Printer Issues { #label-printer-issues }
+
+For setup, see [Label printer](../features/inventory.md#label-printer).
+
+### "Label printer not reachable"
+
+Bambuddy could not connect to the printer.
+
+1. Check that the printer is on and on the network. Ping its address from the Bambuddy server.
+2. Check the **Address** in **Settings > Filament > Label printer**. If the printer got a new address from your router, give it a fixed one.
+3. Check that **raw port 9100** is on in the printer's network settings, or enter the port you use as `192.168.1.50:PORT`.
+4. In Docker, check that the container can reach the printer's network. Bridge mode usually can. A separate VLAN needs a firewall rule.
+
+Print routes do not show the address in the error, for privacy. The **Test print** button in the settings does.
+
+### "The printer has … tape loaded, the settings say …"
+
+The tape in the printer is not the tape in **Loaded tape**. Change the setting, or load the right tape. Roll labels must use the same tape width as the setting, or the Print button stays off.
+
+It also appears when continuous tape and DK-11201 die-cut labels are mixed up, even at the same 29 mm width, for example "The printer has 29 mm continuous tape loaded, the settings say 29 × 90 mm". Load the roll that matches **Loaded tape**, or choose the other media there.
+
+### "Label printer reports: cover open" (or "no tape loaded", "end of tape", "cutter jam")
+
+The printer reported a fault. Close the cover, load tape, or clear the cutter, then print again. The printer may also say "wrong tape loaded", "tape cannot be fed", "printer buffer full" or "fan motor error".
+
+### "The label printer did not confirm all labels"
+
+Some labels were sent, but the printer did not say it had printed all of them. Look at the printer and count the labels before you print again, or you may get duplicates. Often the printer ran out of tape, was switched off, or lost the network.
+
+### "The label printer is busy or not taking data"
+
+The printer is printing something else, or it is not reading. Another print from Bambuddy may still be running. Wait a moment and try again. If it stays, switch the printer off and on.
+
+### Printing hangs or fails behind a reverse proxy
+
+Prints do not depend on the length of one request. Bambuddy queues the job and the page asks for its state about once a second. If you still see **The request timed out on the way to Bambuddy**, the proxy cut the connection. Check whether the label printed before you try again. Make sure the proxy passes `GET /api/v1/labels/print-jobs/…` too.
+
+### Labels come out upside down, mirrored or cut off
+
+Check that **Model** and **Loaded tape** match the printer and tape. If the text is still wrong on your printer, open an issue with the model and tape.
 
 ---
 
