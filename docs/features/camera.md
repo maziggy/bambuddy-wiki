@@ -113,6 +113,9 @@ When an external camera is enabled, Bambuddy automatically:
 2. The camera opens in whichever view mode you used last (see below)
 3. The stream starts automatically
 
+!!! note "Watching only your own prints"
+    With **View Camera During Own Prints** (`camera:view_own`) instead of `camera:view`, the camera icon works only while the printer runs a print you queued, and the camera closes when that print ends or another one starts. See [Authentication → Watching Only Your Own Prints](authentication.md#watching-only-your-own-prints).
+
 #### From any page
 
 The :material-camera: **Cameras** button opens a printer's camera as an
@@ -123,7 +126,9 @@ sidebar is collapsed) and, on narrow screens, in the header beside the
 bug-report button. The **C** key opens it too. It lists the printers you can see. A printer whose camera is
 already open is ticked; pick it again to close that camera. The button only
 appears for users with the `camera:view` and `printers:read` permissions;
-without both, no camera overlay is shown either.
+without both, no camera overlay is shown either. With `camera:view_own` instead
+of `camera:view`, an overlay opened from the card of a printer running your own
+print is shown, but the **Cameras** button is not.
 
 ### View Mode
 
@@ -1284,7 +1289,7 @@ between live, snapshot and paused.
 
 ### Permission Requirements
 
-Creating and managing camera tokens requires the `camera:view` permission — the same permission already needed for the existing 60-minute browser-side stream tokens. Default Viewers and Operators groups have it.
+Creating and managing camera tokens requires the `camera:view` permission. Default Viewers and Operators groups have it. `camera:view_own` is not enough: a long-lived token is not tied to one print.
 
 To delegate token management to a non-admin user, ensure they're in a group with both `camera:view` and `settings:read` (so they can reach Settings → Camera).
 

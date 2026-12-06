@@ -36,6 +36,7 @@ Permissions follow a `resource:action` pattern. Categories include:
 - **Library**: read, upload, update_own, update_all, delete_own, delete_all
 - **Projects**: read, create, update, delete
 - **Inventory**: read, create, update, delete, view_assignments
+- **Camera**: view, view_own (see [Watching Only Your Own Prints](#watching-only-your-own-prints))
 - **Cloud**: auth (login/logout and read/write cloud profiles)
 - **Settings**: read, update, backup, restore
 - **Users/Groups**: read, create, update, delete
@@ -108,6 +109,21 @@ To set it up, create a group for the students with `queue:create` and the "own" 
 It applies to every way a job is queued: the print dialog, the file manager, more runs of a batch, pipelines, API keys, the webhook and virtual printers in Queue mode reached with a [personal access code](#personal-access-codes-for-slicers). A key queues like its owner, and a key whose owner needs review can't start waiting jobs through the webhook.
 
 Administrators and the Operators group have the permission. On upgrade, every group that could queue, start or run jobs was given it once, so nothing changes until you take it away from a group. Groups you create afterwards don't have it until you tick it.
+
+### Watching Only Your Own Prints
+
+**View Camera** (`camera:view`) opens a printer's camera whatever it is printing. To let people watch only their own prints, for example friends who queue jobs on your printer, give their group **View Camera During Own Prints** (`camera:view_own`) instead.
+
+With it, a printer's camera opens only while the print running there came from a queue job the user created. A job that waited for review and was started by someone else still counts as theirs. A print that did not come from a queue job, such as one started on the printer's screen or sent straight from a slicer, belongs to no one, and neither does a job without an owner.
+
+- The camera icon on the printer card works only during their print. At other times it is greyed out and its tooltip says why.
+- The live view and the snapshot end as soon as the print ends or another one starts on that printer, and an open camera window says so. They can be opened again while the print runs, also after Bambuddy restarts. Right after a print starts, the camera opens once Bambuddy has recorded the new print (after it has fetched the print's file).
+- The camera window has no **Diagnose** button for them.
+- It covers the live view, the snapshot and the camera icon. The Cam Wall, the **Cameras** button in the sidebar, plate detection, external camera tests, and [long-lived camera tokens](camera.md#long-lived-camera-tokens) still need `camera:view`. Timelapses and finish photos belong to the archive and follow the archive permissions.
+- [Printer access](#printer-access) still applies: their own print on a printer they can't use stays out of reach.
+- API keys can't use it. A key reaches cameras through **Read Status**, which is `camera:view`.
+
+Users with `camera:view` don't need it. No default group has it, apart from Administrators.
 
 ### Personal Access Codes for Slicers
 
