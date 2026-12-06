@@ -203,6 +203,7 @@ A click on an archive's card (or its name in the list) opens it over the archive
 - The archive's note, which belongs to the file
 - **Print** (a sliced file only; a source file offers **Slice**), **Slice** and **Edit**. A greyed-out button says why when you point at it. The **...** menu holds **3D preview**, **Download**, **All photos** (every photo of the archive) and **Delete**
 - **File:** layer height, nozzle, bed type, the printer it was sliced for, layers, size, when it was archived, its MakerWorld source and its tags
+- **Where the filament goes:** how much of the file's filament ends up in the part, and how much goes to support, the prime tower, purges, the brim and skirt, and the prime line. See [Where the filament goes](#where-the-filament-goes)
 
 **Plates:** a multi-plate file shows each plate with its thumbnail, objects, estimate and filaments, how often it printed good and failed, and how far its last finished print ran from the plate's estimate (`+9%` took 9 % longer). Its prints' finish photos and the newest print's **Timelapse video** open from the card. **Print this plate** opens the print dialog on that plate; **Show its prints** narrows the print table to it, as do the plate buttons above the table.
 
@@ -217,6 +218,27 @@ A link to an archive that was [merged](#merging-duplicates) into another opens t
 
 !!! info "Printer-scoped users"
     A user limited to some printers sees only their prints of an archive in its window, with their videos and photos.
+
+### Where the filament goes
+
+![Where the filament goes, in the archive window](../assets/filament-split-archive.png){ .screenshot }
+
+On a multi-colour print a large share of the filament never ends up in the part: it is pushed out on colour changes, printed into the prime tower, the support or the brim, or laid down as the line at the start of the print. The archive window splits the filament of the plate the archive printed into six parts, each with its grams and its share of the total:
+
+| Part | Glyph | What it counts |
+|------|-------|----------------|
+| **In the part** | ■ | Walls, infill, surfaces, bridges: every feature not listed below |
+| **Support** | ▲ | Support, support interface and support transition, and a raft |
+| **Prime tower** | ◆ | The prime tower |
+| **Purges** | ● | What a filament change pushes out (between `; FLUSH_START` and `; FLUSH_END`), the purge an H2D or H2C prints on the prime tower before it changes nozzles, and the flush those printers run on their own |
+| **Brim and skirt** | ▼ | The brim, brim ears and the skirt |
+| **Prime line** | ★ | Everything before the first feature (the line at the start of the print), and custom G-code |
+
+Under the parts, a line such as **Not in the part: 76.1 g (44%)** adds up everything but the part. Each part has a glyph and a name as well as a colour, so the split reads without telling the colours apart.
+
+The figures are as sliced: they are read from the archive's own G-code, Bambu Studio's or OrcaSlicer's, with the file's own filament diameter and density. The reload after each filament cut puts back what the cut pulled, so it counts for nothing. The total can differ by a few percent from the slicer's own figure, which leaves most of the prime line out. A print that stopped part way used less than its archive's split; [Statistics](statistics.md#where-the-filament-goes) adds up completed prints only for that reason.
+
+An archive whose file has no G-code (a source file, or an archive without its 3MF) shows no split. Bambuddy reads each file once, in the background: a new archive's split appears shortly after its print starts, and the archives made before an upgrade to this version are read one file at a time, starting a minute after Bambuddy starts. A large G-code takes a few seconds.
 
 ### Per-archive Print Log
 
