@@ -210,7 +210,7 @@ Bambuddy supports multiple AMS units per printer:
 
 The H3C's AMS 3H holds nine spools — five at the front and four behind — and Bambuddy shows it as one card laid out the same way, as in Bambu Studio: slots 2, 4, 6 and 8 in the back row, 1, 3, 5, 7 and 9 in front.
 
-- **Dryer**: only two slots of the AMS 3H can be dried (slots 6 and 8 on current units, as the printer reports them). The card draws a box around them with the dryer's own humidity and temperature; the card header shows the humidity and temperature of the rest of the AMS. **Start Drying** dries those two slots only, and the drying popover names them. [Auto-drying](#queue-auto-drying) dries the AMS 3H too: only the spools in those two slots set its temperature, time and [humidity threshold](#per-filament-humidity-threshold), and the dryer's own humidity starts a cycle, not the reading of the other seven slots, which drying can't lower. It doesn't start while the AMS hasn't reported its dryer slots, and the H3C doesn't dry while printing.
+- **Dryer**: only two slots of the AMS 3H can be dried (slots 6 and 8 on current units, as the printer reports them). The card draws a box around them with the dryer's own humidity and temperature; the card header shows the humidity and temperature of the rest of the AMS. **Start Drying** dries those two slots only, and the drying popover shows them as its dryer slots. [Auto-drying](#queue-auto-drying) dries the AMS 3H too: only the spools in those two slots set its temperature, time and [humidity threshold](#per-filament-humidity-threshold), and the dryer's own humidity starts a cycle, not the reading of the other seven slots, which drying can't lower. It doesn't start while the AMS hasn't reported its dryer slots, and the H3C doesn't dry while printing.
 - **PrintTools**: the nine-position rack is shown on the printer card, with the PrintTool on the toolhead ringed. Slot *n* always feeds PrintTool *n*.
 - **Load / Unload**: see the H3C note under [Load / Unload Filament](#load-unload-filament).
 
@@ -498,18 +498,23 @@ When the AMS encounters a power-related issue, the printer reports it as an HMS 
 
 ### Starting a Drying Session
 
-1. Find the AMS 2 Pro or AMS-HT card on the Printers page
+1. Find the AMS 2 Pro, AMS-HT or AMS 3H card on the Printers page
 2. Click the :material-fire: flame icon in the AMS card header
 3. In the drying popover:
-      - **Select filament type** — Choose from PLA, PETG, TPU, ABS, ASA, PA, PC, or PVA
-      - **Temperature** — Auto-set from BambuStudio official presets; adjust manually with the slider or input field
-      - **Duration** — Auto-set from presets (1–24 hours); adjust as needed
+      - **Dryer slots** — One row for each slot the dryer heats: the AMS 3H's two dryer slots, or every slot of an AMS 2 Pro or AMS-HT. Each row shows the slot, the spool's material and colour, and the temperature that spool wants from the [drying plan](#drying-settings-per-spool), in white for the spool that sets the plan. A spool dried in the last 7 days shows how long ago ("3d ago"), so you don't dry the same spool twice by mistake; hover it for the date and the settings it was dried at. Click a row (it lights up with a pencil when you hover it) to open the same **Assign Spool** dialog as the slot on the card (offered where the card's slot offers it: needs `inventory:update`, and not on a slot that already has a spool assigned or a Bambu Lab RFID spool, whose tag decides the spool). The popover comes back with the new spool when the dialog closes.
+      - **Plan** — The temperature and time Start will run, at the top of the dryer slots, set from the [drying plan](#drying-settings-per-spool), the same plan auto-drying uses, and following any change you make. When the spools want different settings, the lowest temperature wins and a line under the slots says what that means for the others, for example *PETG Basic White wants 65°C and will only partly dry*, and which spool sets the time (the longest) if that is another spool. If you raise the temperature above what a spool takes, its row and that line turn amber, for example *65°C is above what slots 1, 2 take*. It also warns about a spool this AMS can't dry completely, and about one with no drying settings, which doesn't count.
+      - **Filament inlet** — When Bambu Studio recommends a temperature above a loaded spool's heat distortion temperature, it only dries there once that spool's filament end is pulled out of the AMS inlet. The popover names the spool and starts at the temperature that needs nothing pulled out, as auto-drying does. **Use …, I'll pull it out** switches to Studio's temperature; pull the filament end out before you start.
+      - **Filament** — The filament the start command names, set from the plan; choosing another one sets that material's preset temperature and time
+      - **Temperature** — Set from the plan; adjust with the slider or input field
+      - **Duration** — Set from the plan (1–24 hours); adjust as needed
       - **Rotate spool** — Optionally enable spool rotation during drying for more even heat distribution. Off by default. The toggle is automatically **disabled** (greyed out, with a tooltip) when any tray in the targeted AMS has filament threaded into the feed tube — the whole AMS rotates as one mechanism, so a single loaded slot mechanically locks the entire unit. The submission also clamps the value off in that state to prevent a stale toggle from leaking through
-      - **Start time** — Choose when to start drying (now, after a delay, or at a specific time). Pending scheduled drying sessions are displayed in the printer card and can be cancelled from there with the **×** button.
-4. Click **Start** (or **Schedule** for drying sessions scheduled for a future time).
+      - **Start time** — Choose when to start drying (**Now**, **Later** after a delay, or **At time**). Pending scheduled drying sessions are displayed in the printer card and can be cancelled from there with the **×** button.
+4. Click **Start** (or **Schedule** for drying sessions scheduled for a future time). Start waits until the plan has loaded. If it can't be loaded, the popover says so and falls back to the first spool's row in the drying presets.
+
+Anything you change in the popover stays as you set it, even if the plan arrives after you changed it.
 
 !!! tip "Filament Presets"
-    The popover's temperature and duration defaults come from the **Drying Presets** in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying**. Auto-drying takes each spool's settings from its Bambu Studio profile first, and the presets only for spools without one; see [Drying settings per spool](#drying-settings-per-spool).
+    The popover's temperature and duration come from the same plan as auto-drying: each spool's Bambu Studio profile first, and the **Drying Presets** in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying** only for spools without one; see [Drying settings per spool](#drying-settings-per-spool).
 
 !!! info "Composites dry as their base material"
     The preset table is keyed by base material, while the printer reports filled and foamed variants by their full name — `PA6-CF`, `PETG-CF`, `ABS-GF`, `PLA-AERO`. A variant with no row of its own takes its base material's: `PETG-CF` dries at PETG's temperature, and the polyamide spellings (`PA6`, `PA11`, `PA12`, `PAHT`, `PPA`, and `Nylon`) all take PA's.
@@ -546,6 +551,8 @@ When drying is active, a status bar appears between the AMS header and slot grid
 - **Filament and target temperature** — e.g. "PLA @ 45°C", when Bambuddy knows them
 - The flame icon in the header turns amber to indicate active drying
 
+Click the amber flame icon to see the running cycle: the time left, a progress bar (for a cycle started from Bambuddy, which knows its length; a cycle started at the printer or before Bambuddy restarted shows the time left only), the target temperature, the dryer's current temperature and humidity, and the spools in the dryer. Clicking it no longer stops the cycle. **Stop Drying** asks you to click it again to confirm. **Change** opens the settings while the cycle keeps running, without the start time since a restart starts now; **Restart with these settings** stops the cycle, waits for the AMS to report it stopped, and starts the new one; if the AMS still isn't idle after 15 seconds, it shows an error and starts nothing. **Back** returns to the running cycle, and closing the popover from there leaves it running too.
+
 !!! note "Why the filament and temperature are sometimes missing"
 
     The printer reports how long is left, but never which filament or temperature the cycle is running. Bambuddy shows what it sent when you started the cycle from here. If the cycle was started from the printer's own screen, or Bambuddy restarted while it was running, that record is gone.
@@ -575,7 +582,7 @@ A timer like this never reaches zero, so Bambuddy doesn't wait for it to end:
 ### Stopping a Drying Session
 
 - Click the **×** button on the drying status bar, or
-- Click the flame icon (when drying is active, it acts as a stop button)
+- Click the amber flame icon, then **Stop Drying** twice in the running cycle's view
 
 ### Permissions
 
@@ -602,7 +609,7 @@ Automatically dry AMS filament between scheduled prints. When a printer is idle 
 1. The scheduler checks idle printers that have **scheduled** queue items
 2. For each AMS unit, it reads the current humidity level
 3. If humidity exceeds the **Fair (orange)** threshold from Settings, drying is triggered
-4. The drying temperature and duration are determined by the loaded spools, see [Drying settings per spool](#drying-settings-per-spool)
+4. The drying temperature and duration are determined by the spools in the dryer (loaded, or assigned to an empty slot), see [Drying settings per spool](#drying-settings-per-spool)
 5. Drying runs for that **duration** — the printer stops it automatically when the cycle completes
 6. When the next scheduled print is ready to start, any remaining drying is stopped and the print begins
 
@@ -622,6 +629,10 @@ A spool none of them covers adds nothing. When the dryer holds **different filam
 - **Duration** — the **longest** of the spools' durations
 
 On an [AMS 3H](#ams-3h-h3c), only the spools in its two dryer slots count.
+
+**Spools dried without loading them.** A spool you put in a slot without feeding the filament reads as an empty slot on the printer. Assign it to that slot in Bambuddy (click the slot on the card, or its row in the drying popover) and it counts like a loaded one: the popover lists it as *not loaded*, and both the popover and auto-drying plan from its settings, so a PLA sitting in the dryer isn't heated for the PETG next to it. With no filament end in the inlet, the inlet limit doesn't apply to it. When the cycle ends, it gets its last drying like any other spool. The card shows it on the slot too, where *Unassign* clears it once the spool is gone. This works with the built-in inventory and with Spoolman. Spoolman keeps a slot's assignment only while the AMS senses a spool there.
+
+**TPU fed through the bypass (H3C).** Soft TPU goes in through the hotend's bypass inlet while its spool sits in the AMS 3H slot. The printer then reports the slot empty and the filament on that hotend's external input, which the card shows on the slot, marked *Ext*. In a dryer slot (6 or 8) the drying popover lists it as *bypass* and the popover and auto-drying plan from it like a loaded spool. Assign the spool to the external input (click the slot, or its row in the popover), not to the slot: at the end of a cycle, the spool on the input is marked dried when the printer still shows it fed through the bypass and the slot has no spool of its own.
 
 !!! info "Filament ends in the AMS inlet"
     A filament end left in the AMS inlet can soften and clog it when the dryer runs above that filament's heat distortion temperature. Bambu Studio marks those spools and only starts once they are pulled out. Auto-drying runs unattended and can't pull anything out, so it never dries above the heat distortion temperature of a spool with a Studio profile: TPU 95A alone in an AMS-HT dries at 45 °C instead of Studio's 75 °C.
@@ -738,7 +749,7 @@ Automatically dry filament on any idle printer whenever AMS humidity exceeds the
 1. The scheduler continuously monitors all idle printers
 2. For each AMS unit, it reads the current humidity level
 3. If humidity exceeds the **Fair (orange)** threshold from Settings, drying is triggered — after the [sustained-humidity wait](#sustained-humidity), if it is switched on
-4. The drying temperature and duration are determined by the loaded spools, see [Drying settings per spool](#drying-settings-per-spool)
+4. The drying temperature and duration are determined by the spools in the dryer (loaded, or assigned to an empty slot), see [Drying settings per spool](#drying-settings-per-spool)
 5. Drying runs for that **duration** — the printer stops it automatically when the cycle completes
 
 Unlike queue auto-drying, ambient drying does not require any scheduled queue items. It runs whenever a printer is idle and its AMS humidity is above the threshold.
