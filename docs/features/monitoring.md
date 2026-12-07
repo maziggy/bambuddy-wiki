@@ -423,6 +423,16 @@ Features:
 
 ---
 
+## Live 3D print
+
+On the **Printers** page, select **Live 3D print** on an active printer card. Playback requires camera access for that job and read access to its archive. If Bambuddy cannot identify the archived sliced plate, the window shows that the preview is unavailable. You can open a window for each printer. Drag a window by its header, resize it from the lower-right corner, or minimize it while using other pages.
+
+Drag inside the 3D view to orbit the model. Scroll to zoom, or use **Reset view** to return to the initial angle. The model fills in as the job progresses. The layer indicator follows the printer, and movement within the layer is estimated from the sliced G-code. The preview holds during a printer pause. Files without matching layer markers can be replayed from the archive.
+
+For a completed or saved sliced plate, open the archive entry and select **More actions → Replay print in 3D**. Choose a plate if prompted. Use the slider to seek, the play button to pause or resume, and the speed menu to change the playback rate.
+
+The browser uses WebGL and prepares the toolpath on demand. The preview supports up to 24 MiB of G-code and one million movements.
+
 ## :material-web: WebSocket Architecture
 
 Bambuddy uses WebSocket for real-time updates:
