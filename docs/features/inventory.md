@@ -654,7 +654,7 @@ The bulk variant is the recommended way to clean-slate the **Total Consumed** st
 
 Each spool remembers when it was last dried, so you can still tell after it has left the AMS. The **Last dried** column shows the date, with the temperature and drying time underneath when they are known. It's visible by default and sortable; the card view shows the same line.
 
-**Filled in by AMS drying.** When an [AMS drying run](ams.md#remote-ams-drying) ends, every spool assigned to a slot of that AMS is marked as dried. Spools that aren't assigned to a slot are not.
+**Filled in by AMS drying.** When an [AMS drying run](ams.md#remote-ams-drying) ends, every spool assigned to a slot of that AMS is marked as dried. Spools that aren't assigned to a slot are not. An AMS 3H dries only the two slots of its dryer, so there only the spools in those two slots are marked.
 
 - **The run must have lasted at least half its length.** A run stopped before then, from Bambuddy, on the printer, or because a print took priority, doesn't count, and the spool keeps its earlier record. A run stopped after that counts, with the time it actually ran.
 - **The temperature** is known only for runs Bambuddy started. The printer doesn't report it for runs started on its screen or in Bambu Studio.
