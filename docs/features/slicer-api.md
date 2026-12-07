@@ -429,9 +429,9 @@ Only the process slot is carried here; your filament picks are honoured as chose
 
 ### Filament settings
 
-Below **Process settings**, **Filament settings** sets a few values of a filament for one slice, per filament slot, without making a filament preset of your own. It is for a filament no preset describes &mdash; a TPU that wants 260 &deg;C, a flow ratio of 0.58, no retraction and 3.2 mm&sup3;/s &mdash; sliced for a printer the file wasn't made for ([#3878](https://github.com/maziggy/bambuddy/issues/3878)).
+The settings button on each filament row, next to **Pick**, sets a few values of that filament for one slice, without making a filament preset of your own. It is for a filament no preset describes &mdash; a TPU that wants 260 &deg;C, a flow ratio of 0.58, no retraction and 3.2 mm&sup3;/s &mdash; sliced for a printer the file wasn't made for ([#3878](https://github.com/maziggy/bambuddy/issues/3878)).
 
-Each slot the plate prints with has a row, folded until you open it, an [added filament](#adding-a-filament) included. It has five fields:
+Every filament the plate prints with has the button, an [added filament](#adding-a-filament) included. It opens the slot's settings right under its row, and closes them again. A number on the button shows how many values the slot changes, also while it is closed, and a red **!** a value that holds up **Slice**. The settings have five fields:
 
 | Field | Unit | Range |
 |---|---|---|
@@ -451,7 +451,7 @@ The temperature limits are Bambu Studio's own: its slicer refuses a whole slice 
 - **Your value wins.** The file's ticked values are written into the slot's filament profile after the preset, and a value you type after both. Empty a field with the file's value ticked and the file's value is used again; the field shows it greyed.
 - **Kept when Bambu Studio opens the result.** For a stock filament preset, the sliced 3MF lists the settings as changed from it, as it does for process settings.
 - **Per slice, like process settings.** They are not saved to a preset or a pipeline. Picking another plate, or switching **Slice all plates** on or off, gives a new slot list and clears them; adding or removing a filament keeps the other slots' values.
-- **Mutually exclusive with "Slice as designed"**, which loads no filament profiles. The section greys out while it is on.
+- **Mutually exclusive with "Slice as designed"**, which loads no filament profiles. The fields grey out while it is on.
 
 From the API, the two parts travel as they do for process settings, on `POST /library/files/{id}/slice` or `POST /archives/{id}/slice`, one entry per slot in the order of `filament_presets`:
 
