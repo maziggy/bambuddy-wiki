@@ -231,6 +231,36 @@ The **H3C** has one external input per PrintTool, nine in all, named **Ext-1** t
 
 The **P3C** works the same way with seven external inputs, **Ext-1** to **Ext-7**.
 
+##### Naming an external input and linking its device { #external-slot-name }
+
+An external input is often fed by a device of its own: a feeder, a buffer or a dryer. Give each input a name, and optionally a link to that device's web page.
+
+**To edit:** click the pencil icon at the right of the external card's header. The dialog lists every external input of the printer (one row each for Ext-L and Ext-R on an H2D, all nine on an H3C), each with two fields:
+
+| Field | What it does |
+|---|---|
+| **Name** | Up to 50 characters. Leave empty to keep the default label (**External**, **Ext-L** / **Ext-R**, **Ext-*n***). |
+| **Link** | Optional. An address starting with `http://` or `https://`, up to 500 characters, for example `http://feeder.local/app`. |
+
+Click **Save**. Clearing both fields of an input returns it to its default label. Names and links are stored per printer in Bambuddy, not on the printer.
+
+**Where the name shows**
+
+- **Printer card, one external tile** (most single-nozzle printers, or an H3C or P3C with one input in use): the name replaces the **External** header. On an H3C or P3C, hovering the header shows which input it is, for example *External · Ext-7: TPU Dryer*.
+- **Printer card, several tiles** (H2D, or an H3C or P3C with more than one input in use): the header lists the named inputs by their labels, for example *External · Ext-R: Dryer*, and hovering a named input's tile shows its name. The tiles themselves stay the same size.
+- **Print dialog:** the filament mapping lists the input by its name, for one printer or several, and so does the *Not enough filament* warning. The queue shows the name for a job mapped to it.
+- **SpoolBuddy** AMS page, the SpoolBuddy and QR-code **Assign** dialogs, and the **Slice** dialog's loaded-spool picker.
+- The slot's **Configure** and **Assign Spool** dialogs, and the runout message on a printer with a single external input.
+
+**The link**
+
+A link adds **Open *name*** to the slot's menu (hover or tap the slot). It opens the device's page in a new tab. The menu keeps **Load**, **Unload**, **Configure** and **Assign Spool**; clicking the slot itself never opens the link. On an H3C or P3C, an input only has a tile, and so a menu, while it holds filament or has a spool assigned.
+
+!!! note "Permission and allowed links"
+    The pencil icon appears only for users with the **printers:update** permission; everyone who can see the printer sees the names and can use the links. Only `http://` and `https://` addresses written out in full are accepted. An address a browser would have to correct before opening it is refused when saving and never shown as a link: one with a space, a backslash or invisible characters, one missing the `//` (`http:/feeder.local`), a `%` in the host name, an IPv4 address that is not four numbers from 0 to 255 (`192.168.1`), an IPv6 address with a zone (`%eth0`), or a port of 0 or above 65535.
+
+The same settings are available through the API: `GET /api/v1/printers/{id}/external-slots` and `PUT /api/v1/printers/{id}/external-slots/{tray_id}` with `{"name": ..., "link": ...}`, where `tray_id` is the input's tray id (254 for the only input of a single-nozzle printer; 254 = Ext-L and 255 = Ext-R on the H2D; 247-255 on the H3C and P3C, Ext-1 = 255).
+
 ##### Hiding it from the printer card
 
 If you never feed filament from the external holder, its card is just taking up room next to your AMS units. The eye icon at the right-hand end of the **Filaments** header hides it; click it again to bring it back. The choice is remembered per printer and per browser, so it does not affect anyone else using the same Bambuddy.
