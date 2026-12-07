@@ -1862,6 +1862,8 @@ A persistent toast notification shows real-time dispatch progress:
 !!! warning "If a printer takes the file but never starts"
     Bambuddy waits for the printer to actually begin printing after it accepts the file. If it never does, the job is put back in the queue and dispatched again — but only up to **three** times. After that the item is marked failed rather than re-uploading the same file indefinitely, because at that point the fault is on the printer: check its screen for a prompt or an error, and check that its SD card is inserted and readable.
 
+    A printer that answers the print command with a failure, for example HMS 0502-4014 *"The slice file is incomplete"*, is not retried: the job fails at once with the printer's error code and text, because the same file would be refused again. A failure still showing from the printer's previous print does not count.
+
 !!! info "If the file never reaches the printer"
     When the printer's file service refuses the upload, does not answer, or drops the connection, the job stays in the queue instead of failing, and Bambuddy sends that printer no new jobs for five minutes. That includes a printer whose SD card or USB drive is missing, full or unusable, and a printer that rejects the access code: failing the job would only hand the printer the next one, which would fail the same way. A job for any printer of that model goes back to the pool, so another printer of the model can take it; while none can, it shows the reason below for the refusing printer. A job assigned to that printer waits there, shows why, and is sent again when the wait is over:
 
