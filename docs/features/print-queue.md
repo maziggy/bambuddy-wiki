@@ -157,13 +157,13 @@ On dual-nozzle printers, filament matching is nozzle-aware. Each filament requir
 
 **Hotend-Rack Printers (H3C, P3C):**
 
-On an H3C or P3C, AMS slot N (and external input N) feeds hotend N of the rack and no other, and the rack can hold hotends of different sizes and flows, for example a 0.2 mm Standard in position 2 and a 0.6 mm High Flow in position 4. Since 1.3.3 ([#3883](https://github.com/maziggy/bambuddy/issues/3883)) auto-match only picks a slot whose hotend has the size and flow each filament was sliced for, as the file records them.
+On an H3C or P3C, AMS slot N (and external input N) feeds hotend N of the rack and no other, and the rack can hold hotends of different sizes and flows, for example a 0.2 mm Standard in position 2 and a 0.6 mm High Flow in position 4. The printer only takes a filament from the slot of the hotend the file was sliced for, even when another hotend is the same size and flow. Since 1.3.3 ([#3883](https://github.com/maziggy/bambuddy/issues/3883)) auto-match only picks that slot, as the file records it, and only while its hotend still has the size and flow the file was sliced for.
 
-- A slot on another hotend is never picked automatically, even when it holds the file's exact colour. Among the slots on the right hotend, the usual order applies (same filament variant and colour first, then a similar colour, then the same type)
-- When no slot on the right hotend holds the filament, the job is held for you to load it, and the queue names the hotend it needs, for example `H3C needs PETG #61C680 (0.6mm High Flow hotend)`. It is not sent to another nozzle
-- The print dialog marks a slot on another hotend with a warning, both when you pick one yourself and when the filament is only loaded on other hotends, and the header reads **Wrong hotend**
-- The slots are checked again when the job starts. If the hotend a mapped slot feeds was swapped since the job was queued, the job is matched again, and held if no slot fits. **Print anyway** sends it as mapped
-- A file that names no nozzle, and a hotend the printer has not reported yet, are matched as before
+- A slot of another hotend is never picked automatically, even when it holds the file's exact colour or its hotend is the same size and flow. The external input of the right hotend is also accepted; between the two, the usual order applies (same filament variant and colour first, then a similar colour, then the same type)
+- When the slot of the right hotend does not hold the filament, the job is held for you to load it, and the queue names the hotend it needs by number, with its size and flow, for example `H3C needs PETG #61C680 (hotend 4, 0.6mm High Flow)`. It is not sent to another nozzle
+- The print dialog marks a slot of another hotend with a warning, both when you pick one yourself and when the filament is only loaded in other slots, and the header reads **Wrong hotend**
+- The slots are checked again when the job starts. If a mapped slot is not the one of the hotend the file was sliced for, or its hotend was swapped since the job was queued, the job is matched again, and held if no slot fits. **Print anyway** sends it as mapped
+- A file that names no hotend is matched as before. While the printer has not reported its hotends, the slot is still picked by the hotend number, without the size and flow check
 
 **Nozzle-Rack Printers (H2C):**
 
@@ -1523,7 +1523,7 @@ The scheduler uses the overridden values when matching filaments:
 - **Color preference**: Printers with exact color matches for your overrides are preferred
 - **Type filtering**: Only filaments of the same type are shown in the dropdown (e.g., PLA slots only show PLA)
 - **Nozzle-aware (auto-match)**: On dual-nozzle printers (H2D), the scheduler prefers filaments on the slicer-assigned extruder when matching. The manual override dropdown shows slots on either extruder so you can pick cross-extruder when intentional &mdash; the firmware validates the final mapping at start-print.
-- **Hotend-aware (auto-match)**: On an H3C or P3C, the scheduler only matches slots whose rack hotend has the size and flow the file was sliced for, and holds the job when none holds the filament. See [Hotend-Rack Printers](#ams-filament-mapping).
+- **Hotend-aware (auto-match)**: On an H3C or P3C, the scheduler only matches the slot of the rack hotend each filament was sliced for, while that hotend has the size and flow the file names, and holds the job when that slot does not hold the filament. See [Hotend-Rack Printers](#ams-filament-mapping).
 
 !!! tip "Use Case"
     You sliced a model in black PLA but want to print it in white PLA instead. Rather than re-slicing, override the filament color in the queue and the scheduler will find a printer with white PLA loaded.
