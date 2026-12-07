@@ -423,9 +423,42 @@ Typing your own value into any option always wins over the file's.
 
 Settings the file changed that this panel has no entry for are listed by name under **Other settings from this file** &mdash; they still apply, so they are shown rather than quietly dropped.
 
-Only the process slot is carried; your filament picks are honoured as chosen. The whole thing is hidden on the "Slice as designed" path, which uses the file's embedded settings wholesale instead.
+Only the process slot is carried here; your filament picks are honoured as chosen. What the file changed on its filaments is offered under [Filament settings](#filament-settings) instead. The whole thing is hidden on the "Slice as designed" path, which uses the file's embedded settings wholesale instead.
 
 - **Parameter names and descriptions are in English**, even when the rest of Bambuddy is not. They come verbatim from the slicer's source, and there are several hundred of them; translating them is a separate job from translating Bambuddy's own interface.
+
+### Filament settings
+
+Below **Process settings**, **Filament settings** sets a few values of a filament for one slice, per filament slot, without making a filament preset of your own. It is for a filament no preset describes &mdash; a TPU that wants 260 &deg;C, a flow ratio of 0.58, no retraction and 3.2 mm&sup3;/s &mdash; sliced for a printer the file wasn't made for ([#3878](https://github.com/maziggy/bambuddy/issues/3878)).
+
+Each slot the plate prints with has a row, folded until you open it, an [added filament](#adding-a-filament) included. It has five fields:
+
+| Field | Unit | Range |
+|---|---|---|
+| **Nozzle temperature** | &deg;C | 165 to 360, whole degrees |
+| **Nozzle temperature, first layer** | &deg;C | 165 to 360, whole degrees |
+| **Flow ratio** | | more than 0, up to 2 |
+| **Retraction length** | mm | 0 to 20 (0 is no retraction) |
+| **Max volumetric speed** | mm&sup3;/s | more than 0, up to 200 |
+
+The temperature limits are Bambu Studio's own: its slicer refuses a whole slice with a nozzle temperature outside them.
+
+- **An empty field keeps the preset's value.** Only the fields you fill in are sent, so a slice with nothing set here is the same as one from before this section existed.
+- **A value out of range is shown on its field**, and **Slice** waits until it is fixed or cleared.
+- **A typed value applies to every nozzle type.** A filament preset for a dual-nozzle printer keeps a value per nozzle type (Standard, High Flow, TPU High Flow); the one you type replaces all of them.
+- **A value from the file keeps its nozzle type.** A dual-nozzle project can hold a different value per nozzle type, such as 240 &deg;C for Standard and 260 &deg;C for High Flow. Carried from the file, each goes to the same nozzle type in the profile you picked; a nozzle type the file has no value for gets the file's first one. The field shows the first. A bundled preset, which Bambuddy sends by name without its nozzle types, gets the file's first value for all of them.
+- **The file's own filament settings are offered.** When the source 3MF's filament in that slot changed any of these five from its preset, each such field is marked *from file* with a tick box, and **Use the file's filament settings** ticks them all. Only the settings the file's filament changed are offered, and only for its own slot. One the file leaves to the printer profile (`nil`), or sets outside the range above, is not offered. Nothing is ticked for you: like the designer's speeds and temperatures under [Settings the file's designer changed](#settings-the-files-designer-changed), they were tuned for the printer the file was made for.
+- **Your value wins.** The file's ticked values are written into the slot's filament profile after the preset, and a value you type after both. Empty a field with the file's value ticked and the file's value is used again; the field shows it greyed.
+- **Kept when Bambu Studio opens the result.** For a stock filament preset, the sliced 3MF lists the settings as changed from it, as it does for process settings.
+- **Per slice, like process settings.** They are not saved to a preset or a pipeline. Picking another plate, or switching **Slice all plates** on or off, gives a new slot list and clears them; adding or removing a filament keeps the other slots' values.
+- **Mutually exclusive with "Slice as designed"**, which loads no filament profiles. The section greys out while it is on.
+
+From the API, the two parts travel as they do for process settings, on `POST /library/files/{id}/slice` or `POST /archives/{id}/slice`, one entry per slot in the order of `filament_presets`:
+
+- `design_filament_setting_keys` names the settings to carry from the file, for example `[[], ["nozzle_temperature", "filament_flow_ratio"]]`. Like `design_overrides`, only keys are sent: Bambuddy reads the values from the file, and applies a key only where the file changed it for that slot. A slot the file does not have carries nothing.
+- `filament_setting_overrides` holds your own values, for example `[{}, {"nozzle_temperature": 260, "filament_flow_ratio": 0.58}]`, and wins over the file's. The keys are `nozzle_temperature`, `nozzle_temperature_initial_layer`, `filament_flow_ratio`, `filament_retraction_length` and `filament_max_volumetric_speed`. As with `process_overrides`, any other key, a value out of range, or a map past the last filament is left out with a warning in the log, and the slice runs with the rest. The dialog checks the ranges itself and holds **Slice** until a value fits.
+
+The plates endpoints return what the file's filaments changed as `design_filament_setting_overrides`, one map per slot.
 
 ### Auto-orient and auto-arrange
 
