@@ -1357,7 +1357,7 @@ The settings save like the others on the page.
 
 For DK-11201 labels, load the die-cut roll instead and choose **29 × 90 mm die-cut (DK-11201)** under **Loaded tape**. The same media setting is used for spool labels and project labels. For DK-11209 labels, choose **62 × 29 mm die-cut (DK-11209)**.
 
-#### USB-only label printers
+**USB-only label printers**{ #usb-only-label-printers }
 
 The QL-600 and QL-800 have no network port. Connect the printer by USB to a computer on your network, such as a Raspberry Pi, and share it on port 9100. On Debian or Raspberry Pi OS:
 
