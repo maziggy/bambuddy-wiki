@@ -1628,6 +1628,17 @@ Use the arrow buttons to order the candidates. Order only matters when more than
 
 If a printer accepts the file but never starts, that candidate drops behind the others for the next attempt, so the alternative gets a turn instead of the job spending its whole retry budget on the machine that is stuck.
 
+### Multi-Plate Files
+
+When the files hold several plates, which plate runs depends on whether the versions match:
+
+- **Every version has the same plates** (the same plate numbers, with the same names): the modal shows the plate grid of a single file, and it works as it does for one file. Tick one plate, several, or **Select All**, and give each plate its own quantity. Each ticked plate becomes **its own** alternatives job, carrying that plate of every version (plate 3 of the H2S slice and plate 3 of the H2C slice), and the plates are grouped in one batch with a target per plate ([#3812](https://github.com/maziggy/bambuddy/issues/3812)).
+- **The versions differ**: each candidate in the list has its own plate dropdown, and one job is queued with the plate picked for each file.
+
+With several plates ticked, each plate has its own filament override panel, and its overrides go with that plate's job. The panels describe the plates of the version listed first when the dialog opened (reordering the list does not change that), and an override applies to that plate of every version. The check for filaments your group may not print covers every ticked plate, so **Print** stays disabled while any of them uses one.
+
+If the queue refuses a plate, the other plates are still queued and the message names the refused plate, or says how many went in. The dialog stays open: the plates that were queued leave the grid and are never sent again, so pressing **Print** again queues only the rest, into the same batch. The batch only lists the plates actually queued, so a plate you give up on is not left owing. Trimming the batch needs the `queue:update_own` permission; without it, the batch keeps the plates it was created with.
+
 ### Rules
 
 | Rule | Why |
@@ -1649,7 +1660,7 @@ There is no AMS slot mapping on a cross-model job, exactly as there is none on a
 
 ### In the Queue
 
-A pending cross-model item shows **Any H2D / X1C**, naming every model it is waiting on, and is grouped under the same heading rather than filed under one of them. Its name comes from the first candidate, as `x1c.gcode.3mf +1 more`.
+A pending cross-model item shows **Any H2D / X1C**, naming every model it is waiting on, and is grouped under the same heading rather than filed under one of them. Its name comes from the first candidate, as `x1c.gcode.3mf +1 more`. When the versions of a multi-plate file print the same plate, the name is followed by that plate, as `x1c.gcode.3mf +1 more • Plate 3`; when they print different plates, each model's line names its own.
 
 The card shows the plate and the filament colours the job will print, including the overrides you chose. When the alternatives differ, it shows them per model, as `H2D · Plate 2: PLA · Red` and `X1C: PETG · Blue` ([#3846](https://github.com/maziggy/bambuddy/issues/3846)).
 
