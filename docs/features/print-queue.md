@@ -160,6 +160,18 @@ You do not have to pick anything. Positions are assigned for you, preferring one
 
     Stopping is deliberate: printing from a hotend other than the one the plate was levelled with puts the first layer millimetres above the plate.
 
+**Mixed Colours (P3C/H3C):**
+
+Bambu Studio 02.09.02.62 can print *mixed* colours on the P3C and H3C: a project defines extra filaments that the slicer prints by alternating thin layers of physical ones, such as the five spools of a CMYKW kit. Since [#3901](https://github.com/maziggy/bambuddy/issues/3901) Bambuddy prints a file with mixed colours that was sliced in Bambu Studio.
+
+- Only the physical filaments get an AMS slot dropdown. A mixed colour is never loaded, matched, force-colour-matched or charged; filament usage stays per physical filament
+- Under the dropdowns, **Mixed filament** lists each mixed colour the plate prints: a swatch, then its recipe in the same colour names as the rows above, such as *Cyan 35% + Magenta 65%*. A gradient shows the colours it runs between and the range of the first one from bottom to top, such as *Cyan → Magenta 90% → 10%*
+- The plate pickers, the model viewer and the printer's file manager add **+ N mixed** to a plate's filament count, and the archive lists each plate's mixed colours under its filaments
+- The print goes out with one AMS mapping entry per project filament, `-1` for each mixed one, exactly as Bambu Studio sends it
+- API clients find them as `mixed_filaments` on the plates endpoints (per plate) and the filament-requirements endpoints, apart from `filaments`
+
+Slicing a project with mixed colours in Bambuddy is not supported yet; slice it in Bambu Studio and upload the sliced `.gcode.3mf`.
+
 !!! tip "Stored Mappings"
     AMS mappings are saved when you add a print to the queue. When the print starts, Bambuddy checks the saved mapping against the trays the printer has loaded at that moment. If it still fits, it is used as saved, including any trays you picked by hand. If a slot now points at an empty tray or a tray holding a different material, the mapping is worked out again for that printer. That covers a spool moved after queueing, and a mapping that was made for another printer. A slot you deliberately put on a tray of another material in the mapping panel is kept as you chose it.
 
