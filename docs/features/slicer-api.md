@@ -305,6 +305,17 @@ Only the last added slot can be removed, and not while a process setting prints 
 
 When slicing, Bambuddy adds the new slots to the 3MF's project settings, since the slicer crashes when it is given more filament profiles than the project has. The slicer then works out the purge volumes from the slot colours, as Bambu Studio and OrcaSlicer do when you add a filament there. [Pipelines](slicer-pipelines.md) keep added slots, but not the dialog's process settings. To reuse a setup such as a PLA interface on a PETG print, save a process preset that sets the interface filament and use it in the pipeline.
 
+### Mixed colours (P3C/H3C)
+
+A Bambu Studio project with [mixed colours](print-queue.md) slices in Bambuddy too, from the library or an archive, sliced or not, with the **Bambu Studio** sidecar ([#3919](https://github.com/maziggy/bambuddy/issues/3919)). The filament rows are the project's physical filaments only; its mixed colours are listed under them as in the print dialog, and print from those rows.
+
+- **Tune** opens a mixed colour's shares for this slice: a slider for two filaments, a field per filament for three or more (the last one takes the rest), or the start and end of a gradient. Every share stays at 1% or more. The new colour shows next to the old one, worked out the way Bambu Studio works it out. Use it to tone down a colour that printed too strong, without going back to Bambu Studio
+- Change a filament's colour in its row and every mixed colour made from it changes with it, as in Bambu Studio
+- The changes go into the copy that is sliced. The library file or archive keeps its own mix, and closing the dialog or picking another plate drops them. [Pipelines](slicer-pipelines.md) don't keep them
+- With **mixed-color sublayers** off, a gradient prints as alternating 50/50 layers. The dialog says so when a plate prints a gradient, and **Turn it on** switches the setting on for this slice. With sublayers on and a variable layer height in the project, it repeats Bambu Studio's warning that print quality may suffer
+- **Add filament** puts the new filament after the project's physical ones, and the mixed colours move up one slot, as in Bambu Studio. The slicer's own remap renumbers every object, part and painted area, which needs a Bambu Studio sidecar from the same release as this change; an older one is refused with a message
+- OrcaSlicer has no mixed colours: with OrcaSlicer picked in Settings, the dialog says so and won't slice the project
+
 ### Re-slicing for a different printer
 
 The **Printer** dropdown defaults to the printer the source 3MF was prepared for, but is not constrained to it. A 3MF sliced for an X1C can be re-sliced for an H2D (or any other model), and vice versa &mdash; pick the target printer and slice as normal. The slicer regenerates the G-code from scratch using the target printer's bed size, kinematics, nozzle count, and start/end G-code; only the model geometry and paint/colour assignments carry over from the source file.
