@@ -1031,6 +1031,80 @@ Entries with no spool left come last. The response holds no spool ids, prices or
 
 ---
 
+## :material-fire: AMS Drying
+
+### Get an AMS Drying Plan
+
+```http
+GET /printers/{id}/ams/{ams_id}/drying-plan
+```
+
+What one AMS dryer should dry at, with each spool's setting and the spool that limits it: the same plan [auto-drying](../features/ams.md#drying-settings-per-spool) starts its cycles from.
+
+**Query Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `printing` | bool | The values for drying while printing. Left out, it follows whether the printer is printing now |
+
+**Response:**
+```json
+{
+  "printer_id": 1,
+  "ams_id": 32,
+  "dryer": "n10a",
+  "printing": false,
+  "dryer_slots": [5, 7],
+  "temp": 55,
+  "hours": 12,
+  "filament": "PLA",
+  "inlet_safe_temp": 55,
+  "pull_out_slots": [],
+  "limiting_slots": [7],
+  "longest_slots": [5, 7],
+  "trays": [
+    {
+      "slot": 5,
+      "material": "PETG",
+      "filament_id": "GFG00",
+      "name": "Bambu PETG Basic",
+      "filament": "PETG",
+      "source": "studio",
+      "temp": 65,
+      "hours": 12,
+      "fully_dryable": true,
+      "heat_distortion_temp": 70,
+      "opted_out": false,
+      "limiting": false,
+      "longest": true
+    }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `dryer` | The AMS type: `n3f` AMS 2 Pro, `n3s` AMS-HT, `n10a` AMS 3H, `n11a` AMS 3P |
+| `dryer_slots` | The slots (0-based) the dryer heats. `null` when it heats the whole unit, empty while an AMS 3H hasn't reported its dryer |
+| `temp`, `hours` | Bambu Studio's recommendation for the spools in the dryer: the lowest temperature, the longest time. `null` when no spool has settings |
+| `filament` | The material the start command names: the limiting spool's |
+| `inlet_safe_temp` | The highest temperature at which no spool has to be pulled out of the inlet: `temp` held to the lowest heat distortion temperature of the spools with a Studio profile. Auto-drying dries at this one |
+| `pull_out_slots` | The slots whose filament end Bambu Studio asks to pull out of the inlet before drying at `temp`. Empty when `inlet_safe_temp` equals `temp` |
+| `limiting_slots`, `longest_slots` | The slots whose spool set `temp` and `hours` |
+| `trays[].source` | Where the spool's setting came from: `studio` (Bambu Studio's profile for `filament_id`), `tag` (its RFID tag), `material` (the drying presets), or `null` (none, an empty slot, or `opted_out`) |
+| `trays[].fully_dryable` | Whether Bambu Studio says this AMS type dries the filament completely; `null` when the source doesn't say |
+| `trays[].heat_distortion_temp` | Bambu Studio's for this AMS type; `null` without a Studio profile |
+
+**Errors:**
+
+- `404` - Printer or AMS unit not found
+- `400` - The AMS unit can't dry
+- `401` / `403` - Not logged in / no `printers:read` (with authentication on)
+
+**Permission:** `printers:read`
+
+---
+
 ## :material-calendar-clock: Scheduled Drying Sessions
 
 ### Get Scheduled Drying Sessions
