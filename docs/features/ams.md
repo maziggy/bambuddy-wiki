@@ -613,7 +613,7 @@ A job for **Any <model>** counts for every printer of that model it could run on
 Each spool in the dryer gets its temperature and time from the first of these that has them:
 
 1. **Bambu Studio's profile** for the filament the AMS reports (its filament id, e.g. `GFA00` for Bambu PLA Basic), for that AMS type: AMS 2 Pro, AMS-HT or AMS 3H. Bambu Support for PLA/PETG dries at Studio's 60 °C, not PLA's 45 °C.
-2. The drying temperature and time on the spool's **RFID tag**, held to the [drying preset](#configurable-drying-presets) temperature for that material and AMS where there is one (a tag doesn't know which AMS dries it).
+2. The drying temperature and time on the spool's **RFID tag**, held to the [drying preset](#configurable-drying-presets) temperature for that material and AMS where there is one, and never above the hottest setting Bambu Studio has for that AMS type (a tag doesn't know which AMS dries it).
 3. The **[drying presets](#configurable-drying-presets)**, by material.
 
 A spool none of them covers adds nothing. When the dryer holds **different filaments** (e.g. PLA and PETG), every spool is heated together, so it uses:
@@ -631,7 +631,7 @@ On an [AMS 3H](#ams-3h-h3c), only the spools in its two dryer slots count.
 
 ### Per-Filament Humidity Threshold
 
-A single global humidity threshold is a poor fit for multi-material print farms — Nylon wants to stay under 20%, PLA is happy at 60%, ASA somewhere in between. Bambuddy lets you set a different **trigger threshold per filament type**, in addition to the conservative drying temp/duration above.
+A single global humidity threshold is a poor fit for multi-material print farms — Nylon wants to stay under 20%, PLA is happy at 60%, ASA somewhere in between. Bambuddy lets you set a different **trigger threshold per filament type**, in addition to the [drying temperature and duration](#drying-settings-per-spool) above.
 
 Configure overrides in **Settings** > **Workflow** > **Queue & Dispatch** > **Queue Auto-Drying** in the table directly below the **Drying Presets** table:
 
@@ -689,14 +689,14 @@ Both consumers go through the same resolver, so they can never disagree on wheth
 
 Auto-drying is stopped automatically when:
 
-- **The drying cycle completes** — drying runs for the preset duration and the printer stops it when the cycle finishes
+- **The drying cycle completes** — drying runs for its [duration](#drying-settings-per-spool) and the printer stops it when the cycle finishes
 - A scheduled print is ready to start (non-blocking mode)
 - The queue item's schedule is removed or changed to "Queue Only"
 - All scheduled items are removed from the queue
 - Auto-drying is disabled in Settings
 
 !!! note "The threshold only starts drying"
-    The **Fair (orange)** humidity threshold controls when drying **starts** — a cycle begins when humidity exceeds it. Once a cycle is running, Bambuddy lets it run for its full preset duration rather than stopping on a mid-cycle humidity reading. Relative humidity drops sharply in the heated air of an active dryer, so a mid-cycle reading isn't a reliable measure of how dry the filament actually is.
+    The **Fair (orange)** humidity threshold controls when drying **starts** — a cycle begins when humidity exceeds it. Once a cycle is running, Bambuddy lets it run for its full duration rather than stopping on a mid-cycle humidity reading. Relative humidity drops sharply in the heated air of an active dryer, so a mid-cycle reading isn't a reliable measure of how dry the filament actually is.
 
 ### Don't set the threshold below 20% { #drying-threshold-floor }
 
@@ -828,7 +828,7 @@ On an unsupported printer the toggle has no effect — the firmware reports `dry
 2. For each printer, it checks model and firmware against the matrix above
 3. If the printer is mid-print **and** supports concurrent drying **and** AMS humidity exceeds the threshold, drying starts (or continues) with the [settings of the loaded spools](#drying-settings-per-spool)
 4. Each spool's temperature is lowered for drying while printing &mdash; Bambu's own release notes warn "lower drying temperature during printing" and "drying temperature must not exceed the filament's softening temperature". A spool with a Bambu Studio profile takes the lowest of Studio's printing, softening and heat distortion temperatures for that AMS, as Bambu Studio does; any other spool is **capped at `max(40, preset_temp - 5)`**, the 5 &deg;C protecting it inside the hot enclosure
-5. Drying runs for the preset duration, just like the idle path — the printer stops it when the cycle completes
+5. Drying runs for the [duration](#drying-settings-per-spool) of the loaded spools, just like the idle path — the printer stops it when the cycle completes
 6. The firmware's per-AMS `dry_sf_reason` field continues to arbitrate — if hardware rejects the command for any reason (busy AMS, power constraint, filament at outlet), the scheduler honours that decision per AMS
 
 ### Enabling
@@ -837,7 +837,7 @@ On an unsupported printer the toggle has no effect — the firmware reports `dry
 2. Find **Continue drying while printing** in the **Queue Auto-Drying** card
 3. Enable the toggle
 
-The toggle is independent of [queue auto-drying](#queue-auto-drying) and [ambient drying](#ambient-drying) — you can mix and match. With all three enabled, drying runs in idle gaps **and** during prints on capable hardware, each cycle running for its configured preset duration.
+The toggle is independent of [queue auto-drying](#queue-auto-drying) and [ambient drying](#ambient-drying) — you can mix and match. With all three enabled, drying runs in idle gaps **and** during prints on capable hardware, each cycle running for its full duration.
 
 ### Safety
 
