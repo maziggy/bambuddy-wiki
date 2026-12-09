@@ -24,7 +24,7 @@ Get notified about print events via WhatsApp, Telegram, Discord, Email, Home Ass
 | **Gotify** | :material-star::material-star-outline::material-star-outline: Easy | Push from your own Gotify server, per-event priority |
 | **Telegram** | :material-star::material-star::material-star-outline: Medium | Via Telegram Bot |
 | **Email** | :material-star::material-star::material-star-outline: Medium | SMTP email |
-| **Home Assistant** | :material-star::material-star-outline::material-star-outline: Easy | HA dashboard or mobile push via any notify service, with custom data fields and automatic photo attachment |
+| **Home Assistant** | :material-star::material-star-outline::material-star-outline: Easy | HA dashboard or mobile push via any notify service, with custom data fields and automatic photo attachment, or any HA service as an action |
 | **Webhook** | :material-star::material-star::material-star: Flexible | Custom HTTP POST |
 
 ---
@@ -528,7 +528,7 @@ Notifications appear as persistent notifications in your HA dashboard.
 
 `ttl: 0` + `priority: high` make Android pushes arrive immediately; `channel` creates a dedicated Android notification channel so you can give printer alerts their own sound. See the [HA Companion notification docs](https://companion.home-assistant.io/docs/notifications/notifications-basic/) for all supported keys. Leave the field empty when using the default persistent notification — it doesn't accept custom data.
 
-The field is passed to Home Assistant exactly as you write it, so **anything the notify service accepts works here** — including nested objects and lists, not just the flat values above. Action buttons are the common case:
+The field is passed to Home Assistant as you write it, apart from [placeholders](#placeholders-in-the-data-field), so **anything the notify service accepts works here** — including nested objects and lists, not just the flat values above. Action buttons are the common case:
 
 ```json
 {
@@ -552,6 +552,36 @@ Two things decide whether those buttons appear and do anything, and neither is s
 
 !!! tip "Photo attachment"
     When a camera snapshot is available, Bambuddy merges an `image` key into the service call's `data` object automatically — HA's `notify.mobile_app_*` services fetch that URL and attach it to the push notification. This **only happens when you've set a custom Home Assistant Service** above; the default persistent-notification dashboard has a strict schema that rejects fields it doesn't recognize, so nothing is attached there (you'd need `{finish_photo_url}` in the template body instead — see [Finish Photos](#finish-photos)). A `data.image` you set yourself in the Data field always wins over the auto-attached one. Also requires **External URL** to be set in **Settings** > **Network**, since HA fetches the image itself rather than the browser loading it.
+
+#### Placeholders in the Data field
+
+Text values in the **Data (JSON)** field can use the same variables as the message templates, such as `{printer}`, `{filename}` or `{job_name}`. They are filled in for each event, so the JSON stays valid whatever a printer or file is called. Only text values are filled, numbers and `true`/`false` are sent as written. A placeholder the event has no variable for is sent as written, and a test sends all of them as written.
+
+#### Run a Home Assistant action
+
+Set **Mode** to **Action** to call any Home Assistant service when an event fires, not just a notify service. In this mode Bambuddy sends only the **Data (JSON)** object, without a title, message or photo, which services like `light.turn_off` or `script.turn_on` would reject. A **Home Assistant Service** is required in this mode. **Attach Photo** and **Daily Digest** are switched off: an action runs once on each event it is enabled for.
+
+Turn the printer room light off when a print finishes (enable only **Print Completed**):
+
+- **Home Assistant Service:** `light.turn_off`
+- **Data (JSON):** `{"entity_id": "light.printer_room"}`
+
+Run a script after a print and tell it what was printed:
+
+- **Home Assistant Service:** `script.turn_on`
+- **Data (JSON):**
+
+```json
+{
+  "entity_id": "script.after_print",
+  "variables": {"printer": "{printer}", "file": "{filename}"}
+}
+```
+
+The script reads them as `{{ printer }}` and `{{ file }}`. Delays, conditions and schedules belong in the Home Assistant script or automation: Bambuddy only tells Home Assistant that the event happened.
+
+!!! note "One action per provider"
+    A provider calls one service. For a different action on a different event, add another Home Assistant provider with its own events. Testing the provider, including **Test All**, runs the action for real, so test a `switch.turn_off` on a printer's plug only when the printer is idle.
 
 ---
 
