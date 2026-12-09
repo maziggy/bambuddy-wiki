@@ -979,7 +979,7 @@ Pick the template that matches your label stock or holder:
 | **Box label** | 62 × 29 mm | 1 | Brother PT/QL or Dymo small labels. |
 | **Avery L7160** | 38.1 × 63.5 mm | 21 | EU sheet stock — A4 paper, 21 labels per sheet (3 columns × 7 rows). |
 | **Avery 5160** | 25.4 × 66.7 mm | 30 | US sheet stock — Letter paper, 30 labels per sheet (3 columns × 10 rows). |
-| **Roll (label printer tape)** | tape width × 20–200 mm, or 29 × 90 mm | 1 | Continuous tape or DK-11201 die-cut labels in a [network label printer](#printing-on-a-label-printer). Continuous tape has an adjustable length; die-cut labels have a fixed length. |
+| **Roll (label printer tape)** | tape width × 20–200 mm, or 29 × 90 mm, or 62 × 29 mm | 1 | Continuous tape or DK-11201 and DK-11209 die-cut labels in a [network label printer](#printing-on-a-label-printer). Continuous tape has an adjustable length; die-cut labels have a fixed length. |
 
 Sizes are exact — the renderer measures in points, not pixels, so Avery layouts align to <0.1 mm and don't drift across the page.
 
@@ -990,12 +990,12 @@ Sheet stock that isn't in this list (another brand, a local store's A4 labels, a
 
 ### Roll format
 
-Choose **Roll (label printer tape)** in the **Label size** list to make labels for continuous tape, such as the Brother DK-22223 (50 mm), or die-cut labels, such as the DK-11201 (29 × 90 mm). Two fields appear:
+Choose **Roll (label printer tape)** in the **Label size** list to make labels for continuous tape, such as the Brother DK-22223 (50 mm), or die-cut labels, such as the DK-11201 (29 × 90 mm) or DK-11209 (62 × 29 mm). Two fields appear:
 
 | Field | What to enter |
 |---|---|
-| **Media size** | Continuous tape: 12, 29, 38, 50, 54 or 62 mm; die-cut: 29 × 90 mm (DK-11201). With a label printer set up, it starts at the media in the settings. |
-| **Length (mm)** | For continuous tape, 20 to 200 mm, with a default of 40 mm. For DK-11201, the length is fixed at 90 mm and cannot be changed. |
+| **Media size** | Continuous tape: 12, 29, 38, 50, 54 or 62 mm; die-cut: 29 × 90 mm (DK-11201) or 62 × 29 mm (DK-11209). With a label printer set up, it starts at the media in the settings. |
+| **Length (mm)** | For continuous tape, 20 to 200 mm, with a default of 40 mm. For die-cut labels, the length is fixed (90 mm for DK-11201, 29 mm for DK-11209) and cannot be changed. |
 
 The label is always drawn landscape, one label per page. A label at least as long as the tape is wide reads along the tape. A shorter one reads across the tape: with 50 mm tape and a length of 20 mm you get a 47 × 20 mm label, printed unturned. On continuous tape, the first label after loading tape comes out a few centimetres longer, with a blank lead. The preview shows it as it will print. A roll label can also be downloaded as a PDF or PNG. The **Starting label position** does not apply: a roll has no sheet.
 
@@ -1114,7 +1114,7 @@ The button is off, with a hint under it, when:
 
 With a label printer set up, the **Add Spool** form has a **Print label after saving** checkbox under its header. Tick it and each new spool gets a label when it is saved. With a **Quantity** above 1 (**Quick Add** or **Copy**), one label is printed per created spool. The box is remembered on that device. It is not shown when no printer is set up, and not when you edit a spool.
 
-The label uses the roll format with the media from the settings: a length of 40 mm for continuous tape or the fixed 90 mm length for DK-11201. If the printer fails, the spool is still saved, and a toast says why the label did not print.
+The label uses the roll format with the media from the settings: a length of 40 mm for continuous tape or the fixed length of a die-cut label. If the printer fails, the spool is still saved, and a toast says why the label did not print.
 
 !!! note "Tape is used"
     Printing needs `inventory:update`, because every label uses tape. Downloading and previewing labels stay at `inventory:read`. Without `inventory:update` the picker shows no **Print on label printer** button, and the **Add Spool** form has no **Print label after saving** checkbox.
@@ -1132,7 +1132,7 @@ The label uses the roll format with the media from the settings: a length of 40 
 - Up to **500 spools per request**. Plenty for any realistic batch (a full Avery L7160 sheet is 21, a sheet of 5160 is 30; 500 covers ~24 sheets).
 - **PNG of sheets** is limited to pages × dpi of 15,000: 25 sheet pages at 600 dpi, 50 at 300 dpi, 73 at 203 dpi. The built-in sheets never reach it, but a custom sheet with only one or two labels per page can. The picker then says so and disables **Download PNG**; use PDF, a lower resolution or fewer spools.
 - A line too wide for the label, such as a long colour or filament name, continues on up to three lines, as long as every line ticked below it still gets its own. Only what still doesn't fit is cut off with an ellipsis. If a spool name is consistently cut off on a small template, consider a shorter `name` field on the spool itself, or untick lines you don't need.
-- **Printing on a label printer:** up to **100 labels** and **4000 mm** of tape per request. Continuous roll labels are 20 to 200 mm long; DK-11201 die-cut labels have a fixed length of 90 mm.
+- **Printing on a label printer:** up to **100 labels** and **4000 mm** of tape per request. Continuous roll labels are 20 to 200 mm long; die-cut labels have a fixed length: 90 mm for DK-11201, 29 mm for DK-11209.
 
 ---
 
@@ -1340,8 +1340,8 @@ Print spool labels straight on a network label printer. **Settings > Filament > 
 |---------|-------------|
 | **Printer type** | **Off** or **Brother QL (network)**. While it is **Off** the other fields are disabled, and no Print button or checkbox appears anywhere |
 | **Address** | The printer's IP address or name, for example `192.168.1.50` or `label-printer.local`. Add `:port` for another port. The default is 9100 |
-| **Model** | QL-800, QL-810W or QL-820NWB. The default is QL-820NWB |
-| **Loaded tape** | Select the media in the printer. Continuous tape options are 12, 29, 38, 50, 54 and 62 mm; die-cut labels are **29 × 90 mm die-cut (DK-11201)**. The 29 mm continuous roll is a separate option |
+| **Model** | QL-600, QL-800, QL-810W or QL-820NWB. The default is QL-820NWB. The QL-600 and QL-800 have USB only, see [USB-only printers](#usb-only-label-printers) |
+| **Loaded tape** | Select the media in the printer. Continuous tape options are 12, 29, 38, 50, 54 and 62 mm; die-cut labels are **29 × 90 mm die-cut (DK-11201)** and **62 × 29 mm die-cut (DK-11209)**. The 29 mm continuous roll is a separate option |
 | **Test print** | Prints a test label with the values on the page, saved or not. On die-cut media it uses the fixed label size |
 
 The settings save like the others on the page.
@@ -1355,7 +1355,27 @@ The settings save like the others on the page.
 5. In Bambuddy open **Settings > Filament > Label printer**. Choose **Brother QL (network)**, enter the address, choose **QL-820NWB** and **50 mm continuous (DK-22223)**.
 6. Click **Test print**.
 
-For DK-11201 labels, load the die-cut roll instead and choose **29 × 90 mm die-cut (DK-11201)** under **Loaded tape**. The same media setting is used for spool labels and project labels.
+For DK-11201 labels, load the die-cut roll instead and choose **29 × 90 mm die-cut (DK-11201)** under **Loaded tape**. The same media setting is used for spool labels and project labels. For DK-11209 labels, choose **62 × 29 mm die-cut (DK-11209)**.
+
+**USB-only label printers**{ #usb-only-label-printers }
+
+The QL-600 and QL-800 have no network port. Connect the printer by USB to a computer on your network, such as a Raspberry Pi, and share it on port 9100. On Debian or Raspberry Pi OS:
+
+1. Install the bridge: `sudo apt install p910nd`.
+2. In `/etc/default/p910nd` set:
+
+    ```sh
+    P910ND_OPTS="-b -f /dev/usb/lp0"
+    P910ND_START=1
+    ```
+
+    `-b` makes the bridge two-way. Bambuddy reads the printer's status back to check the tape and report errors, and without `-b` it gets no answer.
+
+3. Start it: `sudo systemctl restart p910nd`.
+4. In Bambuddy enter the computer's IP address under **Address** and choose your printer under **Model**.
+
+!!! warning
+    Port 9100 has no password. Anyone who can reach it can print, so use it only on a trusted network.
 
 **What the test answer means**
 
@@ -1364,7 +1384,7 @@ For DK-11201 labels, load the die-cut roll instead and choose **29 × 90 mm die-
 | **Test label sent. Printer answered: 50 mm continuous tape** | It worked, and the printer reported the tape it has. Check that it is the tape you chose |
 | **Test label sent.** | It worked. This printer sent no status, so Bambuddy could not read the tape. It prints anyway |
 | **Printer reports: …** | The printer reported a problem, for example **cover open** or **no tape loaded**. Fix it and try again |
-| **The printer has 62 mm tape loaded, the settings say 50 mm** | The loaded media does not match **Loaded tape**: another width, continuous tape instead of DK-11201 or the other way round, or die-cut labels of another length. Change one of them |
+| **The printer has 62 mm tape loaded, the settings say 50 mm** | The loaded media does not match **Loaded tape**: another width, continuous tape instead of die-cut labels or the other way round, or die-cut labels of another length. Change one of them |
 | **Label printer not reachable at …** | Bambuddy cannot connect. See [Troubleshooting](../reference/troubleshooting.md#label-printer-issues) |
 
 The test label shows "Bambuddy test label", the tape, the model and the date. It prints on the media you chose, using a short section of continuous tape or one fixed-size die-cut label.
