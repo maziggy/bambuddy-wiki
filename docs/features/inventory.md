@@ -1369,6 +1369,8 @@ The QL-600 and QL-800 have no network port. Connect the printer by USB to a comp
     P910ND_START=1
     ```
 
+    `-b` makes the bridge two-way. Bambuddy reads the printer's status back to check the tape and report errors, and without `-b` it gets no answer.
+
 3. Start it: `sudo systemctl restart p910nd`.
 4. In Bambuddy enter the computer's IP address under **Address** and choose your printer under **Model**.
 
