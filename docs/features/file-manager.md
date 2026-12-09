@@ -740,7 +740,7 @@ Each version has its own menu: **Preview**, details, download, rename, **Print t
 
 | Action | What it does |
 |--------|--------------|
-| **Print all versions as one job** | One job with the versions as printer alternatives |
+| **Print all versions as one job** | One job with the versions as printer alternatives. When every version has the same plates, several plates can be ticked, one job each (see [Multi-Plate Files](print-queue.md#multi-plate-files)) |
 | **Ungroup** | The versions become separate files again. No file is deleted |
 | **Delete all versions** | Deletes every version. The confirm gives the count and how many sit in other folders |
 

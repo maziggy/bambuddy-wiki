@@ -160,6 +160,18 @@ You do not have to pick anything. Positions are assigned for you, preferring one
 
     Stopping is deliberate: printing from a hotend other than the one the plate was levelled with puts the first layer millimetres above the plate.
 
+**Mixed Colours (P3C/H3C):**
+
+Bambu Studio 02.09.02.62 can print *mixed* colours on the P3C and H3C: a project defines extra filaments that the slicer prints by alternating thin layers of physical ones, such as the five spools of a CMYKW kit. Since [#3901](https://github.com/maziggy/bambuddy/issues/3901) Bambuddy prints a file with mixed colours that was sliced in Bambu Studio.
+
+- Only the physical filaments get an AMS slot dropdown. A mixed colour is never loaded, matched, force-colour-matched or charged; filament usage stays per physical filament
+- Under the dropdowns, **Mixed filament** lists each mixed colour the plate prints: a swatch, then its recipe in the same colour names as the rows above, such as *Cyan 35% + Magenta 65%*. A gradient shows the colours it runs between and the range of the first one from bottom to top, such as *Cyan → Magenta 90% → 10%*
+- The plate pickers, the model viewer and the printer's file manager add **+ N mixed** to a plate's filament count, and the archive lists each plate's mixed colours under its filaments
+- The print goes out with one AMS mapping entry per project filament, `-1` for each mixed one, exactly as Bambu Studio sends it
+- API clients find them as `mixed_filaments` on the plates endpoints (per plate) and the filament-requirements endpoints, apart from `filaments`
+
+Slicing a project with mixed colours in Bambuddy is not supported yet; slice it in Bambu Studio and upload the sliced `.gcode.3mf`.
+
 !!! tip "Stored Mappings"
     AMS mappings are saved when you add a print to the queue. When the print starts, Bambuddy checks the saved mapping against the trays the printer has loaded at that moment. If it still fits, it is used as saved, including any trays you picked by hand. If a slot now points at an empty tray or a tray holding a different material, the mapping is worked out again for that printer. That covers a spool moved after queueing, and a mapping that was made for another printer. A slot you deliberately put on a tray of another material in the mapping panel is kept as you chose it.
 
@@ -1628,6 +1640,17 @@ Use the arrow buttons to order the candidates. Order only matters when more than
 
 If a printer accepts the file but never starts, that candidate drops behind the others for the next attempt, so the alternative gets a turn instead of the job spending its whole retry budget on the machine that is stuck.
 
+### Multi-Plate Files
+
+When the files hold several plates, which plate runs depends on whether the versions match:
+
+- **Every version has the same plates** (the same plate numbers, with the same names): the modal shows the plate grid of a single file, and it works as it does for one file. Tick one plate, several, or **Select All**, and give each plate its own quantity. Each ticked plate becomes **its own** alternatives job, carrying that plate of every version (plate 3 of the H2S slice and plate 3 of the H2C slice), and the plates are grouped in one batch with a target per plate ([#3812](https://github.com/maziggy/bambuddy/issues/3812)).
+- **The versions differ**: each candidate in the list has its own plate dropdown, and one job is queued with the plate picked for each file.
+
+With several plates ticked, each plate has its own filament override panel, and its overrides go with that plate's job. The panels describe the plates of the version listed first when the dialog opened (reordering the list does not change that), and an override applies to that plate of every version. The check for filaments your group may not print covers every ticked plate, so **Print** stays disabled while any of them uses one.
+
+If the queue refuses a plate, the other plates are still queued and the message names the refused plate, or says how many went in. The dialog stays open: the plates that were queued leave the grid and are never sent again, so pressing **Print** again queues only the rest, into the same batch. The batch only lists the plates actually queued, so a plate you give up on is not left owing. Trimming the batch needs the `queue:update_own` permission; without it, the batch keeps the plates it was created with.
+
 ### Rules
 
 | Rule | Why |
@@ -1649,7 +1672,7 @@ There is no AMS slot mapping on a cross-model job, exactly as there is none on a
 
 ### In the Queue
 
-A pending cross-model item shows **Any H2D / X1C**, naming every model it is waiting on, and is grouped under the same heading rather than filed under one of them. Its name comes from the first candidate, as `x1c.gcode.3mf +1 more`.
+A pending cross-model item shows **Any H2D / X1C**, naming every model it is waiting on, and is grouped under the same heading rather than filed under one of them. Its name comes from the first candidate, as `x1c.gcode.3mf +1 more`. When the versions of a multi-plate file print the same plate, the name is followed by that plate, as `x1c.gcode.3mf +1 more • Plate 3`; when they print different plates, each model's line names its own.
 
 The card shows the plate and the filament colours the job will print, including the overrides you chose. When the alternatives differ, it shows them per model, as `H2D · Plate 2: PLA · Red` and `X1C: PETG · Blue` ([#3846](https://github.com/maziggy/bambuddy/issues/3846)).
 
@@ -1861,6 +1884,8 @@ A persistent toast notification shows real-time dispatch progress:
 
 !!! warning "If a printer takes the file but never starts"
     Bambuddy waits for the printer to actually begin printing after it accepts the file. If it never does, the job is put back in the queue and dispatched again — but only up to **three** times. After that the item is marked failed rather than re-uploading the same file indefinitely, because at that point the fault is on the printer: check its screen for a prompt or an error, and check that its SD card is inserted and readable.
+
+    A printer that answers the print command with a failure, for example HMS 0502-4014 *"The slice file is incomplete"*, is not retried: the job fails at once with the printer's error code and text, because the same file would be refused again. A failure still showing from the printer's previous print does not count.
 
 !!! info "If the file never reaches the printer"
     When the printer's file service refuses the upload, does not answer, or drops the connection, the job stays in the queue instead of failing, and Bambuddy sends that printer no new jobs for five minutes. That includes a printer whose SD card or USB drive is missing, full or unusable, and a printer that rejects the access code: failing the job would only hand the printer the next one, which would fail the same way. A job for any printer of that model goes back to the pool, so another printer of the model can take it; while none can, it shows the reason below for the refusing printer. A job assigned to that printer waits there, shows why, and is sent again when the wait is over:
