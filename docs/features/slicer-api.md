@@ -317,6 +317,7 @@ A Bambu Studio project with [mixed colours](print-queue.md) slices in Bambuddy t
 - With **mixed-colour sublayers** off, a gradient prints as alternating 50/50 layers. The dialog says so above the mixes when a plate prints a gradient, and **Turn it on** switches the setting on for this slice. The setting is **Mixed-color sublayer** under Multimaterial › Advanced in the process settings: a project's own value starts ticked, because the slicer keeps it anyway, and unticking it slices with the preset's value. With sublayers on and a variable layer height in the project, it repeats Bambu Studio's warning that print quality may suffer
 - **Add filament** puts the new filament after the project's physical ones, and the mixed colours move up one slot, as in Bambu Studio. The slicer's own remap renumbers every object, part and painted area, which needs a Bambu Studio sidecar from the same release as this change; an older one is refused with a message
 - OrcaSlicer has no mixed colours: with OrcaSlicer picked in Settings, the dialog says so and won't slice the project
+- With **Use the file's built-in settings**, the slice uses the project's own filaments and settings: a colour picked in a row doesn't change the mixed colours, **Tune** still works, and there is no **Turn it on**, since the project's own sublayer value applies
 
 ### Re-slicing for a different printer
 
