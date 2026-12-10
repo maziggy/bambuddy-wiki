@@ -86,6 +86,22 @@ A session handed to an app follows the rules of the Bambuddy login it came from:
 
 There is no refresh: when the session ends, the app sends the person through sign-in again. If their browser is still logged in to Bambuddy, that is one click on **Allow** for a mobile or desktop app, and automatic for a server app they already allowed.
 
+### Your own connected apps
+
+Every user sees the apps they let in under **Account** > **Connected apps** in the account menu: each server app they allowed, and each app that currently holds a Bambuddy session for them. For each app the page shows:
+
+- its type (server app, or mobile or desktop app) and whether an admin has disabled it,
+- what it may do: **Can act as you** (it has a Bambuddy session and can do everything you can) or **Knows who you are** (username, email address, groups and permissions),
+- when they allowed it (a mobile or desktop app shows **Asks you at every sign-in** instead), the last sign-in, and until when its session lasts.
+
+**Revoke** takes back what the user allowed the app, at once and only for them:
+
+- the sessions the app holds for them end,
+- sign-ins they approved that the app has not finished yet are dropped,
+- the next sign-in asks for their permission again.
+
+An app that only knows who they are never had a Bambuddy session; if it keeps them signed in to itself, they sign out there too. Other users keep their access. The page lists only the user's own apps; admins manage the apps themselves, below.
+
 ### Managing apps
 
 | Action | Effect |
