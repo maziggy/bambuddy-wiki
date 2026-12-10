@@ -429,9 +429,19 @@ On the **Printers** page, select **Live 3D print** on an active printer card. Pl
 
 Drag inside the 3D view to orbit the model. Scroll to zoom, or use **Reset view** to return to the initial angle. The model fills in as the job progresses. The layer indicator follows the printer, and movement within the layer is estimated from the sliced G-code. The preview holds during a printer pause. Files without matching layer markers can be replayed from the archive.
 
+Use **Layers**, **Smooth**, or **Auto** at the bottom of the window to control how visible the layer ridges are. **Auto** softens distant side walls, reveals the ridges as you zoom in, and highlights the highest layer deposited so far. The choice is saved in this browser.
+
 For a completed or saved sliced plate, open the archive entry and select **More actions → Replay print in 3D**. Choose a plate if prompted. Use the slider to seek, the play button to pause or resume, and the speed menu to change the playback rate.
 
-The browser uses WebGL and prepares the toolpath on demand. The preview supports up to 24 MiB of G-code and one million movements.
+The browser uses WebGL and prepares the toolpath on demand. Choose a preview limit under **Settings → General → Live 3D print**.
+
+| Profile | G-code size per plate | Movements |
+|---|---:|---:|
+| Standard (default) | 24 MiB | 1 million |
+| Extended | 64 MiB | 2 million |
+| High | 96 MiB | 3 million |
+
+The limits apply the next time you open a 3D preview in this browser. Larger toolpaths can use more memory on the device displaying the preview.
 
 ## :material-web: WebSocket Architecture
 
