@@ -95,6 +95,17 @@ It is hidden for jobs waiting behind a print on the same printer, jobs scheduled
 4. Choose the target printer, plate, dispatch option, and any filament mapping
 5. The files are queued; each print makes its archive when it starts
 
+### From a Finished Slice
+
+A slice runs in the background; when it finishes, the **Sliced …** toast has an **Add to queue** button ([#3880](https://github.com/maziggy/bambuddy/issues/3880)).
+
+1. Slice a file (File Manager, Archives or MakerWorld), with one plate or with **all plates**
+2. When the toast says **Sliced …**, click **Add to queue** (the toast stays up for ten seconds)
+3. The normal print dialog opens for the file the slice produced: choose the printer, plate, dispatch option and filament mapping
+4. Submit the print
+
+The button is shown only to users who can queue prints (`queue:create`). Re-slicing an archive opens the dialog on the new archive, and for that the button also needs `archives:reprint_own` or `archives:reprint_all`.
+
 ### From Queue Page
 
 1. Go to **Queue** page
@@ -228,6 +239,14 @@ A job can carry a label of your own, up to 100 characters, such as an order numb
 - **Filter by label** above the queue shows only the jobs whose label contains what you type, on the Queue and History tabs.
 - **Duplicate**, and the runs an order queues later, keep the label.
 - When the job prints, the label becomes the note of that print. It shows with the print in the archive's run list, and the **Print Log** view on the Archives page finds the print by it.
+
+### Remove the Sliced File Once It Prints
+
+Printing a sliced file from the library leaves the file in the library after the print, next to its copy in the archive. For a file you sliced only to print it once, tick **Remove from the library once it has started printing (the archive keeps it)** in the print dialog ([#3880](https://github.com/maziggy/bambuddy/issues/3880)).
+
+- It is **off by default**, since it deletes a library file.
+- The file is removed when the first job using it starts; the print's archive keeps its own copy, so it can be reprinted from **Archives**. Other queued jobs for the same file (a quantity above one, or several printers) print from that archive copy.
+- It is offered for a single sliced file, to users who may delete that file (`library:delete_all`, or `library:delete_own` on their own files, the same check as **Delete** in the File Manager). It is not shown for files in an [external folder](file-manager.md#external-folders) (Bambuddy never deletes those), for jobs of several files or alternatives, or in the Printers page's direct print, which already removes its upload when you may delete it.
 
 ### Print Options
 

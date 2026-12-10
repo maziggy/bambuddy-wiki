@@ -198,8 +198,10 @@ Background task forwards source file + presets to the sidecar
 Resulting .gcode.3mf saved to Bambuddy library / archives
     │
     ▼
-Toast: "Slice complete" + library/archives list refreshes automatically
+Toast: "Sliced …" with Add to queue + library/archives list refreshes automatically
 ```
+
+**Add to queue** on that toast opens the normal print dialog for the new file (see [From a Finished Slice](print-queue.md#from-a-finished-slice)); it works for slice-all too, which produces one multi-plate file.
 
 Jobs survive the lifetime of the Bambuddy process (kept in-memory for 30 minutes after completion). Restart Bambuddy and in-flight jobs are lost.
 
