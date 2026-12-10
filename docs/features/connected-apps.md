@@ -74,6 +74,8 @@ Any app on a phone can register the same callback scheme as another app and star
 
 A server app with **May act as the user** receives a Bambuddy session for the person who signs in, as a mobile or desktop app does. It can then call Bambuddy's API with that person's own permissions instead of a shared [API key](api-keys.md). This suits, for example, an MCP server that lets an AI assistant use Bambuddy: the person signs in at Bambuddy's own login page, and the assistant can do what that person may do, nothing more.
 
+That includes everything that person may do as an admin: an app an admin signs in to can, for example, add users or change settings, and what it creates or changes stays after its access ends. The form that adds an app says so. What an app can't do with its session is create anything that would outlive it: no API key, no long-lived camera token, and no sign-in to another connected app.
+
 It is off for every app unless an admin turns it on. Turning it on asks everyone for permission again, since they agreed only to share who they are. Turning it off ends the sessions the app was given.
 
 ### How long an app's session lasts
@@ -82,7 +84,7 @@ A session handed to an app follows the rules of the Bambuddy login it came from:
 
 - It lasts at most as long as the [Session Policy](authentication.md#session-policy) under **Settings** > **Users** allows (24 hours by default), and never longer than the browser login that approved it. Approving from a login that is 20 hours old gives the app about 4 hours.
 - It ends when the user changes or resets their password, or is disabled, like any other login.
-- It ends when the app is disabled or deleted, or a server app loses **May act as the user**. Enabling the app again does not bring it back.
+- It ends when the app is disabled or deleted, or a server app loses **May act as the user**. Enabling the app again does not bring it back. Live updates the app has open (its WebSocket) close at the same moment.
 
 There is no refresh: when the session ends, the app sends the person through sign-in again. If their browser is still logged in to Bambuddy, that is one click on **Allow** for a mobile or desktop app, and automatic for a server app they already allowed.
 
