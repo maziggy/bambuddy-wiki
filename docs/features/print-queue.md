@@ -234,7 +234,7 @@ Printing a sliced file from the library leaves the file in the library after the
 
 - It is **off by default**, since it deletes a library file.
 - The file is removed when the first job using it starts; the print's archive keeps its own copy, so it can be reprinted from **Archives**. Other queued jobs for the same file (a quantity above one, or several printers) print from that archive copy.
-- It is offered for a single sliced file, to users who may delete that file (`library:delete_all`, or `library:delete_own` on their own files, the same check as **Delete** in the File Manager). It is not shown for files in an [external folder](file-manager.md#external-folders) (Bambuddy never deletes those), for jobs of several files or alternatives, or in the Printers page's direct print, which already removes its upload.
+- It is offered for a single sliced file, to users who may delete that file (`library:delete_all`, or `library:delete_own` on their own files, the same check as **Delete** in the File Manager). It is not shown for files in an [external folder](file-manager.md#external-folders) (Bambuddy never deletes those), for jobs of several files or alternatives, or in the Printers page's direct print, which already removes its upload when you may delete it.
 
 ### Print Options
 
