@@ -319,6 +319,15 @@ For production use, run Bambuddy as a system service that starts automatically.
         upgrade, so macOS sees a new application. Enable it under **System
         Settings > Privacy & Security > Local Network**.
 
+        The same thing happens after Bambuddy has been running for a while if it was
+        started from a terminal inside another app (an editor's or IDE's built-in
+        terminal, for example). macOS lends Bambuddy that app's Local Network
+        permission, and takes it back when the app quits or restarts: within about
+        half a minute every connection to the printer fails with "No route to host"
+        and stays that way until Bambuddy is restarted. Start Bambuddy from
+        Terminal.app, or run it under launchd with a signed Python as described
+        above, so it does not depend on another app staying open.
+
 ---
 
 ## :material-tune: Configuration
