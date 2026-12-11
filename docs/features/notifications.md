@@ -691,10 +691,11 @@ When a camera snapshot is available (e.g. First Layer Complete, Print Started, P
 ### AMS drying completion
 
 To enable this event, go to **Settings > Notifications**, add or edit a provider,
-and turn on **AMS Drying Complete**. You can also open an existing provider’s
+and turn on **AMS Drying Complete**. You can also open an existing provider's
 **Event Settings** and enable it under **AMS Alarms**. The same
-switch covers drying on AMS and AMS-HT units. All supported notification
-providers can deliver it, with the provider’s printer filter, quiet hours and
+switch covers drying on every unit with a dryer: AMS 2 Pro, AMS-HT, and the
+H3C's AMS 3H and P3C's AMS 3P. All supported notification
+providers can deliver it, with the provider's printer filter, quiet hours and
 daily digest settings applied as usual.
 
 The event type is `ams_drying_complete`; its provider setting is
@@ -719,15 +720,15 @@ message is:
 | Variable | Value |
 |----------|-------|
 | `{printer}` | Printer name |
-| `{ams_label}` | Unit label, for example `AMS-A` or `HT-A` |
+| `{ams_label}` | Unit label, for example `AMS-A`, `HT-A` or `AMS 3H` |
 | `{duration}` | Hours actually dried, rounded to one decimal, matching the spool record; `?` when unknown |
 | `{temperature}` | Target temperature in °C; `?` when unknown |
-| `{timestamp}` | Notification time in the server’s local timezone |
+| `{timestamp}` | Notification time in the server's local timezone |
 | `{app_name}` | `Bambuddy` |
 
 Duration is known when Bambuddy watched the start or started the cycle itself.
 Target temperature is known for cycles started by Bambuddy; it is not inferred
-from the unit’s temperature after drying. Missing telemetry does not prevent a
+from the unit's temperature after drying. Missing telemetry does not prevent a
 completed cycle from notifying, and appears as `?` in the default message.
 
 ### Inventory Events
