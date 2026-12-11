@@ -476,6 +476,29 @@ From the API, the two parts travel as they do for process settings, on `POST /li
 
 The plates endpoints return what the file's filaments changed as `design_filament_setting_overrides`, one map per slot.
 
+### Per-object orientation
+
+The **Object orientation** panel at the top of the Slice modal gives you the same kind of manual placement control as a desktop slicer. Select an object in the 3D preview or its button in the object list, then either drag the preview's rotation handles or type exact **X**, **Y**, and **Z** angles in degrees. The **&minus;90&deg;** and **+90&deg;** buttons make quarter-turns easy; **Reset object** removes one object's edits and **Reset all rotations** removes every edit.
+
+- **Copies are independent.** In a 3MF, each object instance on the build plate has its own identity, even when several instances share one mesh. This includes repeated copies of the same STL after [combining STLs onto one plate](file-manager.md#combine-stls-onto-one-plate-2999). An assembled multipart object rotates as a unit; its component parts stay together.
+- **Angles are additional to the file's orientation**, applied in printer space in X, then Y, then Z order. Bambuddy rotates around the object's current bounds centre and preserves its lowest Z point, so an X/Y rotation does not leave the object floating above or sinking through the bed. Auto-arrange, when enabled, runs afterwards using the rotated footprints.
+- **Edits apply only to this slice.** The source library file or archive is never rewritten. They work with ordinary preset slices and **Slice as designed**, and are retained when changing plates so **Slice all plates** includes every object's edits.
+- **Manual rotations replace global auto-orient.** While any manual rotation is set, **Auto-orient objects** is disabled so the slicer cannot rotate your choices a second time. Reset the manual rotations to make that checkbox available again. **Auto-arrange on the plate** remains independent.
+- **Preview the same geometry that will be sliced.** Library files use their current model. Archive re-slices use the archive's original source 3MF when one exists, matching both the backend's input and the instance numbering.
+
+The API equivalent is an optional `object_rotations` list on `POST /library/files/{id}/slice` and `POST /archives/{id}/slice`:
+
+```json
+{
+  "object_rotations": [
+    { "instance_index": 0, "x": 0, "y": 90, "z": 0 },
+    { "instance_index": 1, "x": 15, "y": 0, "z": 45 }
+  ]
+}
+```
+
+`instance_index` is the zero-based position in the 3MF file's original `<build><item>` list, **not** its shared `objectid` or its position after filtering a plate. An STL has one instance at index `0`. Each instance appears at most once, non-finite angles are rejected, and `object_rotations` cannot be combined with `auto_orient`. Omitting the field leaves the geometry untouched.
+
 ### Auto-orient and auto-arrange
 
 Two checkboxes below the bed-type dropdown run the same layout passes as Bambu Studio's **Auto orient** and **Auto arrange** buttons, before the slice starts:
