@@ -964,7 +964,9 @@ While a job heats its printer, Bambuddy shows it instead of the print before it:
 - **Queue:** the job's badge reads **Preheating** or **Heat soak**, the row says **Preheating on \<printer\>** or **Heat soak on \<printer\> · 3:12 left**, and its ETA counts the rest of the wait (the soak left, or the whole soak while it still heats).
 - **Cam Wall:** the tile's chip reads **Preheating** or **Heat soak**, with the time left in the full overlay. A kiosk wall shows the stage too, without the job's name.
 
-**Start now** (on the card and the queue row) ends the wait and sends the job at once, at whatever temperature the printer has reached. It needs the same right as starting the job; cancelling the job stays where it was.
+**Start now** (on the card and the queue row) ends the wait and sends the job at once, at whatever temperature the printer has reached. It needs the same right as starting the job.
+
+**Stop** on the printer card works during the wait as well: after asking, it cancels the job, as **Cancel** on the Queue page does. The preheat ends and the heaters are switched off. It needs the right to cancel that job; Pause stays unavailable, since the printer has nothing to pause yet.
 
 When the **Max wait** ends the warm-up before the targets are reached, the card says so during the heat soak that follows (*Chamber reached 41 of 45 °C, starting anyway*, or the bed when that is what fell short), and once the job is sent it keeps a note in the queue and its history: *Preheat stopped waiting after 15 min: chamber 41 of 45 °C, sent anyway*.
 
