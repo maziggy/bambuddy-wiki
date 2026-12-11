@@ -288,7 +288,7 @@ For example, a 2 hour print on a printer with 0.25 and 1.00, where 25 g of its 1
 
 - **Which filaments count:** the ones Bambu Studio wants a hardened steel nozzle for (its `required_nozzle_HRC` is above a stainless steel nozzle's): Bambu's CF and GF filaments, PET-CF, PPS-CF and PLA Glow among them. Any filament whose type ends in **-CF** or **-GF** counts too, which covers ABS-GF, ASA-CF and other brands' fibre filaments.
 - **The share** comes from the sliced file: the grams of each filament on the plate that printed. Without the file, the archive's filament types decide only when all of them are abrasive; a mix of unknown weights pays the normal rate.
-- Leave it empty to charge abrasive filament at the normal rate, as before. A print still has one wear cost, so the Print Log, archive card and [Billing](billing.md) show it as they always did.
+- Leave it empty to charge abrasive filament at the normal rate. A print still has one wear cost, shown in the Print Log, on the archive card and in [Billing](billing.md).
 
 ### Recalculate Costs
 
