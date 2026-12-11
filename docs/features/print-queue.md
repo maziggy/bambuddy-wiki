@@ -444,7 +444,7 @@ Without protection, a long job could be postponed indefinitely as shorter jobs k
 
 - Print duration must be available in the 3MF metadata (the `prediction` field in `slice_info.config`)
 - Items without a known print time are sorted last
-- A job with [cross-model alternatives](#cross-model-alternatives) is ordered by its **shortest** version until a printer picks one, although its row shows the longest
+- A job with [cross-model alternatives](#cross-model-alternatives) is ordered by its **shortest** version that can print until a printer picks one, although its row shows the longest
 - SJF applies independently per printer — each printer's queue is sorted separately
 
 !!! tip "When to Use"
@@ -1636,7 +1636,7 @@ There is no AMS slot mapping on a cross-model job, exactly as there is none on a
 
 A pending cross-model item shows **Any H2D / X1C**, naming every model it is waiting on, and is grouped under the same heading rather than filed under one of them. Its name comes from the first candidate, as `x1c.gcode.3mf +1 more`.
 
-Its print time is the **longest** of its versions until a printer picks one, the worst case, shown as **up to 9h 5m** when the versions take different times ([#3823](https://github.com/maziggy/bambuddy/issues/3823)). Hover it to see each model's time. That time counts in the queue's total, in **Sort by Print Time** and in its [ETA](#per-job-eta). Once a printer picks a version, the job shows that version's time.
+Its print time is the **longest** of its versions that can print (file not in the trash, with a known time) until a printer picks one, the worst case, shown as **up to 9h 5m** when the versions take different times ([#3823](https://github.com/maziggy/bambuddy/issues/3823)). Hover it to see each model's time. That time counts in the queue's total, in its order's total on the order card, in **Sort by Print Time** and in its [ETA](#per-job-eta). Once a printer picks a version, the job shows that version's time.
 
 If it can't start, the waiting reason is given per model — for example `H2D: Busy: H2D-1; X1C: No matching material/color`. When every model is merely busy, that reads as a plain busy message and raises no notification, since nothing needs your attention.
 
