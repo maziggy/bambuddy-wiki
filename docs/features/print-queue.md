@@ -73,6 +73,20 @@ It is hidden for jobs waiting behind a print on the same printer, jobs scheduled
 !!! note "Not a cumulative forecast"
     The ETA answers "if this started now, when is it done?" — it does not add up everything ahead of it in the queue. That is why it is hidden on jobs that cannot start yet rather than shown with a projected start time.
 
+### Sorting the Queue
+
+The menu in the queued section's header sorts the pending jobs, and the arrow button beside it flips the direction:
+
+| Sort | Order |
+|---|---|
+| **Sort by Position** | The queue order (the default) |
+| **Sort by Name** | Job name |
+| **Sort by Printer** | Printer name |
+| **Sort by Schedule** | Scheduled start time; jobs to start as soon as possible come first |
+| **Sort by Print Time** | How long each job prints, shortest first, or longest first with the arrow button. Jobs without a known print time come last either way ([#3823](https://github.com/maziggy/bambuddy/issues/3823)) |
+
+Sorting changes the view only, not the order the scheduler takes jobs in. With [Shortest Job First](#shortest-job-first-sjf) on, the list always shows the scheduler's order instead.
+
 ---
 
 ## :material-plus: Adding to Queue
@@ -94,6 +108,17 @@ It is hidden for jobs waiting behind a print on the same printer, jobs scheduled
 3. Click **Print** in the toolbar or context menu
 4. Choose the target printer, plate, dispatch option, and any filament mapping
 5. The files are queued; each print makes its archive when it starts
+
+### From a Finished Slice
+
+A slice runs in the background; when it finishes, the **Sliced …** toast has an **Add to queue** button ([#3880](https://github.com/maziggy/bambuddy/issues/3880)).
+
+1. Slice a file (File Manager, Archives or MakerWorld), with one plate or with **all plates**
+2. When the toast says **Sliced …**, click **Add to queue** (the toast stays up for ten seconds)
+3. The normal print dialog opens for the file the slice produced: choose the printer, plate, dispatch option and filament mapping
+4. Submit the print
+
+The button is shown only to users who can queue prints (`queue:create`). Re-slicing an archive opens the dialog on the new archive, and for that the button also needs `archives:reprint_own` or `archives:reprint_all`.
 
 ### From Queue Page
 
@@ -228,6 +253,14 @@ A job can carry a label of your own, up to 100 characters, such as an order numb
 - **Filter by label** above the queue shows only the jobs whose label contains what you type, on the Queue and History tabs.
 - **Duplicate**, and the runs an order queues later, keep the label.
 - When the job prints, the label becomes the note of that print. It shows with the print in the archive's run list, and the **Print Log** view on the Archives page finds the print by it.
+
+### Remove the Sliced File Once It Prints
+
+Printing a sliced file from the library leaves the file in the library after the print, next to its copy in the archive. For a file you sliced only to print it once, tick **Remove from the library once it has started printing (the archive keeps it)** in the print dialog ([#3880](https://github.com/maziggy/bambuddy/issues/3880)).
+
+- It is **off by default**, since it deletes a library file.
+- The file is removed when the first job using it starts; the print's archive keeps its own copy, so it can be reprinted from **Archives**. Other queued jobs for the same file (a quantity above one, or several printers) print from that archive copy.
+- It is offered for a single sliced file, to users who may delete that file (`library:delete_all`, or `library:delete_own` on their own files, the same check as **Delete** in the File Manager). It is not shown for files in an [external folder](file-manager.md#external-folders) (Bambuddy never deletes those), for jobs of several files or alternatives, or in the Printers page's direct print, which already removes its upload when you may delete it.
 
 ### Print Options
 
@@ -456,6 +489,7 @@ Without protection, a long job could be postponed indefinitely as shorter jobs k
 
 - Print duration must be available in the 3MF metadata (the `prediction` field in `slice_info.config`)
 - Items without a known print time are sorted last
+- A job with [cross-model alternatives](#cross-model-alternatives) is ordered by its **shortest** version that can print until a printer picks one, although its row shows the longest
 - SJF applies independently per printer — each printer's queue is sorted separately
 
 !!! tip "When to Use"
@@ -945,7 +979,9 @@ While a job heats its printer, Bambuddy shows it instead of the print before it:
 - **Queue:** the job's badge reads **Preheating** or **Heat soak**, the row says **Preheating on \<printer\>** or **Heat soak on \<printer\> · 3:12 left**, and its ETA counts the rest of the wait (the soak left, or the whole soak while it still heats).
 - **Cam Wall:** the tile's chip reads **Preheating** or **Heat soak**, with the time left in the full overlay. A kiosk wall shows the stage too, without the job's name.
 
-**Start now** (on the card and the queue row) ends the wait and sends the job at once, at whatever temperature the printer has reached. It needs the same right as starting the job; cancelling the job stays where it was.
+**Start now** (on the card and the queue row) ends the wait and sends the job at once, at whatever temperature the printer has reached. It needs the same right as starting the job.
+
+**Stop** on the printer card works during the wait as well: after asking, it cancels the job, as **Cancel** on the Queue page does. The preheat ends and the heaters are switched off. It needs the right to cancel that job; Pause stays unavailable, since the printer has nothing to pause yet.
 
 When the **Max wait** ends the warm-up before the targets are reached, the card says so during the heat soak that follows (*Chamber reached 41 of 45 °C, starting anyway*, or the bed when that is what fell short), and once the job is sent it keeps a note in the queue and its history: *Preheat stopped waiting after 15 min: chamber 41 of 45 °C, sent anyway*.
 
@@ -1675,6 +1711,8 @@ There is no AMS slot mapping on a cross-model job, exactly as there is none on a
 A pending cross-model item shows **Any H2D / X1C**, naming every model it is waiting on, and is grouped under the same heading rather than filed under one of them. Its name comes from the first candidate, as `x1c.gcode.3mf +1 more`. When the versions of a multi-plate file print the same plate, the name is followed by that plate, as `x1c.gcode.3mf +1 more • Plate 3`; when they print different plates, each model's line names its own.
 
 The card shows the plate and the filament colours the job will print, including the overrides you chose. When the alternatives differ, it shows them per model, as `H2D · Plate 2: PLA · Red` and `X1C: PETG · Blue` ([#3846](https://github.com/maziggy/bambuddy/issues/3846)).
+
+Its print time is the **longest** of its versions that can print (file not in the trash, with a known time) until a printer picks one, the worst case, shown as **up to 9h 5m** when the versions take different times ([#3823](https://github.com/maziggy/bambuddy/issues/3823)). Hover it to see each model's time. That time counts in the queue's total, in its order's total on the order card, in **Sort by Print Time** and in its [ETA](#per-job-eta). Once a printer picks a version, the job shows that version's time.
 
 If it can't start, the waiting reason is given per model — for example `H2D: Busy: H2D-1; X1C: No matching material/color`. When every model is merely busy, that reads as a plain busy message and raises no notification, since nothing needs your attention.
 

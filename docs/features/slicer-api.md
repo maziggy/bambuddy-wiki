@@ -198,8 +198,10 @@ Background task forwards source file + presets to the sidecar
 Resulting .gcode.3mf saved to Bambuddy library / archives
     │
     ▼
-Toast: "Slice complete" + library/archives list refreshes automatically
+Toast: "Sliced …" with Add to queue + library/archives list refreshes automatically
 ```
+
+**Add to queue** on that toast opens the normal print dialog for the new file (see [From a Finished Slice](print-queue.md#from-a-finished-slice)); it works for slice-all too, which produces one multi-plate file.
 
 Jobs survive the lifetime of the Bambuddy process (kept in-memory for 30 minutes after completion). Restart Bambuddy and in-flight jobs are lost.
 
@@ -305,6 +307,18 @@ Only the last added slot can be removed, and not while a process setting prints 
 
 When slicing, Bambuddy adds the new slots to the 3MF's project settings, since the slicer crashes when it is given more filament profiles than the project has. The slicer then works out the purge volumes from the slot colours, as Bambu Studio and OrcaSlicer do when you add a filament there. [Pipelines](slicer-pipelines.md) keep added slots, but not the dialog's process settings. To reuse a setup such as a PLA interface on a PETG print, save a process preset that sets the interface filament and use it in the pipeline.
 
+### Mixed colours (P3C/H3C)
+
+A Bambu Studio project with [mixed colours](print-queue.md) slices in Bambuddy too, from the library or an archive, sliced or not, with the **Bambu Studio** sidecar ([#3919](https://github.com/maziggy/bambuddy/issues/3919)). The filament rows are the project's physical filaments only; its mixed colours are listed under them as in the print dialog, and print from those rows.
+
+- **Tune** opens a mixed colour's shares for this slice: a slider for two filaments, a field per filament for three or more (the last one takes the rest), or the start and end of a gradient. Every share stays at 1% or more. The new colour shows next to the old one, worked out the way Bambu Studio works it out. Use it to tone down a colour that printed too strong, without going back to Bambu Studio
+- Change a filament's colour in its row and every mixed colour made from it changes with it, as in Bambu Studio
+- The changes go into the copy that is sliced. The library file or archive keeps its own mix, and closing the dialog or picking another plate drops them. [Pipelines](slicer-pipelines.md) don't keep them
+- With **mixed-colour sublayers** off, a gradient prints as alternating 50/50 layers. The dialog says so above the mixes when a plate prints a gradient, and **Turn it on** switches the setting on for this slice. The setting is **Mixed-color sublayer** under Multimaterial › Advanced in the process settings: a project's own value starts ticked, because the slicer keeps it anyway, and unticking it slices with the preset's value. With sublayers on and a variable layer height in the project, it repeats Bambu Studio's warning that print quality may suffer
+- **Add filament** puts the new filament after the project's physical ones, and the mixed colours move up one slot, as in Bambu Studio. The slicer's own remap renumbers every object, part and painted area, which needs a Bambu Studio sidecar from the same release as this change; an older one is refused with a message
+- OrcaSlicer has no mixed colours: with OrcaSlicer picked in Settings, the dialog says so and won't slice the project
+- With **Use the file's built-in settings**, the slice uses the project's own filaments and settings: a colour picked in a row doesn't change the mixed colours, **Tune** still works, and there is no **Turn it on**, since the project's own sublayer value applies
+
 ### Re-slicing for a different printer
 
 The **Printer** dropdown defaults to the printer the source 3MF was prepared for, but is not constrained to it. A 3MF sliced for an X1C can be re-sliced for an H2D (or any other model), and vice versa &mdash; pick the target printer and slice as normal. The slicer regenerates the G-code from scratch using the target printer's bed size, kinematics, nozzle count, and start/end G-code; only the model geometry and paint/colour assignments carry over from the source file.
@@ -353,6 +367,8 @@ The slice endpoints also accept an optional `filament_map`, one extruder per ent
 An H2D or X2D can carry two nozzle sizes, say 0.2 mm on the left and 0.4 mm on the right. The slicer prints from the left nozzle unless it is told otherwise, so a slice with `Bambu Lab H2D 0.4 nozzle` used to come out as G-code for a 0.4 mm nozzle printed through the 0.2 mm one ([#3814](https://github.com/maziggy/bambuddy/issues/3814)).
 
 Bambuddy now reads the nozzle sizes of the printer the slice is for: the target printer when there is one (an archive re-slice, a pipeline aimed at one printer), otherwise every online printer of that model you may use. A filament that would print on a nozzle of another size than the printer profile's is moved to the other side when that one has the right size. This applies to single-colour slices too, and to a plate mapped by hand in Bambu Studio: only the filaments on a nozzle of the wrong size move, the rest of that map stays. When neither nozzle has the profile's size, nothing moves, and the start check below stops the print. When several printers of the model call for different sides (one has 0.2 mm on the left, another on the right), nothing moves either: no one file suits both, and a job queued for **Any H2D** goes to the printer whose nozzles fit it.
+
+When the sizes leave the side open (both nozzles 0.4 mm, say), a plate that prints **one filament** goes to the nozzle that has that filament loaded, matched on material and colour, on every printer the slice reads. Without that it stayed on the slicer's default, the left nozzle, and with the AMS feeding the right one the job waited for filament on the left. A plate a designer mapped by hand to a side without the filament moves the same way. A filament loaded on both sides, on neither, or on different sides of different printers keeps the left nozzle, and a side you pick yourself is never moved. Plates with several filaments are spread by the loaded spools as described above.
 
 The Slice modal shows a **Nozzle** choice under each filament on an H2D or X2D:
 

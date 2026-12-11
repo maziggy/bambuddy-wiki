@@ -34,19 +34,23 @@ most recent prerelease tagged `v<version>-daily.<date>`.
 
 ---
 
-## :material-shield-alert: SmartScreen Warning on First Run
+## :material-shield-check: Code Signing and SmartScreen
 
-Until our [SignPath OSS code-signing](https://signpath.io/open-source)
-approval lands, the installer is unsigned. Windows SmartScreen will warn:
+Release installers are Authenticode-signed. Free code signing provided by
+[SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/). The installer is built in
+public on GitHub Actions
+([windows-installer.yml](https://github.com/maziggy/bambuddy/blob/main/.github/workflows/windows-installer.yml)),
+and each signed release is approved by hand. See the
+[code signing policy](https://bambuddy.cool/code-signing.html).
+
+On the first signed releases Windows SmartScreen may still warn while the
+certificate builds up reputation:
 
 > **Windows protected your PC** — Microsoft Defender SmartScreen prevented an unrecognised app from starting.
 
-Click **More info** → **Run anyway** to proceed. The installer is built
-in public on GitHub Actions ([windows-installer.yml](https://github.com/maziggy/bambuddy/blob/main/.github/workflows/windows-installer.yml))
-so you can verify the build provenance directly.
-
-Once signing is wired in, the warning will go away after a short
-SmartScreen reputation-building period across the first signed releases.
+Click **More info** → **Run anyway** to proceed. Daily builds are not
+signed, so they always show this warning.
 
 ---
 
