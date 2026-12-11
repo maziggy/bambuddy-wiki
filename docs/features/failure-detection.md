@@ -14,6 +14,14 @@ Choose a **Provider** in **Settings → Failure Detection**:
 | [Obico](#obico) | Your own ML API container on your local network | An Obico ML API URL and a reachable Bambuddy External URL |
 | [OctoEverywhere](#octoeverywhere) | OctoEverywhere's private cloud | A free Gadget API key and outbound internet access |
 
+## Printers with Two Cameras
+
+On a printer with a [BirdsEye camera](camera.md#chamber-and-birdseye-cameras), pick which camera detection reads in the **Camera** setting next to the printer in **Settings → Failure Detection** (Chamber by default). Both providers use it.
+
+The printer has one live view, so detection only checks while its camera is the live one. While the other camera is live, detection is paused: the printer card's badge says **Detection paused**, and its details offer **Switch to Chamber** (with **Control Printers**) or, to keep the current view, **Use BirdsEye for detection instead**. Detection doesn't switch the camera itself during a print, as that would flip the view for everyone watching the other camera, in Bambuddy, Studio and Handy.
+
+To make sure each print starts on the right camera, turn on **Switch to the detection camera when a print starts** for the printer. Bambuddy then switches once at print start if the other camera is live, and not at any other time (not after a plate check that paused the print because it found objects).
+
 ---
 
 ## OctoEverywhere
