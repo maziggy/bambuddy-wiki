@@ -202,6 +202,23 @@ printer's name for the same reason.
 
 ---
 
+## :material-camera-switch: Chamber and BirdsEye Cameras
+
+Printers with a BirdsEye camera (H2D, H2C, H3C, P3C) still have **one** live view. The printer picks which camera feeds it, for every viewer at once: switching in Bambuddy also switches the view in Bambu Studio and Bambu Handy, and the other way round.
+
+- **Which camera is live:** a small **Chamber** or **BirdsEye** label sits in the corner of the picture, on the Camera page, the floating viewer and Cam Wall tiles.
+- **Switching:** the **Chamber | BirdsEye** toggle next to **Live | Snapshot**. On phones and small viewers the label on the picture is the switch (tap **BirdsEye ⇄**), and Cam Wall tiles have a switch-camera button. Bambuddy waits for the printer to confirm, which takes a second or two, and shows **Switching to …** on the picture until the new camera's first frame arrives. A switch made in Studio, Handy or by someone else shows **Switched to … elsewhere** and a short notice.
+- **Permission:** switching needs **Control Printers** (`printers:control`), since it changes the view for everyone and can pause failure detection. Anyone who can see the camera sees the label.
+- **External camera:** with an [external camera](#external-cameras) set, Bambuddy shows that camera instead, so the toggle is hidden.
+
+Everything that takes a picture from the printer's camera gets whichever camera is live at that moment: notification and finish photos, `/camera/snapshot` (so Home Assistant too), the OBS overlay and slicers connected through a [virtual printer](virtual-printer.md). Bambuddy doesn't record which camera a photo came from.
+
+Bambuddy only switches cameras on its own when you turn on **Switch to the detection camera when a print starts** for a printer (see [AI failure detection](failure-detection.md#printers-with-two-cameras)). [AI failure detection](failure-detection.md#printers-with-two-cameras) and the [build plate check](#build-plate-empty-detection) work with whichever camera is live; see their pages for how they handle the other one.
+
+API: `POST /api/v1/printers/{id}/camera/liveview?camera=chamber` (or `birdseye`) answers once the printer has confirmed the switch. The printer status carries `cameras` and `active_camera`.
+
+---
+
 ## :material-magnify: Zoom & Pan
 
 Zoom in on your camera feed to inspect print details.
@@ -398,6 +415,8 @@ Store up to **5 reference images** per printer for different plate types (textur
 
 !!! tip "Multiple References"
     The system automatically selects the best-matching reference when checking. Calibrate all your commonly used plates for accurate detection.
+
+On a printer with a BirdsEye camera, each reference belongs to the camera that was live when you took it, and a check only compares against references of the live camera. Each thumbnail shows its camera. With no reference for the live camera yet, the check says so instead of guessing. References from before this existed count as chamber references. The 5 slots are shared, but a new reference replaces the oldest one of the same camera. The **Detection Area (ROI)** is also kept per camera: editing it while BirdsEye is live sets the BirdsEye area, and the chamber keeps its own. References and the area you had before count as the chamber's.
 
 ### Enabling Detection
 
