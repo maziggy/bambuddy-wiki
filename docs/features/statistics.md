@@ -105,6 +105,19 @@ Pie chart of material distribution:
 - Legend with exact amounts
 - Percentage breakdown
 
+### Where the Filament Goes
+
+![Where the Filament Goes widget](../assets/filament-split-statistics.png){ .screenshot }
+
+How much of the filament of the completed prints in the selected range ended up in the parts, and how much went to support, the prime tower, purges, the brim and skirt, and the prime line, from each archive's [split](archiving.md#where-the-filament-goes):
+
+- A bar of the five parts, then each part with its grams, glyph and share
+- **Not in the part:** the grams that did not end up in a part, and their share
+- How many completed prints it covers
+- **Most filament not in the part:** the five archives that wasted the most in the range, each with its grams not in the part, of its total
+
+Only completed prints count, once each: the split is as sliced, and a print that failed or was stopped part way used less. A print of another plate than the one its archive's split was read from is left out. Archives whose split has not been read yet, or whose file has no G-code, are left out too.
+
 ### By Supplier
 
 Consumption and cost grouped by where the spools were bought:
