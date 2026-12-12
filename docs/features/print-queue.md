@@ -1765,11 +1765,14 @@ The entries of a printer come in this order: what keeps the printer from taking 
 | **Plate changer empty** | The printer's [plate changer](printer-control.md#plate-changer-capacity) has no plate left, so the queue sends it nothing | Refill the plate changer and empty its bin, then click **Refilled / Emptied** and confirm. The count goes back to the capacity |
 | **Blocked by a sensor** | A [sensor](sensors.md#hold-prints-while-alerting) holds the printer, for example the enclosure door. The entry names the sensor | Fix what the sensor reports, for example shut the door. The job starts by itself |
 | **Printer did not power on** | The [Auto Power On](smart-plugs.md#auto-power-on) plug did not switch the printer on | Check the plug and the printer, or switch the printer on by hand |
+| **Restore the file from the trash** | The job's library file is in the [trash](file-manager.md#restoring-or-permanently-removing-trashed-files), so the job cannot start. The entry names the file. The job waits with the reason "'&lt;file&gt;' is in the library trash — restore it to print this job" and asks for nothing else: no filament, no plate | Click **Open trash** and restore the file. The job then goes on like any other |
 | **Load filament** | A job needs a filament that no tray holds. The entry shows the colour and the type, and the nozzle for a dual-nozzle job. A filament with a [forced colour](#force-color-match) that no spool in the inventory has left is marked **none left in inventory**: it has to be bought, not loaded | Load the filament. Click **Open printer** to go to the printer card. The job starts by itself |
 | **Replace spool** | The filament is loaded, but its spool holds less than the job needs ([Enough Filament](#enough-filament)). The entry names the slot, what the spool has left and what the job needs, for example "Not enough PLA Red: A2 has 20 g, the job needs 300 g" | Load a fuller spool. A job that waits for a manual start still needs **Start**, and **Print anyway** starts it with the spool it has |
 | **Start the staged job** | A job is [staged](#queue-staged-prints) or waits for review | Click **Start**. If the filament is short or a tray is missing, you are asked to confirm **Print anyway** first. When both, one question names the missing filament and the short spools, since Print anyway skips both checks. The question is about the trays the job will print from: if the spools were moved since the job was queued, its trays are matched again, and the job prints from those |
 
-A printer entry (plate, plate changer, sensor, power on) appears only while a job waits for that printer. A printer that waits for a plate, but has no job for it, is not listed. An entry without a printer has an **Open queue** button instead, which switches to the Queue tab.
+A printer entry (plate, plate changer, sensor, power on) appears only while a job waits for that printer. A printer that waits for a plate, but has no job for it, is not listed. A job [scheduled for later](#scheduled-prints) is not on the list before its time, and a job whose file is in the trash counts only for its **Restore** entry.
+
+A **Load filament** or **Replace spool** entry of a staged job follows what it was read from: it goes when you load the filament or assign a fuller spool, and it is read again when you edit the job's colours or move it to another printer. While the printer is switched off the entry stays as it was. An entry without a printer has an **Open queue** button instead, which switches to the Queue tab.
 
 #### Filament for a Printer Model
 
@@ -1782,6 +1785,8 @@ Jobs that need the same filament on the same printer share one entry. A short sp
 - **Plate is clear** and **Refilled / Emptied** need the same permission as the buttons on the printer card.
 - **Start** works as on the queue row. You can start your own jobs, or any job with the permission to manage all queue jobs. A job that waits for review can be started only by someone who may start unreviewed jobs. A button you may not use is disabled and says why.
 - You see only the jobs you may see in the queue, and only printers in your printer scope.
+- After **Plate is clear** or **Refilled / Emptied** the queue looks for the next job at once. When an action is refused, for example because another user already did it, the list is read again.
+- In the panel, **Escape** closes a question asked from the list first, then the panel.
 
 ### Using It on a Phone
 
