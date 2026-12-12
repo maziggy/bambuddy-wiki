@@ -22,6 +22,7 @@ The maintenance tracker helps you:
 - **Track** when maintenance was last performed
 - **Get notified** when maintenance is due
 - **Log** every reset with a comment, who did it and when, and export the log as CSV
+- **Log maintenance done earlier** at the date it was done, if you forgot to reset the task at the time
 
 ---
 
@@ -179,6 +180,25 @@ The task's interval starts again, and the reset is added to the printer's [maint
 !!! tip "Typed a comment?"
     While the comment box has text, clicking outside the dialog or pressing ++esc++ doesn't close it, so a stray click can't throw your comment away. Use **Cancel** to close it.
 
+### Logging Maintenance Done Earlier
+
+Did a task but forgot to reset it at the time? Log it at the date it was done, so the task counts from then and not from today ([#3923](https://github.com/maziggy/bambuddy/issues/3923)):
+
+1. Click **Reset** on the task
+2. Under **When was it done?**, choose **Earlier** (**Now**, the default, is a normal reset)
+3. Pick the date and time it was done. A task counted in [calendar days](#calendar-days) asks for the date only
+4. Check the printer's counter at that time, shown for what the task counts: **Print hours**, **Prints** or **Filament**. Bambuddy estimates it from the [print log](#number-of-prints): the current value, less the prints that ended since. Correct it if you know better; it can't be above the current value
+5. Optionally add a comment, and click **Reset**
+
+![Logging maintenance done earlier](../assets/maintenance-reset-earlier.png){ .screenshot }
+
+The reset stores the printer's print hours, prints and filament at that time, whatever the task counts, so switching the task to another [interval type](#interval-types) later still counts from it.
+
+!!! info "About the estimate"
+    Print hours are the printer's running time without pauses, while the print log has each print's full time, so when prints were paused, the hours since come out a little high and the estimate a little low. A print with no archive (auto-archive off) is not in the print log, so it isn't taken off the prints either. A print that was running at the time you picked counts only for its part after it.
+
+If the date you pick is before the task's last reset, the entry is added to the history and the [maintenance log](#maintenance-log), but the task keeps counting from its newer reset, and no reset message is sent to [MQTT](mqtt.md). A date in the future can't be picked.
+
 ---
 
 ## :material-alert: Due Status
@@ -231,6 +251,10 @@ Every reset is logged with:
 | **Print hours** | The printer's print hours at that moment |
 | **Comment** | The optional comment from the reset dialog |
 
+An entry [logged later](#logging-maintenance-done-earlier) shows its date of the work under **When**, and a **logged later** tag; hover over the tag to see when it was logged.
+
+![Entries logged later](../assets/maintenance-log-later.png){ .screenshot }
+
 ### Viewing a Printer's Log
 
 Click **Log** on a printer on the **Maintenance** page. It lists the printer's resets, newest first, 50 at a time; **Load more** shows older ones.
@@ -242,7 +266,7 @@ Click **Log** on a printer on the **Maintenance** page. It lists the printer's r
 - **Export CSV** in a printer's log downloads that printer's log
 - **Export log** at the top of the **Maintenance** page downloads the log of every printer you can see as one CSV, including printers that were deleted (if you can see every printer)
 
-The CSV has the columns *Performed at (UTC)*, *Printer*, *Task*, *Performed by*, *Print hours* and *Comment*. It opens in Excel and LibreOffice with accents and umlauts intact, and comments that start like a spreadsheet formula (`=`, `+`, `-`, `@`) are exported as text, so they can't run as formulas.
+The CSV has the columns *Performed at (UTC)*, *Printer*, *Task*, *Performed by*, *Print hours*, *Comment* and *Recorded at (UTC)*, which is set only for an entry logged later. It opens in Excel and LibreOffice with accents and umlauts intact, and comments that start like a spreadsheet formula (`=`, `+`, `-`, `@`) are exported as text, so they can't run as formulas.
 
 ### Deleted Printers, Tasks and Users
 
