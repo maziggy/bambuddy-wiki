@@ -125,6 +125,7 @@ With it, a printer's camera opens only while the print running there came from a
 
 Users with `camera:view` don't need it. No default group has it, apart from Administrators.
 
+
 ### Personal Access Codes for Slicers
 
 With authentication on, every user has a personal 8-digit access code for [virtual printers](virtual-printer.md#connecting-a-slicer-as-a-user). Binding a virtual printer in Bambu Studio or OrcaSlicer with it signs the slicer in as that user: files they send belong to them, queue jobs made from them are theirs (so the review gate, printer access and filament access apply), and the File Manager shows the files as theirs.
