@@ -5,7 +5,7 @@ description: Manage shelves, drawers, and dryboxes as a structured catalog linke
 
 # Storage Locations
 
-Use **Storage Locations** to name the physical places where spools live when they are not loaded in the AMS — shelves, drawers, dryboxes, and similar spots. Bambuddy keeps a catalog you can manage from **Inventory → Locations**, assign from the spool form, and filter on the inventory page.
+Use **Storage Locations** to name the physical places where spools live when they are not loaded in the AMS — shelves, drawers, dryboxes, and similar spots. Bambuddy keeps a catalog you can manage from **Inventory → Locations**, compare on the inventory's **Storage** tab, assign from the spool form, and filter on the inventory page.
 
 [:material-arrow-right: Spool Inventory overview](inventory.md)
 
@@ -19,9 +19,10 @@ Bambuddy uses two different "location" concepts:
 |----------|---------|
 | **Location** (inventory table column) | AMS slot or printer assignment (e.g. `H2D-1 B4`) |
 | **Storage Location** | Physical shelf, drawer, or drybox where the spool is stored when not in the AMS |
-| **Locations page** | Catalog of named storage spots with spool counts |
+| **Locations dialog** | Catalog of named storage spots with spool counts |
+| **Storage tab** | One card per storage spot with its spools and free slots |
 
-The **Locations** page is only for physical storage. AMS/printer slot assignment is unchanged — see [AMS Slot Assignment](inventory.md#ams-slot-assignment) on the Spool Inventory page.
+The **Locations** dialog and the **Storage** tab are only for physical storage. AMS/printer slot assignment is unchanged — see [AMS Slot Assignment](inventory.md#ams-slot-assignment) on the Spool Inventory page.
 
 ---
 
@@ -29,18 +30,55 @@ The **Locations** page is only for physical storage. AMS/printer slot assignment
 
 Open **Inventory → Locations** to view, add, rename, or delete storage spots.
 
-![Storage Locations page](../assets/inventory-locations-page.png){ .screenshot }
+![Storage Locations dialog](../assets/inventory-locations-page.png){ .screenshot }
 
 Each row shows:
 
 - **Name** — the label you chose (e.g. `4l drybox`, `Locker`, `Shelf A`)
-- **Spools** — how many active spools are assigned to that spot
+- **Sensors** — how many Home Assistant sensors are bound to it
+- **Spools** — how many active spools are assigned to that spot, shown as `used / max` when it has a slot count
 - **Actions** — edit or delete the location
 
 Click **+ Add Location** to create a new entry. Names must be unique (case-insensitive — `Shelf A` and `shelf a` count as the same name).
 
+### Max. spools
+
+A location can have an optional **Max. spools** value from 1 to 1000: the number of spools that fit on the shelf or in the drybox. Leave it empty for no limit.
+
+The limit is shown, not enforced. A location that holds more spools than its limit is marked with a warning, and you can still assign spools to it.
+
 !!! tip "Filter inventory from a location"
     Click a location **name** in the table to jump to the inventory page filtered to spools stored there.
+
+---
+
+## :material-warehouse: Storage Tab
+
+The inventory page has two tabs. **Inventory** is the spool table and card view, **Storage** shows one card per storage location, so you can see at a glance which spots are full and which still have room.
+
+![Inventory page, Storage tab](../assets/inventory-storage-tab.png){ .screenshot }
+
+Each card shows:
+
+- the location name, with `used / max` when it has a slot count and a warning when it is over the limit
+- the readings of its Home Assistant sensors, if it has any
+- its spools with colour, material and a bar for the remaining filament
+- a dashed tile for each free slot. A card draws at most 12 of them and counts the rest
+- a pencil button that edits this location
+
+Spools without a location are collected in a **No location** card.
+
+Use the search field to find a spool or a location, or tick **Sensor alerts only** or **Free slots only** to narrow the cards down.
+
+### Moving spools
+
+Pick a destination from **Move to…** under a spool. The list shows the free slots of each location, and **No location** removes the assignment. Moving spools and editing needs the `inventory:update` permission. Click a spool to open its edit form.
+
+### Jumping to a spool's location
+
+The storage location name in the inventory table (**Storage Location** column) and on the spool cards is a link. It opens the Storage tab, scrolls to the location and highlights the spool.
+
+The tab has its own address, `/inventory?tab=storage`.
 
 ---
 
@@ -58,7 +96,7 @@ You can also deep-link directly, for example: `/inventory?location_id=2`.
 
 ## :material-pencil: Assign a Storage Location
 
-When adding or editing a spool, open the **Additional** section and pick a **Storage Location** from the dropdown. You can also type a new name and click **Add** to create a location on the fly without leaving the form.
+When adding or editing a spool, open the **Additional** section and pick a **Storage Location** from the dropdown. A location with a slot count shows how many slots are free, or that it is full. You can also type a new name, optionally with a **Max. spools** value, and click **Add** to create a location on the fly without leaving the form.
 
 ![Edit Spool — Storage Location dropdown](../assets/inventory-edit-storage-location.png){ .screenshot }
 
@@ -82,6 +120,8 @@ When [Spoolman](spoolman.md) is enabled, Bambuddy still keeps a local storage-lo
 - Assigning a storage location writes the location **name** to Spoolman's `location` field for that spool
 - Listing locations can sync distinct names from Spoolman into the catalog
 - Renaming a location in Bambuddy bulk-renames matching spools in Spoolman
+- The Storage tab works on the Spoolman inventory too: moving a spool there updates it in Spoolman
+- The **Max. spools** value is stored in Bambuddy only
 
 !!! note "Two location fields in Spoolman"
     Spoolman's `location` field holds the **physical storage** name you set in Bambuddy. AMS slot strings (e.g. `Workshop X1C - AMS A Slot 1`) are managed separately by AMS sync — see [Spoolman Integration](spoolman.md#automatic-features).
