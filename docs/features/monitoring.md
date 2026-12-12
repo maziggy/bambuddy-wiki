@@ -425,7 +425,7 @@ Features:
 
 ## Live 3D print
 
-On the **Printers** page, select **Live 3D print** on an active printer card. Playback requires camera access for that job and read access to its archive. If Bambuddy cannot identify the archived sliced plate, the window shows that the preview is unavailable. You can open a window for each printer. Drag a window by its header, resize it from the lower-right corner, or minimize it while using other pages.
+On the **Printers** page, select **Live 3D print** on an active printer card. Playback requires camera access for that job and read access to its archive. If Bambuddy cannot identify the archived sliced plate, the window shows that the preview is unavailable. You can open a window for each printer. Drag a window by its header, resize it from the lower-right corner, or minimize it. Open windows are hidden when you leave **Printers** and return when you come back.
 
 Drag inside the 3D view to orbit the model. Scroll to zoom, or use **Reset view** to return to the initial angle. The model fills in as the job progresses. The layer indicator follows the printer, and movement within the layer is estimated from the sliced G-code. The preview holds during a printer pause. Files without matching layer markers can be replayed from the archive.
 
@@ -433,15 +433,9 @@ Use **Layers**, **Smooth**, or **Auto** at the bottom of the window to control h
 
 For a completed or saved sliced plate, open the archive entry and select **More actions → Replay print in 3D**. Choose a plate if prompted. Use the slider to seek, the play button to pause or resume, and the speed menu to change the playback rate.
 
-The browser uses WebGL and prepares the toolpath on demand. Choose a preview limit under **Settings → General → Live 3D print**.
+The browser uses WebGL and prepares the toolpath on demand. Under **Settings → General → Live 3D print**, set the G-code size in MiB and the number of moves independently. The defaults are 24 MiB and 1 million moves. Enter **0** in either field to disable that limit and select **Save**.
 
-| Profile | G-code size per plate | Movements |
-|---|---:|---:|
-| Standard (default) | 24 MiB | 1 million |
-| Extended | 64 MiB | 2 million |
-| High | 96 MiB | 3 million |
-
-The limits apply the next time you open a 3D preview in this browser. Larger toolpaths can use more memory on the device displaying the preview.
+The limits apply the next time you open a 3D preview in this browser. Very large toolpaths can exceed the memory or GPU capacity of the device displaying the preview.
 
 ## :material-web: WebSocket Architecture
 
