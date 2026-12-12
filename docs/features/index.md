@@ -175,7 +175,7 @@ Built-in spool tracking with AMS slot assignment, automatic usage tracking, and 
 
 <div class="feature-card" markdown>
 ### [:material-map-marker: Storage Locations](storage-locations.md)
-Catalog of shelves, drawers, and dryboxes — assign spools to named storage spots and filter inventory by location.
+Catalog of shelves, drawers, and dryboxes — see their spools and free slots side by side, move spools between them, and filter inventory by location.
 </div>
 
 <div class="feature-card" markdown>
