@@ -126,61 +126,63 @@ nav:
   - Features:
     - features/index.md
     - Printers & Monitoring:
-      - Real-time Monitoring: features/monitoring.md
-      - Camera Streaming: features/camera.md
       - AMS & Humidity: features/ams.md
+      - Camera Streaming: features/camera.md
+      - Firmware Updates: features/firmware-updates.md
+      - Maintenance Tracker: features/maintenance.md
       - Printer Control: features/printer-control.md
+      - Real-time Monitoring: features/monitoring.md
+      - Virtual Printer: features/virtual-printer.md
     - Print Archive:
+      - Archive Comparison: features/comparison.md
+      - File Manager: features/file-manager.md
+      - Full-Text Search: features/search.md
       - Print Archiving: features/archiving.md
       - Print Log: features/print-log.md
-      - Full-Text Search: features/search.md
       - Projects: features/projects.md
-      - Archive Comparison: features/comparison.md
-    - Analytics:
-      - Statistics Dashboard: features/statistics.md
-      - Failure Analysis: features/failure-analysis.md
-      - AI Failure Detection: features/failure-detection.md
-      - Energy Tracking: features/energy.md
-      - Export: features/export.md
-    - Automation:
-      - Print Queue: features/print-queue.md
-      - Billing & Cost Centers: features/billing.md
-      - Smart Plugs: features/smart-plugs.md
-      - WLED: features/wled.md
-      - BIQU Panda Breath: features/panda-breath.md
-      - Sensors: features/sensors.md
-      - Virtual Printer: features/virtual-printer.md
-      - Notifications: features/notifications.md
-    - Integrations:
+    - Queue & Slicing:
       - MakerWorld: features/makerworld.md
       - Manyfold: features/manyfold.md
-      - Spool Inventory: features/inventory.md
-      - Storage Locations: features/storage-locations.md
-      - Spoolman: features/spoolman.md
-      - 3D Filament Profiles: features/3d-filament-profiles.md
-      - MQTT Publishing: features/mqtt.md
-      - Home Assistant Discovery: features/home-assistant-discovery.md
-      - Prometheus Metrics: features/prometheus.md
-      - Cloud Profiles (Bambu): features/cloud-profiles.md
-      - Cloud Profiles (Orca): features/orca-cloud-profiles.md
-      - Local Profiles: features/local-profiles.md
-      - K-Profiles: features/k-profiles.md
+      - Print Queue: features/print-queue.md
       - Server-Side Slicing: features/slicer-api.md
       - Slicer Pipelines: features/slicer-pipelines.md
+    - Filament & Profiles:
+      - 3D Filament Profiles: features/3d-filament-profiles.md
+      - Cloud Profiles (Bambu): features/cloud-profiles.md
+      - Cloud Profiles (Orca): features/orca-cloud-profiles.md
+      - K-Profiles: features/k-profiles.md
+      - Local Profiles: features/local-profiles.md
+      - Spool Inventory: features/inventory.md
+      - Spoolman: features/spoolman.md
+      - Storage Locations: features/storage-locations.md
+    - Analytics & Costs:
+      - AI Failure Detection: features/failure-detection.md
+      - Billing & Cost Centers: features/billing.md
+      - Energy Tracking: features/energy.md
+      - Export: features/export.md
+      - Failure Analysis: features/failure-analysis.md
+      - Statistics Dashboard: features/statistics.md
+    - Smart Home & Devices:
+      - BIQU Panda Breath: features/panda-breath.md
+      - Home Assistant Discovery: features/home-assistant-discovery.md
+      - MQTT Publishing: features/mqtt.md
+      - Notifications: features/notifications.md
+      - Prometheus Metrics: features/prometheus.md
+      - Sensors: features/sensors.md
+      - Smart Plugs: features/smart-plugs.md
+      - WLED: features/wled.md
+    - API & AI:
       - API Keys & Webhooks: features/api-keys.md
       - Connected Apps: features/connected-apps.md
       - MCP Server (AI Assistants): features/mcp.md
-      - Sidebar Customization: features/external-links.md
-    - Maintenance & Security:
-      - Maintenance Tracker: features/maintenance.md
-      - Firmware Updates: features/firmware-updates.md
+    - Administration:
       - Announcements: features/announcements.md
-      - File Manager: features/file-manager.md
-      - Backup & Restore: features/backup.md
-      - PostgreSQL Support: features/postgresql.md
-      - System Info: features/system-info.md
-      - Bug Report: features/bug-report.md
       - Authentication: features/authentication.md
+      - Backup & Restore: features/backup.md
+      - Bug Report: features/bug-report.md
+      - PostgreSQL Support: features/postgresql.md
+      - Sidebar Customization: features/external-links.md
+      - System Info: features/system-info.md
 
   - Appliance:
     - appliance/index.md
