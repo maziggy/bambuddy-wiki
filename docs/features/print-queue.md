@@ -307,12 +307,21 @@ You can change the default values for print options so that every new print dial
 | First Layer Inspection | Enable AI first layer inspection | On / Off | Off |
 | Timelapse | Record timelapse video | On / Off | Off |
 | Nozzle Offset Calibration | Calibrate offsets between extruders (dual-nozzle printers only) | Off / Auto / On | Auto |
+| When to Print | The option the **Print** dialog opens on | ASAP / Queue / Schedule | ASAP |
 
 These defaults apply to:
 
 - The **Print** dialog, as the starting values of its toggles
 - Jobs added without a dialog: File Manager's **Add to queue**, the webhook (`/webhook/queue/add`) and pipeline runs
 - Plates sent to a virtual printer in queue mode, for every option the slicer did not send
+
+**When to Print** applies to the **Print** dialog only, and only to new prints: editing a queued job keeps that job's own setting.
+
+- **ASAP** — the job goes to the top of the queue and starts as soon as a printer is free
+- **Queue** — the job goes to the back of the queue, behind everything already waiting. Choose this if you usually queue jobs and don't want one to go ahead of jobs already waiting when you forget to click **Queue**
+- **Schedule** — the dialog opens with a start time already filled in: the next full hour from when it opens (opened at 10:20, it suggests 11:00 today; at 23:30, 00:00 tomorrow). No date or time is saved with the setting, so set the time you want before sending
+
+The setting is `default_schedule_type` (`asap`, `queue` or `scheduled`) in `GET`/`PUT /api/v1/settings/`.
 
 !!! tip "Per-Print Override"
     Defaults are just starting values. You can still toggle any option on or off for each individual print before submitting.
