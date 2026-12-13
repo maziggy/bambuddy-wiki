@@ -279,7 +279,7 @@ Three volumes store your data:
 
 ---
 
-## :material-update: Updating
+## :material-update: Updating Bambuddy { #updating }
 
 !!! info "In-App Updates Not Available"
     Docker installations cannot use the in-app update feature — upgrade from the command line.

@@ -15,7 +15,7 @@ Bambuddy provides MJPEG video streaming from your printer's built-in camera, or 
 
 ---
 
-## :material-webcam: External Cameras
+## :material-webcam: External Cameras (RTSP, MJPEG, USB) { #external-cameras }
 
 Connect external network cameras to replace the built-in printer camera. Useful for better angles, higher resolution, or printers in enclosures.
 

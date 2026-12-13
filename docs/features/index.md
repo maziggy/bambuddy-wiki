@@ -1,4 +1,6 @@
 ---
+search:
+  exclude: true
 title: Features
 description: Explore all Bambuddy features
 ---

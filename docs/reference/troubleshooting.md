@@ -53,9 +53,9 @@ Most "won't connect" and "won't print" problems are identified here in a few sec
 
 ---
 
-### Printer Won't Connect
+### Printer Won't Connect or Shows Offline { #printer-wont-connect }
 
-**Symptoms:** Printer shows as disconnected, red indicator
+**Symptoms:** Printer shows as offline or disconnected, red indicator
 
 **Solutions:**
 

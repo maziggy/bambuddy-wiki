@@ -386,7 +386,7 @@ Ensure your firewall allows these connections:
 
 ---
 
-## :material-shield-lock: Reverse Proxy
+## :material-shield-lock: Reverse Proxy and HTTPS { #reverse-proxy }
 
 Bambuddy serves plain HTTP on port 8000. Put a reverse proxy in front of it to add HTTPS, a friendly hostname, or to expose it over the internet. This applies equally to the quick-install, manual, and Docker deployments — only the upstream target changes (`localhost:8000` for host installs, the container name for Docker Compose).
 
@@ -494,7 +494,7 @@ docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 
 ---
 
-## :material-update: Updating
+## :material-update: Updating Bambuddy { #updating }
 
 !!! warning "One-time note for 0.2.2.x → 0.2.3"
     The in-app **Update** button does not reliably perform this specific

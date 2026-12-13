@@ -43,6 +43,10 @@ Fill in the required information:
 | **Access Code** | 8-character code from Developer Mode | `12345678` |
 | **Serial Number** | Your printer's serial number | `01P00A000000001` |
 
+### Finding the access code
+
+The access code is the printer's 8-character LAN code. The printer shows it on its screen once LAN Only Mode and Developer Mode are on (see [Enabling Developer Mode](index.md#enabling-developer-mode)). It changes every time these modes are switched off and on again, so update it in Bambuddy if the printer stops connecting after that.
+
 !!! tip "Finding Serial Number"
     The serial number format varies by model:
 

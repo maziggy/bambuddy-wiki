@@ -248,7 +248,7 @@ To enable cost tracking:
    - Vendor (optional)
 3. Statistics calculate costs automatically
 
-### Cost Calculation
+### Cost per Print { #cost-calculation }
 
 ```
 Print Cost = (Filament Used in grams / 1000) × Cost per kg

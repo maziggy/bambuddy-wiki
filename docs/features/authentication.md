@@ -14,7 +14,7 @@ When enabled, authentication provides:
 - **User Activity Tracking**: See who uploaded archives, library files, queued prints, and started prints
 - **Advanced Auth via Email**: Optional SMTP-based user onboarding and self-service password resets
 
-## Groups & Permissions
+## Permissions and Groups { #groups-permissions }
 
 ### Default Groups
 

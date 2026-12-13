@@ -5,7 +5,7 @@ description: Pressure advance settings management
 
 # K-Profiles
 
-Manage pressure advance (K-factor) settings for optimal print quality across different filaments.
+Manage pressure advance (K-factor) settings for optimal print quality across different filaments. Bambu Studio calls the calibration that measures them **Flow Dynamics**.
 
 ![K-Profiles](../assets/k_profiles-1.png){ .screenshot }
 
