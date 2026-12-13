@@ -495,6 +495,18 @@ GET /archives/{id}
 
 The id of an archive merged into another (see [Merge Duplicate Archives](#merge-duplicate-archives)) returns the archive it went into.
 
+`filament_breakdown` is where the filament of the plate the archive printed goes, as sliced: grams per part, in total (`parts`) and per filament slot (`filaments`, 1-based), the plate it was read from, the total and the grams not in the part. It is `null` until the archive's file has been read, and for a file without G-code. See [Where the filament goes](../features/archiving.md#where-the-filament-goes).
+
+```json
+"filament_breakdown": {
+  "parts": {"model": 98.2, "support": 0.0, "prime_tower": 25.4, "purges": 50.4, "brim_skirt": 0.0, "prime_line": 0.4},
+  "filaments": {"1": {"model": 60.1, "support": 0.0, "prime_tower": 13.0, "purges": 30.2, "brim_skirt": 0.0, "prime_line": 0.4}, "2": {"...": "..."}},
+  "plate": 1,
+  "total_grams": 174.4,
+  "waste_grams": 76.2
+}
+```
+
 ### Find Archive Videos
 
 ```http
@@ -1442,9 +1454,18 @@ GET /archives/stats
   "total_energy_kwh": 120.4,
   "total_energy_cost": 36.1,
   "prints_by_filament_type": {"PLA": 900, "PETG": 334},
-  "prints_by_printer": {"1": 800, "2": 434}
+  "prints_by_printer": {"1": 800, "2": 434},
+  "filament_breakdown": {
+    "prints": 120,
+    "parts": {"model": 9800.0, "support": 310.5, "prime_tower": 1480.2, "purges": 3920.7, "brim_skirt": 0.0, "prime_line": 48.0},
+    "total_grams": 15559.4,
+    "waste_grams": 5759.4,
+    "top_waste": [{"archive_id": 42, "print_name": "Tree", "prints": 2, "total_grams": 348.6, "waste_grams": 152.2}]
+  }
 }
 ```
+
+`filament_breakdown` adds up the completed prints in the period whose archive has a split ([Where the filament goes](../features/archiving.md#where-the-filament-goes)), with the five archives that wasted the most; `null` when there are none.
 
 ### Export Statistics
 
