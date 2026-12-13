@@ -80,6 +80,7 @@ This wiki covers installation, every feature in detail, the optional SpoolBuddy 
 - [API reference](https://wiki.bambuddy.cool/reference/api/): REST endpoints with auth scopes.
 - [Troubleshooting](https://wiki.bambuddy.cool/reference/troubleshooting/): Common issues by symptom.
 - [Keyboard shortcuts](https://wiki.bambuddy.cool/reference/shortcuts/): UI shortcuts.
+- [Release history](https://wiki.bambuddy.cool/reference/releases/): Every release, searchable (rendered in the browser; the same notes as plain Markdown: https://raw.githubusercontent.com/maziggy/bambuddy/main/CHANGELOG.md).
 
 ## Community add-ons
 

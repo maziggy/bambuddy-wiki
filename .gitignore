@@ -10,3 +10,6 @@ venv/
 # of docs/ and must never be committed.
 site/
 .cache/
+
+# Written by scripts/build_releases.py at build time
+docs/releases/

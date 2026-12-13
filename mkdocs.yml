@@ -112,6 +112,9 @@ extra:
 extra_css:
   - stylesheets/extra.css
 
+extra_javascript:
+  - javascripts/releases.js
+
 nav:
   - Home: index.md
 
@@ -228,6 +231,7 @@ nav:
     - Running a Large Farm: reference/farm-sizing.md
     - Keyboard Shortcuts: reference/shortcuts.md
     - Supported Printers: reference/printers.md
+    - Release History: reference/releases.md
 
   - Legal:
     - Legal Notice: legal-notice.md
