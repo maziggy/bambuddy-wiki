@@ -230,6 +230,9 @@ body {
   line-height: 1.7;
 }
 .md-content__inner { max-width: 46rem; }
+/* Pages without sidebars (home, Let me Bambuddy) use the full grid, so
+   they line up with the header on both sides. */
+.md-sidebar--primary[hidden] ~ .md-content .md-content__inner { max-width: none; }
 .md-typeset h1,
 .md-typeset h2,
 .md-typeset h3 {
@@ -450,7 +453,7 @@ body {
   background: none;
   -webkit-text-fill-color: currentColor;
   color: var(--bb-text);
-  margin: 2rem 0 0;
+  margin: 0.4rem 0 0;
 }
 @media (max-width: 768px) {
   .md-typeset .hero {
