@@ -445,7 +445,7 @@ body {
 }
 .md-typeset .hero .admonition-title { color: var(--bb-text); }
 .md-typeset h1.bb-hero-title {
-  font-size: clamp(2rem, 0.9rem + 2.9vw, 3.1rem);
+  font-size: clamp(2rem, 0.6rem + 2.4vw, 3.1rem);
   font-weight: 800;
   font-stretch: 120%;
   line-height: 0.98;
@@ -453,7 +453,7 @@ body {
   background: none;
   -webkit-text-fill-color: currentColor;
   color: var(--bb-text);
-  margin: 0.4rem 0 0;
+  margin: 0 0 1.2rem;
 }
 @media (max-width: 768px) {
   .md-typeset .hero {
