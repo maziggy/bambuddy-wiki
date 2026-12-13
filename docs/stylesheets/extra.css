@@ -1,151 +1,5 @@
-/* Self-hosted Google Fonts — GDPR compliant, no external requests */
-
-/* Roboto — latin-ext */
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* Roboto — latin */
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* Roboto italic — latin-ext */
-@font-face {
-  font-family: 'Roboto';
-  font-style: italic;
-  font-weight: 300;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-italic-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* Roboto italic — latin */
-@font-face {
-  font-family: 'Roboto';
-  font-style: italic;
-  font-weight: 300;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-italic-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-italic-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-italic-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: italic;
-  font-weight: 700;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-italic-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Roboto';
-  font-style: italic;
-  font-weight: 700;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-italic-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* Roboto Mono — latin-ext */
-@font-face {
-  font-family: 'Roboto Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-mono-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* Roboto Mono — latin */
-@font-face {
-  font-family: 'Roboto Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../assets/fonts/roboto-mono-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* Apply self-hosted fonts to Material theme */
-:root {
-  --md-text-font: "Roboto";
-  --md-code-font: "Roboto Mono";
-}
-
-/* Bambuddy Custom Styles */
-
-:root {
-  --md-primary-fg-color: #00ae42;
-  --md-primary-fg-color--light: #4cda6e;
-  --md-primary-fg-color--dark: #008031;
-  --md-accent-fg-color: #00ae42;
-}
+/* Layout helpers used by the pages. Colours, type and the main
+   components are in brand.css, which loads after this file. */
 
 /* Larger logo in header */
 .md-header__button.md-logo {
@@ -162,21 +16,6 @@
 /* Fix washed out colors - remove opacity effects */
 .md-typeset {
   color: var(--md-typeset-color);
-}
-
-[data-md-color-scheme="slate"] {
-  --md-default-bg-color: #1a1a2e;
-  --md-default-fg-color: rgba(255, 255, 255, 0.95);
-  --md-default-fg-color--light: rgba(255, 255, 255, 0.75);
-  --md-typeset-color: rgba(255, 255, 255, 0.92);
-  --md-typeset-a-color: #00ae42;
-}
-
-[data-md-color-scheme="default"] {
-  --md-default-bg-color: #ffffff;
-  --md-default-fg-color: rgba(0, 0, 0, 0.87);
-  --md-typeset-color: rgba(0, 0, 0, 0.87);
-  --md-typeset-a-color: #00ae42;
 }
 
 /* Feature cards - stronger colors */
@@ -215,16 +54,6 @@
     grid-template-columns: 1fr;
     text-align: center;
   }
-}
-
-.md-typeset .hero h1 {
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  background: linear-gradient(135deg, #00ae42, #4cda6e);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .md-typeset .hero p {
@@ -332,7 +161,7 @@
 /* Custom admonition for printer models */
 .md-typeset .admonition.printer,
 .md-typeset details.printer {
-  border-color: #00ae42;
+  border-color: var(--bb-ok);
 }
 
 .md-typeset .printer > .admonition-title,
@@ -342,7 +171,7 @@
 
 .md-typeset .printer > .admonition-title::before,
 .md-typeset .printer > summary::before {
-  background-color: #00ae42;
+  background-color: var(--bb-ok);
   -webkit-mask-image: var(--md-admonition-icon--printer);
   mask-image: var(--md-admonition-icon--printer);
 }
@@ -449,7 +278,7 @@
 
 .md-typeset .callout-success {
   background: rgba(0, 174, 66, 0.1);
-  border-left: 4px solid #00ae42;
+  border-left: 4px solid var(--bb-ok);
 }
 
 /* Button styles */
@@ -508,100 +337,6 @@
   margin-left: 0.5rem;
 }
 
-/* Highlight feature card (for NEW features) */
-.md-typeset .feature-card.highlight {
-  background: linear-gradient(135deg, rgba(0, 174, 66, 0.15), rgba(0, 212, 255, 0.1));
-  border: 2px solid var(--md-primary-fg-color);
-  border-radius: 16px;
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.md-typeset .feature-card.highlight::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--md-primary-fg-color), #00d4ff);
-}
-
-.md-typeset .feature-card.highlight strong {
-  color: var(--md-primary-fg-color);
-}
-
-.md-typeset .feature-card.highlight ul {
-  list-style: none;
-  padding-left: 0;
-  margin: 1rem 0;
-}
-
-.md-typeset .feature-card.highlight li {
-  padding: 0.3rem 0;
-}
-
-/* SpoolBuddy tab highlight in top navigation */
-.md-tabs__link[href*="spoolbuddy"] {
-  font-weight: 700;
-  color: #ffeb3b;
-}
-
-/* SpoolBuddy announcement card on home page */
-.md-typeset .spoolbuddy-announce {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  align-items: center;
-  background: linear-gradient(135deg, #1a1a2e, #16213e);
-  border: 2px solid #00ae42;
-  border-radius: 16px;
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.md-typeset .spoolbuddy-announce::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #00ae42, #00d4ff);
-}
-
-.md-typeset .spoolbuddy-announce-content {
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.md-typeset .spoolbuddy-announce-content strong {
-  color: #4cda6e;
-}
-
-.md-typeset .spoolbuddy-announce-content li {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.md-typeset .spoolbuddy-announce-image {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.md-typeset .spoolbuddy-announce-image img {
-  max-width: 100%;
-  border-radius: 12px;
-  filter: drop-shadow(0 8px 24px rgba(0, 174, 66, 0.3));
-}
-
-@media (max-width: 768px) {
-  .md-typeset .spoolbuddy-announce {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Mobile improvements */
 @media (max-width: 768px) {
   .md-typeset .feature-grid {
@@ -610,10 +345,6 @@
 
   .md-typeset .quick-start {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .md-typeset .hero h1 {
-    font-size: 1.8rem;
   }
 }
 

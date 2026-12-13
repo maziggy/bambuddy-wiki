@@ -11,22 +11,21 @@ theme:
   logo: assets/logo.png
   favicon: assets/favicon.png
   palette:
-    # Light mode
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: green
-      accent: light green
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    # Dark mode
+    # Colours come from docs/stylesheets/brand.css (the website's system)
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: green
-      accent: light green
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
   features:
     - navigation.instant
     - navigation.instant.prefetch
@@ -111,6 +110,7 @@ extra:
 
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/brand.css
 
 extra_javascript:
   - javascripts/releases.js
