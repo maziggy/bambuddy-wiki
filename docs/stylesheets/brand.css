@@ -149,6 +149,10 @@ body {
 }
 
 /* ---------- Chrome ---------- */
+/* mkdocs.yml sets the light-mode logo (dark lettering); dark mode gets
+   the original with white lettering. */
+[data-md-color-scheme="slate"] .md-logo img { content: url("../assets/logo.png"); }
+
 /* Forum/Discord bar: set apart from the page. In light mode it is the
    website's near-black; in dark mode a lighter strip with an edge. */
 [data-md-color-scheme] .md-banner {
@@ -421,10 +425,24 @@ body {
 .md-typeset .hero {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: 3rem;
+  align-items: start;
   margin: 1.5rem 0 3rem;
 }
+.md-typeset .hero .btn { margin: 0 0.4rem 0.5rem 0; }
+.md-typeset .hero .bb-hero-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 0.4rem;
+  white-space: nowrap;
+}
+/* The demo note in the hero reads like every other note. */
+.md-typeset .hero .admonition p {
+  font-size: inherit;
+  color: var(--bb-text);
+}
+.md-typeset .hero .admonition-title { color: var(--bb-text); }
 .md-typeset h1.bb-hero-title {
-  font-size: clamp(2.3rem, 1rem + 4.4vw, 4.6rem);
+  font-size: clamp(2rem, 0.9rem + 2.9vw, 3.1rem);
   font-weight: 800;
   font-stretch: 120%;
   line-height: 0.98;

@@ -8,7 +8,8 @@ edit_uri: ""
 theme:
   name: material
   custom_dir: overrides
-  logo: assets/logo.png
+  # Light-mode logo; brand.css swaps in logo.png for dark mode
+  logo: assets/logo-light.png
   favicon: assets/favicon.png
   palette:
     # Light by default for everyone; the toggle switches to dark and the
