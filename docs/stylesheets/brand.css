@@ -171,6 +171,12 @@ body {
 [data-md-color-scheme="slate"] .md-banner a,
 [data-md-color-scheme="slate"] .md-banner a:hover { color: var(--bb-text); }
 .md-banner strong { font-weight: 500; }
+/* Phones: short forum label so both links fit on one line. */
+.md-banner .bb-banner-short { display: none; }
+@media screen and (max-width: 30em) {
+  .md-banner .bb-banner-long { display: none; }
+  .md-banner .bb-banner-short { display: inline; }
+}
 
 .md-header,
 .md-tabs {
