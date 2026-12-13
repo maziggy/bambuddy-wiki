@@ -149,14 +149,23 @@ body {
 }
 
 /* ---------- Chrome ---------- */
-.md-banner {
-  background: var(--bb-raised);
-  color: var(--bb-dim);
-  border-bottom: 1px solid var(--bb-rule);
+/* Forum/Discord bar: set apart from the page. In light mode it is the
+   website's near-black; in dark mode a lighter strip with an edge. */
+[data-md-color-scheme] .md-banner {
+  background: #191c19;
+  color: #c9cec4;
+  border-bottom: 0;
   font-size: 0.65rem;
 }
-.md-banner a,
-.md-banner a:hover { color: var(--bb-text); text-decoration: none; }
+[data-md-color-scheme] .md-banner a,
+[data-md-color-scheme] .md-banner a:hover { color: #f6f7f4; }
+[data-md-color-scheme="slate"] .md-banner {
+  background: #262b26;
+  color: var(--bb-dim);
+  border-bottom: 1px solid var(--bb-rule-bright);
+}
+[data-md-color-scheme="slate"] .md-banner a,
+[data-md-color-scheme="slate"] .md-banner a:hover { color: var(--bb-text); }
 .md-banner strong { font-weight: 500; }
 
 .md-header,
