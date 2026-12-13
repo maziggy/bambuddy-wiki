@@ -1,3 +1,3 @@
 #!/bin/sh
 
-mkdocs build
+zensical build

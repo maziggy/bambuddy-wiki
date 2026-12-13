@@ -108,8 +108,6 @@ extra:
       link: https://ko-fi.com/maziggy
       name: Support on Ko-fi
   generator: false
-  version:
-    provider: mike
 
 extra_css:
   - stylesheets/extra.css

@@ -36,8 +36,9 @@ adjustment, you'll get feedback on the PR.
 ### Check your edit before requesting review
 
 If you want to preview locally before opening the PR, clone the repo
-and run `mkdocs serve` — that gives you the real Material theme with
-the sidebar, search, and live reload.
+and run `pip install -r requirements.txt` and then `zensical serve` —
+that gives you the real theme with the sidebar, search, and live
+reload.
 
 Things to check:
 
