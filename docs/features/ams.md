@@ -216,7 +216,7 @@ The H3C's AMS 3H holds nine spools — five at the front and four behind — and
 
 #### AMS 3P (P3C) { #ams-3p-p3c }
 
-The P3C's AMS 3P holds seven spools, and Bambuddy shows it as one card with its seven slots in a row, named **AMS 3P**. Its slots are **3P-1** to **3P-7** in inventory, Spoolman, alerts and SpoolBuddy.
+The P3C's AMS 3P holds seven spools, and Bambuddy shows it as one card with its seven slots in a row, named **AMS 3P**. When the card is too narrow for one row, as on a phone, the slots stack two deep as on the unit: the even slots in the back row on top, the odd ones in front. Its slots are **3P-1** to **3P-7** in inventory, Spoolman, alerts and SpoolBuddy.
 
 - **PrintTools**: the seven-dock rack is shown on the printer card, an empty dock as a dash (the P3C ships with five PrintTools). Slot *n* always feeds PrintTool *n*.
 - **Humidity and temperature**: shown in the card header.
