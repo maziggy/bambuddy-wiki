@@ -253,6 +253,8 @@ Presets are read from Bambu Cloud, and the ones you made yourself can be created
 
 **New Preset** on the Profiles page makes a preset in your Bambu Cloud account: pick the **Base Preset** it starts from, give it a **Preset Name** and set the fields you want different, then **Create**. **Edit** on one of your own presets (open it from the list) changes it the same way, ending with **Save**. Only the values you set are stored; the rest come from the base preset.
 
+The **Base Preset** list offers Bambu's own presets. Bambu Cloud no longer lists them, so Bambuddy takes them from Bambu Studio's profiles, matching the version Bambuddy was released with ([#3982](https://github.com/maziggy/bambuddy/issues/3982)).
+
 ### Filament Type
 
 The **Filament Type** dropdown of a filament preset offers the types of your **preferred slicer** (Settings → Slicer), because the two slicers do not accept the same ones ([#2928](https://github.com/maziggy/bambuddy/issues/2928)):
