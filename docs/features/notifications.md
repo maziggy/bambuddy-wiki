@@ -793,13 +793,22 @@ completed cycle from notifying, and appears as `?` in the default message.
 | **Job Added** | Off | Job added to queue, from any source (print dialog, File Manager, webhook, virtual printer, pipeline run, order dispatch). Several jobs added at once are one message per printer |
 | **Job Assigned** | Off | Model-based job assigned to a printer |
 | **Job Started** | Off | Queue job started printing |
-| **Job Waiting** | **On** | Job waiting for filament (actionable). With [Loaded Filament First](print-queue.md#loaded-filament-first) on, it is sent once per job: when the job gets priority after its maximum wait, or, with no limit, when it starts waiting |
-| **Filament Out of Stock** | Off | A queued job waits for a forced color with none left in the inventory. Only sent while **Show inventory colours** is on (see [Inventory Colours](print-queue.md#inventory-colours)). Sent once per job, when its waiting reason first says so. **Job Waiting** already carries the same text, so turn this on only if you want it as its own message |
+| **Job Waiting** | **On** | A queued job waits for something you have to do: load a filament, confirm a plate, refill a plate changer, switch a printer on. Sent once for each thing to do, not once per job or copy (see [When a waiting job is told](#when-a-waiting-job-is-told)). With [Loaded Filament First](print-queue.md#loaded-filament-first) on, a filament wait is told when the job gets priority after its maximum wait, or, with no limit, when it starts waiting |
+| **Filament Out of Stock** | Off | A queued job waits for a forced color with none left in the inventory. Only sent while **Show inventory colours** is on (see [Inventory Colours](print-queue.md#inventory-colours)). Sent when the waiting reason first says so, once for all jobs and copies waiting for that color on the same printer or model. **Job Waiting** already carries the same text, so turn this on only if you want it as its own message |
 | **Job Skipped** | **On** | Job skipped due to previous print failure |
 | **Job Failed** | **On** | Job failed to start (upload error, etc.) |
 | **Queue Complete** | Off | All queued jobs finished |
 
 For a job for **Any [model]** the **Filament Out of Stock** event has no printer yet, so it goes to providers set to "All" (see [Per-Printer Filtering](#per-printer-filtering)). A job pinned to a printer reaches the providers of that printer.
+
+#### When a waiting job is told
+
+The queue keeps what it has told, per printer (a job on one printer) or per model (a job for **Any [model]**), and per thing to do:
+
+- **One notice for all jobs and copies.** Five jobs on a printer that waits for its plate send one **Job Waiting**, and a job you queue for that printer later does not send it again. Copies of a job waiting for the same thing are told once. A spool too short is the job's own: two different jobs short on the same printer are each told, copies of one job once.
+- **Not again while it still stands.** A refused upload that hands the job back, or a printer that lacks the job's color and prints other jobs in between, does not repeat a notice that was already sent.
+- **Again when it comes back.** The next plate after a print, a printer that goes offline again, a color that runs out again after a restock, or a filament needed again after a job that waited for it printed with it is told again.
+- **Restarts.** What was told is saved, so a restart does not send it again.
 
 !!! tip "Actionable Queue Notifications"
     The most important queue notifications (Waiting, Skipped, Failed) are enabled by default because they require user action - load the right filament, check why a print failed, etc.
