@@ -111,6 +111,19 @@ Manually configure AMS slots for third-party or generic filaments. This tells th
 6. Optionally set a custom color using the color picker
 7. Click **Configure Slot** to apply
 
+#### On a touchscreen { #touchscreen-slot-setup }
+
+When you tap a slot with your finger, on a phone, a tablet or a touch panel next to the printer, the slot card opens with two large buttons at the top: **Change filament** and **Spool from inventory**. Load, Unload and the slot's details stay below them.
+
+**Change filament** opens the Configure dialog on large filament buttons instead of the preset list:
+
+1. Tap a filament. The filaments with the most spools in your [Inventory](inventory.md) come first (from Spoolman, when Spoolman is your inventory), including spools set to one of your own presets, then the generic profiles for PLA, PETG, ABS, ASA, TPU, PLA Silk and PC. Each button shows the material, the brand and how many spools you have.
+2. Tap a colour. The colours of your spools of that filament come first, then the dialog's colour presets. The tap sends the setting to the printer, with the K profile chosen the same way as in the full form.
+
+**More options** opens the full form described above.
+
+With a mouse, the slot card and the Configure dialog look as usual, also on a computer that has a touchscreen. SpoolBuddy's full-screen Configure dialog always shows the full form.
+
 **Color Picker Features:**
 
 - 8 basic colors shown by default (White, Black, Red, Blue, Green, Yellow, Orange, Gray)
