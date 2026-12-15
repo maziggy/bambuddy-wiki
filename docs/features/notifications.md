@@ -805,7 +805,7 @@ For a job for **Any [model]** the **Filament Out of Stock** event has no printer
 
 The queue keeps what it has told, per printer (a job on one printer) or per model (a job for **Any [model]**), and per thing to do:
 
-- **One notice for all jobs and copies.** Five jobs on a printer that waits for its plate send one **Job Waiting**, and a job you queue for that printer later does not send it again. Copies of a job waiting for the same thing are told once. A spool too short is the job's own: two different jobs short on the same printer are each told, copies of one job once.
+- **One notice for all jobs and copies.** Five jobs on a printer that waits for its plate send one **Job Waiting**, and a job you queue for that printer later does not send it again. Copies of a job waiting for the same thing are told once. A spool too short is the job's own: two different jobs short on the same printer are each told, copies of one job once. Two plates of the same file are two jobs. So is a hold about the job itself, such as a file in the trash or a file its owner's group may not print.
 - **Not again while it still stands.** A refused upload that hands the job back, or a printer that lacks the job's color and prints other jobs in between, does not repeat a notice that was already sent.
 - **Again when it comes back.** The next plate after a print, a printer that goes offline again, a color that runs out again after a restock, or a filament needed again after a job that waited for it printed with it is told again.
 - **Restarts.** What was told is saved, so a restart does not send it again.
