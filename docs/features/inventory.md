@@ -691,8 +691,8 @@ Each spool can have an individual **Cost per kg** value, set in the Additional s
 
 When a print completes, Bambuddy calculates the cost for each spool used:
 
-1. **Per-spool cost**: Uses the spool's `cost_per_kg` if set
-2. **Default fallback**: Uses the global **Default Filament Cost** from Settings → Filament
+1. **Per-spool cost**: Uses the spool's `cost_per_kg` if set. A price of 0 means the filament was free, and its prints cost nothing
+2. **Default fallback**: Uses the global **Default Filament Cost** from Settings → Filament when the spool's price field is empty
 3. **Formula**: `cost = (weight_used_grams / 1000) × cost_per_kg`
 
 The calculated cost is stored in the usage history record and aggregated to the archive's total cost.
