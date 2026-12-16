@@ -1507,7 +1507,15 @@ Returns MJPEG stream. Query params:
 GET /printers/{id}/camera/snapshot
 ```
 
-Returns single JPEG image. Accepts the same `token` query param.
+Returns single JPEG image. Accepts the same `token` query param. It shows the camera that is live now; see `active_camera` in the printer status.
+
+### Switch Live-View Camera
+
+```http
+POST /printers/{id}/camera/liveview?camera=chamber
+```
+
+On printers with a BirdsEye camera, picks which camera feeds the live view (`chamber` or `birdseye`). Needs `printers:control` (API keys: Control Printer). The switch is global: Bambu Studio and Handy follow. Answers `{"active_camera": "chamber"}` once the printer confirms; `400` when the printer isn't connected or has no such camera, `409` when the printer uses an external camera, `504` when the printer doesn't confirm in 5 seconds. Frames from before the switch are never served afterwards. The printer status lists the switchable cameras in `cameras` and the live one in `active_camera`.
 
 ### Stop Stream
 
