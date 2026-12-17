@@ -476,53 +476,6 @@ From the API, the two parts travel as they do for process settings, on `POST /li
 
 The plates endpoints return what the file's filaments changed as `design_filament_setting_overrides`, one map per slot.
 
-### Per-object orientation
-
-Below the **Auto-orient** and **Auto-arrange** checkboxes, the collapsed **Orientation & placement** row gives you optional manual control like a desktop slicer. It shows how many objects have edits. Ordinary slices load no 3D editor; expand the row to load the preview and controls, then select an object in the viewport or its button in the object list and choose **Rotate** or **Move**. Your edits and their count remain saved when you collapse the row again:
-
-- **Rotate** uses interactive rotation handles or exact printer-space **X**, **Y**, and **Z** angles in degrees. The **&minus;90&deg;** and **+90&deg;** buttons make quarter-turns easy.
-- **Move** drags the selected object across the build plate (printer X/Y only) or enters exact **X/Y** offsets in millimetres. Printer Z is not manually movable, so an object cannot accidentally sink into or float above the bed.
-
-**Reset object** clears one object's changes; **Reset all changes** clears every object's rotation and position edits.
-
-- **Copies are independent.** In a 3MF, each object instance on the build plate has its own identity, even when several instances share one mesh. This includes repeated copies of the same STL after [combining STLs onto one plate](file-manager.md#combine-stls-onto-one-plate-2999). An assembled multipart object rotates as a unit; its component parts stay together.
-- **Angles are additional to the file's orientation**, applied in printer space in X, then Y, then Z order. Bambuddy uses only printed components for an object's bounds centre, rotation pivot, minimum-Z repair and placement validation. Modifier, negative-volume and support-enforcer/blocker meshes do not drag the printed body off-centre or below the bed. Auto-arrange, when enabled, runs afterwards using the rotated footprints.
-- **Edits apply only to this slice.** The source library file or archive is never rewritten. They work with ordinary preset slices and **Slice as designed**, and are retained when changing plates so **Slice all plates** includes every object's edits.
-- **Automatic options lock only their own controls.** While **Auto-orient objects** is enabled, manual rotation controls are locked and automatic orientation takes precedence; position edits still apply. While **Auto-arrange on the plate** is enabled, manual position controls are locked and automatic placement takes precedence; rotation edits still apply. Turning both on locks all geometry editing. A forced cross-nozzle-class arrange has the same movement lock even if the arrange checkbox itself is off. Your edits stay saved when locked, so they return when you switch the corresponding automatic option off.
-- **Preview the same geometry that will be sliced.** Library files use their current model. Archive re-slices use the archive's original source 3MF when one exists, matching both the backend's input and the instance numbering. An archive without an un-sliced source cannot be edited here: its G-code is not mistaken for an editable mesh, and the controls explain that limitation. Preview requests also stop in that state. This disables only the manual editing row: **Auto-orient** and **Auto-arrange** remain available wherever the archive itself can be re-sliced.
-
-The API equivalent is an optional `object_rotations` list on `POST /library/files/{id}/slice` and `POST /archives/{id}/slice`:
-
-```json
-{
-  "object_rotations": [
-    { "instance_index": 0, "x": 0, "y": 90, "z": 0 },
-    { "instance_index": 1, "x": 15, "y": 0, "z": 45, "translate_x_mm": 10, "translate_y_mm": -4 }
-  ]
-}
-```
-
-`instance_index` is the zero-based position in the 3MF file's original `<build><item>` list, **not** its shared `objectid` or its position after filtering a plate. An STL has one instance at index `0`. Each instance appears at most once, non-finite angles and translations are rejected, and omitting fields leaves that part of the geometry untouched. The optional `translate_x_mm` and `translate_y_mm` fields are offsets from the source instance's current centre, in millimetres. The automatic options override only their corresponding manual values rather than rejecting combinations: **Auto-orient** ignores rotation angles, while **Auto-arrange** ignores translations.
-
-### Placement and source safeguards
-
-With **Auto-arrange** off, Bambuddy checks the transformed printed objects **before it sends anything to a slicer**. It uses the selected printer profile's actual printable-area bounds (never an assumed bed size), or the source's embedded settings when **Slice as designed** is selected. Bambu multi-plate build coordinates are first returned to plate-local space using the source project's grid, so later plates are not wrongly rejected. For a same-nozzle-class printer change, the check follows the slicer's target-bed normalization instead of comparing stale source coordinates with the new bed. Each plate containing an edited object is checked individually, including duplicate mesh instances; **Slice all plates** skips empty plates. Only edited objects are checked against bed edges, and an overlap pair must involve an edited object. An overlap that already existed in the unchanged source stays allowed: Studio packs printed outlines, not their conservative boxes. A new overlap involving an edited object is still rejected. Bambuddy does not reject a pre-existing layout on an untouched plate. An edited object outside the bed, or two such objects whose X/Y bounding boxes intersect, fails with a clear message so you can move objects or explicitly enable **Auto-arrange**. Edge and corner touching is allowed. This is a conservative AABB preflight, not a triangle-exact collision test: the slicer still performs its own final placement, exclusion-area and process checks, and **Auto-orient** may subsequently change an oriented footprint.
-
-The preflight needs a trustworthy `printable_area` or `bed_shape`; it never guesses 256 mm when the selected target bed is unknown. If a touched later plate or a target-bed retarget needs source dimensions that cannot be read, validation reports that limitation instead of treating the target bed's plate grid as the source grid. A first-plate edit does not require the missing dimensions. STL placements use the slicer's centre-on-bed import convention and retain your subsequent X/Y offsets. **Auto-arrange** is the explicit bypass for overlap and out-of-bounds preflighting. Too-large objects still need rotation, resizing or a larger printer; arrange cannot make those fit. Traversal supports at most 2,000 instances on the plates being checked. The 5M expanded-vertex budget applies to edited objects. A separate shared 5M total-traversal budget limits unchanged-neighbour work across the source and edited comparisons; those neighbours still contribute exact bounds in memory-bounded chunks. Larger edited projects need splitting or **Auto-arrange**.
-
-A source 3MF that already contains G-code is not silently used for manual placement. Rotate or move its original un-sliced source model instead. All geometry edits are made on a copy without changing the source file, its `assemble_item` metadata or its profiles. The build item's `transform` is the only placement value Bambuddy edits; Bambu Studio and OrcaSlicer pass this into slicing independently of the separate assembly transform.
-
-### Automatic geometry previews
-
-With the editor expanded, **Auto-orient** or **Auto-arrange** asks for a preview from your installed slicer sidecar; opening the dialog alone never starts a preview job. The dialog debounces the request, shows its progress, and then displays the actual 3MF returned by the slicer &mdash; not a browser approximation of its heuristics. Only a newer response replaces the preview: an older response that arrives after you changed your mind is discarded rather than replacing newer work. Changing the object selection, plate, printer/process presets, or geometry edits refreshes the preview as needed. Manual rotation/movement still uses the interactive preview immediately while automatic output is being computed.
-
-For API consumers, the previews are available alongside the regular slice actions:
-
-- `POST /library/files/{id}/geometry-preview`
-- `POST /archives/{id}/geometry-preview`
-
-Both use the same request body and the same authorization, printer-scope and per-row visibility checks as their corresponding `/slice` endpoints. Their response body is a 3MF produced by a real slicer path, with `Content-Type: application/vnd.ms-package.3dmanufacturing-3dmodel`. Actual slicer runs are serialized and pending work is bounded rather than allowing every edit to run the shared sidecar at once. `X-Geometry-Preview-Cache: hit` means the request joined an identical queued or running computation; a new computation returns `miss`. A disconnected caller cancels only its own waiter. Queued work with no remaining waiters is cancelled before it starts, and an active run is cancelled once nobody needs it. Every run owns its database session rather than borrowing a disconnected request's. Completed output is not retained: presets, printer state and sidecar configuration may change even when the source and request JSON stay the same. No library file, archive, or slice-job record is created and the source model is never rewritten. An unreachable or failing sidecar is reported in the dialog; it is never replaced with a guessed orientation or layout.
-
 ### Auto-orient and auto-arrange
 
 Two checkboxes below the bed-type dropdown run the same layout passes as Bambu Studio's **Auto orient** and **Auto arrange** buttons, before the slice starts:
@@ -538,6 +491,50 @@ A few things worth knowing:
 - **Auto-arrange is project-wide in the slicer.** Combined with **Slice all plates** that would collapse every plate's objects onto a single bed, so Bambuddy slices each plate separately and merges the results &mdash; see the ["Slice all plates" toggle](#slice-all-plates-toggle) below. Auto-orient has no such problem: it rotates objects where they stand and never moves one between plates.
 - **Cross-class re-slices arrange regardless.** [That case](#cross-class-re-slice-single-nozzle-h2d) needs the arrange pass to avoid the H2D's dead zones, so leaving the box unticked doesn't switch it off there.
 - **Several STLs on one plate.** The sidecar takes one model per slice; to slice separate STLs (or copies of one) together, [combine them into one 3MF](file-manager.md#combine-stls-onto-one-plate-2999) first. The slice modal then opens with auto-arrange already ticked.
+
+### Rotate and move single objects
+
+Below the two checkboxes, the collapsed **Orientation & placement** row lets you turn or move single objects for this slice, as in a desktop slicer. Expand it to load the 3D preview, pick an object in the view or in the object list, and choose **Rotate** or **Move**:
+
+- **Rotate** with the handles in the view, or type exact X, Y and Z angles in degrees. The **&minus;90&deg;** and **+90&deg;** buttons turn the object a quarter at a time.
+- **Move** drags the object across the plate, or takes exact X and Y offsets in millimetres. The height can't be changed, so an object never sinks into the bed or floats above it.
+
+**Reset object** undoes one object's changes, **Reset all changes** undoes all of them. The row shows how many objects you edited, and the edits stay when you collapse it.
+
+- **Every copy is its own object**, also copies of one mesh in a 3MF and copies of an STL [combined onto one plate](file-manager.md#combine-stls-onto-one-plate-2999). A multipart object turns as one piece.
+- **The edits are for this slice only.** The library file or archive is never changed. They work with your presets and with [Slice as designed](#slice-as-designed-keep-the-files-embedded-settings), and **Slice all plates** includes every plate's edits.
+- **Each checkbox locks its own controls.** With **Auto-orient objects** on, the rotation controls are locked; with **Auto-arrange on the plate** on, the move controls are. Your edits stay and come back when you untick the box. A [cross-class re-slice](#cross-class-re-slice-single-nozzle-h2d) arranges anyway, so moves don't apply there either.
+- **An archive needs its un-sliced source.** An archive that only has the sliced file can't be edited here; Auto-orient and Auto-arrange still work for it.
+- **A sliced 3MF can't be edited.** If the 3MF already contains G-code, edit its original model instead.
+
+With the row open, ticking Auto-orient or Auto-arrange shows what the slicer will make of the plate. The preview comes from your slicer sidecar, so it is the real result, not a guess, and it updates when you change the plate, the presets or your edits. If the sidecar fails, the dialog says so.
+
+#### Checks before slicing
+
+With Auto-arrange off, Bambuddy checks the edited objects before anything goes to the slicer:
+
+- An edited object must stay inside the selected printer's bed.
+- It must not overlap another object. The check compares outlines as boxes, so it is a little stricter than the real shapes; touching edges is fine.
+- Objects you didn't edit are left alone. A layout the file already had stays allowed, even where Bambu Studio packed objects closer than their boxes, as long as an edit doesn't push them further into each other.
+
+If the check refuses, move the object or tick **Auto-arrange**, which skips these checks. An object larger than the bed needs turning, scaling down or a larger printer. The check takes the bed size from the printer profile, or from the file with Slice as designed, and never guesses one. A project too large to check (more than 2,000 objects, or millions of vertices around the edited ones) needs splitting or Auto-arrange. The slicer still runs its own checks afterwards.
+
+#### From the API
+
+The slice endpoints, `POST /library/files/{id}/slice` and `POST /archives/{id}/slice`, take an optional `object_rotations` list:
+
+```json
+{
+  "object_rotations": [
+    { "instance_index": 0, "x": 0, "y": 90, "z": 0 },
+    { "instance_index": 1, "x": 15, "y": 0, "z": 45, "translate_x_mm": 10, "translate_y_mm": -4 }
+  ]
+}
+```
+
+`instance_index` is the zero-based position in the 3MF's `<build>` list, not the object id; an STL has one instance, `0`. Angles are in degrees, in printer space, applied X, then Y, then Z, on top of the file's orientation. `translate_x_mm` and `translate_y_mm` move the object from where it is in the file. Fields you leave out stay unchanged. `auto_orient` ignores the angles and `auto_arrange` the moves.
+
+The previews are `POST /library/files/{id}/geometry-preview` and `POST /archives/{id}/geometry-preview`. They take the same body and permissions as the slice endpoints and return the sliced 3MF. Nothing is saved: no file, archive or slice job. Identical requests made at the same time share one slicer run, marked `X-Geometry-Preview-Cache: hit`.
 
 ### Plate picker
 
