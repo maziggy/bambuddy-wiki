@@ -145,7 +145,7 @@ The virtual printer's **Auto-dispatch** setting controls what happens next:
 
 To print something again without setting it up from scratch, click the **Duplicate** button (:material-content-copy:) on any queued or printing job. A copy goes to the **end of the queue** with the same file, plate, target (a specific printer, or any printer of a model), project, filament mapping overrides and print options. A job with cross-model alternatives (several sliced files for one job) is copied with all its files.
 
-- Works on **Pending** and **Printing** jobs. For finished jobs, use **Re-queue** in History.
+- Works on **Pending** and **Printing** jobs. For finished jobs, use **Re-queue** in History (see [Re-queueing a finished job](#re-queueing-a-finished-job)).
 - Requires the `queue:create` permission; users without it see the button disabled. You can duplicate only jobs you can see, on printers you may use.
 - A job for a **specific printer** keeps its AMS slot selection; a job for **any printer of a model** gets its printer and slots chosen again when it dispatches.
 - The **scheduled time** and **batch** are not copied: the copy waits at the end of the queue on its own and is not one of an order's runs. To print more of an order, raise its plate targets and use **Queue remaining** (see [Queueing what is still owed](#queueing-what-is-still-owed)).
@@ -154,6 +154,15 @@ To print something again without setting it up from scratch, click the **Duplica
 - No button on prints uploaded from a printer card, whose temporary file is deleted when the original starts.
 
 To copy several jobs at once, select them and click **Duplicate** in the toolbar (see [Bulk Duplicate](#bulk-duplicate)).
+
+
+### Re-queueing a Finished Job
+
+Click **Re-queue** (:material-refresh:) on a job in **History** (completed, failed, cancelled or skipped) to queue it again with the settings it was queued with: the same file, plate, target, alternatives, filament overrides, mappings and print options. The copy goes to the **end of the queue**, with no dialog. To change something, edit the new pending job.
+
+- The rules of [Duplicate](#duplicating-a-job) apply: no scheduled time, and the printer the scheduler picked for an "any printer of a model" job is chosen again.
+- A run of an order that still owes runs for its plate (for example a failed run) comes back as one of that order's runs, so the order's progress stays right. Otherwise the copy is an extra job.
+- A printer-card upload whose file was deleted when it dispatched can't be re-queued.
 
 ### AMS Filament Mapping
 
@@ -707,7 +716,7 @@ When reprinting with quantity > 1, what happens depends on the **Inject auto-pri
 - **Ticked** — *all* copies are queued instead, so every one is injected by the scheduler. This matters for auto-eject: a directly-dispatched first copy would skip injection and stay stuck on the plate, blocking the copies queued behind it.
 
 !!! warning "Re-tick injection when you repeat a print"
-    The injection setting is **not** carried over when you reprint or re-queue a finished print — the **Inject auto-print G-code** checkbox starts **unchecked** every time. (Only *editing* a still-pending queue item keeps its existing setting.) So if you repeat a print straight from the queue and want injection again, remember to tick the box once more in the dialog.
+    The injection setting is **not** carried over when you reprint a finished print — the **Inject auto-print G-code** checkbox starts **unchecked** every time. (Editing a still-pending queue item, **Duplicate** and **Re-queue** keep its setting.) So if you repeat a print straight from the queue and want injection again, remember to tick the box once more in the dialog.
 
 ---
 
