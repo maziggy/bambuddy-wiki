@@ -1734,9 +1734,10 @@ The check probes, from Bambuddy's side:
 | **Target printer** | Proxy mode has a target printer selected and reachable |
 | **Service ports** | A live connection test of the FTP (990), MQTT (8883) and discovery ports on the bind IP — 3002 in Proxy mode, both 3000 and 3002 in the server modes. This is the decisive check — it confirms a service is genuinely listening, catching a port conflict that a "Running" status alone would hide |
 | **Privileged port binding** | Only when port 990 didn't answer, on Linux: whether Bambuddy may open ports below 1024 at all. A failure here explains the dead port and names the fix (`AmbientCapabilities=CAP_NET_BIND_SERVICE`, `setcap`, or Docker's `cap_add: [NET_BIND_SERVICE]`) |
-| **TLS certificate** | The certificate chain exists on disk |
+| **Server certificate** | The virtual printer's certificate exists on disk. This is Bambuddy's half only: it does not show whether the slicer trusts it |
+| **Slicer trusts the certificate** | What the last slicer to connect did with the certificate. **Fail** names the slicer's address and the time it refused it: it doesn't have the Bambuddy CA, or its computer's clock is wrong, and the slicer showed `code=-1`. **Pass** means a slicer connected securely after that. **Skipped** until a slicer has connected since Bambuddy started. Fail and skipped show a **Download CA certificate** button and a link to the setup steps |
 
-Each row is marked pass, fail, warning or skipped, with a short explanation of what to fix. After making a change, hit **Run again** to re-check.
+Each row is marked pass, fail, warning or skipped, with a short explanation of what to fix. After making a change, hit **Run again** to re-check. "All checks passed" means Bambuddy's side is set up correctly; the slicer's side shows only in **Slicer trusts the certificate**, and only once the slicer has tried to connect.
 
 ---
 
@@ -1819,7 +1820,7 @@ If Bambuddy has multiple network interfaces (LAN + VPN, Docker bridges, etc.), t
 
 ### TLS Connection Failed / Error -1
 
-An error like `Connect <printer name> failed! [SN:<###>, code=-1]` means the slicer refused the TLS connection to the virtual printer. The slicer reports nothing more specific. The usual causes:
+An error like `Connect <printer name> failed! [SN:<###>, code=-1]` means the slicer refused the TLS connection to the virtual printer. The slicer reports nothing more specific, but Bambuddy sees the refusal: run the [Setup Check](#setup-check) after the failed connect, and **Slicer trusts the certificate** fails with the slicer's address. The Bambuddy log has the same as a warning (`refused this virtual printer's certificate`). The usual causes:
 
 - the slicer doesn't have this Bambuddy's certificate in its `printer.cer` (never added, or a slicer update put the stock file back)
 - the clock of the computer running the slicer is wrong. A virtual printer's certificate is made anew at every start and is valid from a day before; a slicer whose clock is more than a day behind still refuses it. Older Bambuddy versions started the certificate at the second it was made, so even a clock a few seconds behind gave `-1` right after a restart: update Bambuddy if that matches.
