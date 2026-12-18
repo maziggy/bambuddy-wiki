@@ -693,6 +693,7 @@ When a camera snapshot is available (e.g. First Layer Complete, Print Started, P
 | **Missing Spool Assignment** | Print started with required AMS trays that have no assigned spool (off by default) |
 | **First Layer Complete** | First layer finished — check adhesion remotely (includes camera snapshot) |
 | **Pause Coming Up** | A pause added in the slicer is a few minutes away, so you can be at the printer for it (inserts, magnets, a colour swap). Sent once per pause, 5 minutes before by default, while the printer runs at Standard speed; set the minutes under **Settings** > **Notifications** > **Pause Heads-Up** (1-120). Off by default. |
+| **Print Paused** | The print stopped for a pause on purpose: a pause added in the slicer, or someone pressed **Pause** ([#2986](https://github.com/maziggy/bambuddy/issues/2986)). The message gives Bambu's own text for it, which says which of the two it was, and a camera snapshot. Off by default. These pauses used to arrive as a **Printer Error**; they no longer do, whether this event is on or not. The printer card still lists the pause as a problem while the print is paused. |
 | **Bed Cooled** | Bed temperature dropped below threshold after print (configurable in Settings) |
 | **Progress Milestones** | At 25%, 50%, 75%, counted from the first printed layer. Some printers report a meaningless percentage while they heat and calibrate, so nothing fires before layer 1. A printer that reaches layer 1 already past a milestone sends that one milestone then. |
 
@@ -701,7 +702,7 @@ When a camera snapshot is available (e.g. First Layer Complete, Print Started, P
 | Event | Description |
 |-------|-------------|
 | **Printer Offline** | Connection lost |
-| **Printer Error** | A new HMS fault, with the description Bambu publishes for it on your printer model. Faults Bambu publishes no text for, and notices that don't need you (such as "The top cover is open"), are not sent; see [HMS Error Monitoring](monitoring.md#error-details). Also used for smart plug [power alerts](smart-plugs.md#power-alerts). |
+| **Printer Error** | A new HMS fault, with the description Bambu publishes for it on your printer model. Faults Bambu publishes no text for, and notices that don't need you (such as "The top cover is open"), are not sent, and a pause on purpose is [Print Paused](#print-events) instead; see [HMS Error Monitoring](monitoring.md#error-details). Also used for smart plug [power alerts](smart-plugs.md#power-alerts). |
 | **AI Failure Detection** | The selected [Failure Detection](failure-detection.md) provider detected a possible print failure. Obico uses the configured sensitivity threshold; OctoEverywhere uses warning/pause suggestions at the configured confidence level. Both include the camera frame that triggered the alert when **Attach Photo** is enabled and the notification channel supports it. Enable this event on each notification provider that should receive AI alerts and check its printer filters. Off by default. |
 | **Printer Sensor Alert** | A [Home Assistant sensor](sensors.md#printer-sensors) bound to a printer entered its alert state — an enclosure door opened, a chamber ran hot. Fires on the transition in, not repeatedly. Off by default. Storage-location sensors have their own event, below. |
 | **Low Filament** | A spool assigned to an AMS slot or external holder dropped below its [low-stock threshold](inventory.md#additional-section): the same global percentage (default 20 %) and per-spool override that drive the inventory's Low Stock count, so the alert and the card agree. Remaining filament comes from the spool's weight, never the AMS remain percentage. Sent once per spool and slot; it can fire again after the spool goes back above the threshold. Slots with no assigned spool never alert. Off by default. |
@@ -956,6 +957,12 @@ Both detection providers use the same default template, which shows the provider
 - `{eta}` - Clock time of the pause
 - `{layer}` - Layer the printer pauses at
 - `{total_layers}` - Total layer count
+
+**Print Paused:**
+
+- `{printer}` - Printer name
+- `{filename}` - Print filename
+- `{reason}` - Bambu's text for the pause, e.g. "Printing paused due to the pause command added to the printing file."
 
 **Bed Cooled:**
 
