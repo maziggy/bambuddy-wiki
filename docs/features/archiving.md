@@ -260,6 +260,12 @@ The cost follows the new weight, priced the way **Recalculate Costs** prices it 
 
 Later prints of an archive are charged from its cost and weight, so setting either takes `archives:update_all`. With `archives:update_own` you can type a weight in only for an archive that archived without its 3MF and has no weight yet: it cannot be printed again. Everywhere else the field is locked. The cost is then priced only if the archive had none either. See [Authentication](authentication.md#ownership-based-permissions).
 
+### Attaching the print file afterwards
+
+When Bambuddy cannot find a print's file, the archive is kept with the name and timing alone. The printer never says what the file on the card is called: for a print started from the slicer it reports the project's title and the plate (`plate_2.gcode`). So a file saved under another name, for example one renamed in Bambu Studio's **Send** dialog, is not found.
+
+For such an archive the context menu offers **Attach Print File**. Upload the sliced `.gcode.3mf` the print used, and the archive is filled in as if the file had been found: thumbnail, filament, slicer settings, and **Print** works again. The file must be sliced and must hold the plate the printer reported. A project that was never sliced, or a file without that plate, is refused. For a finished print nothing is deducted from a spool: its filament was charged when it finished.
+
 !!! note "An archive that has its 3MF"
     The field is editable there too with `archives:update_all`, but on those archives the 3MF stays the authority: when the archive records which plate was printed, a later print of it takes its weight from that plate in the 3MF, not from what you typed, and its cost is scaled to that weight.
 
@@ -437,6 +443,7 @@ Right-click (or long-press on mobile) for quick actions:
 | :material-pencil: **Edit Details** | Modify name, notes, etc. |
 | :material-download: **Download 3MF** | Get the original file |
 | :material-file-video: **Download print videos** | Find and download the print's timelapse and `/ipcam` footage (see [Downloading Print Videos](#downloading-print-videos)) |
+| :material-upload: **Attach Print File** | For an archive without its 3MF: upload the sliced file to fill it in (see [Attaching the print file afterwards](#attaching-the-print-file-afterwards)) |
 | :material-upload: **Upload Timelapse** | Manually attach a timelapse video |
 | :material-delete: **Remove Timelapse** | Remove attached timelapse |
 | :material-cube-outline: **Upload/Replace F3D** | Attach Fusion 360 design file |

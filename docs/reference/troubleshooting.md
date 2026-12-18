@@ -377,7 +377,11 @@ All the routes below need a card or stick in the printer. On X1 and P1 series, w
       - Start it from the printer's own screen, from Handy, or from Studio's device page — all three archive in full
       - Two steps rather than one, but it keeps you in Bambu Studio
 
-5. **Accept the partial archive**
+5. **Attach the print file afterwards**
+      - If you still have the sliced `.gcode.3mf`, **Attach Print File** in the archive's context menu fills the archive in (see [Attaching the print file afterwards](../features/archiving.md#attaching-the-print-file-afterwards))
+      - This also helps when the file is on the card under another name than the project's, which Bambuddy cannot find by itself
+
+6. **Accept the partial archive**
       - Name, timing, status, and the finish photo still work; only the slicer-derived data is missing
 
 !!! info "Files already on internal storage cannot be recovered"
