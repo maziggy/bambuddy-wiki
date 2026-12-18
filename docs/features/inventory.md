@@ -21,9 +21,25 @@ The Spool Inventory page shows all your spools in a searchable, filterable table
 |------|-------------|
 | **Total Inventory** | Total filament weight across all spools |
 | **Total Consumed** | Total filament used since tracking started |
-| **By Material** | Breakdown by filament type (PLA, PETG, etc.) |
+| **By Material** | The four materials with the most filament left (PLA, PETG, etc.). **By colour** opens the [stock by colour](#stock-by-colour) |
 | **In Printer** | Number of spools currently loaded in AMS slots |
 | **Low Stock** | Spools with less than 20% remaining |
+
+### Stock by Colour
+
+**By colour** on the **By Material** card opens a table of how much filament is left per material, subtype and colour ([#3284](https://github.com/maziggy/bambuddy/issues/3284)), for example:
+
+| Material | Colour | Spools | Remaining |
+|----------|--------|--------|-----------|
+| PLA Basic | Black | 2 | 1.8 kg |
+| PLA Matte | Black | 1 | 1.0 kg |
+| PETG | Blue | 1 | 1.0 kg |
+
+- **Subtypes are kept apart:** PLA Matte Black and PLA Basic Black are two rows.
+- **Brands add up:** black PLA Basic from two brands is one row. Hover over the colour to see which brands it contains.
+- **Colours** are matched by the name the table shows for the spool, whatever its case, or by the colour code when a spool has no name.
+- **What counts:** every active spool, including used ones and those loaded in a printer. Archived spools don't count, and the filters and search above the table don't change it.
+- Materials are listed with the most filament first, and within a material the colours too. It works the same with [Spoolman](spoolman.md).
 
 ### Filtering & Search
 
