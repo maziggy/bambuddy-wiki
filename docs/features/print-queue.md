@@ -1495,6 +1495,27 @@ When you have multiple printers of the same model in different locations:
 !!! tip "Filtering Queue by Location"
     On the Queue page, use the **Location** dropdown filter to view only jobs for a specific location.
 
+### Several Models of One G-code Family
+
+Some models run each other's G-code: a file sliced for an X1C also prints on an X1, X1E, P1P or P1S. A job can wait for any printer of several of those models at once ([#2590](https://github.com/maziggy/bambuddy/issues/2590)):
+
+1. Choose **Any X1C** (the model the file was sliced for)
+2. Under **Also print on**, tick the other models it may go to, for example **P1S**
+3. The scheduler gives the job to the first free printer of any ticked model, in the [pick order](#choosing-the-pick-order)
+
+- Only the models of the file's G-code family that you have printers of are offered. Models of another family, such as an H2D for an X1C file, are not, and the queue refuses them, also through the API.
+- The queue shows the job as **Any X1C / P1S**, and each of those printers lists it in its queue. While it waits, the reason names each model.
+- Choosing another target model clears the ticked models, as does moving the job to a specific printer. A **Location** applies to every ticked model.
+- A copy of the job, and the further runs of a [batch order](#batch-orders), keep the ticked models.
+
+### Long Printer Lists
+
+With **Specific Printer**, the list shows the printers that can run the file: those of the model it was sliced for and of the models of its G-code family, marked **runs X1C G-code**. How many other printers are hidden is shown above the list, with **show all**.
+
+- From six printers on, a search box filters the list by printer name, model or IP address.
+- When the printers are in more than one location, a **Location** dropdown filters the list too.
+- **Select all** selects only the printers the list shows. A printer you already selected stays listed, so you can always unselect it.
+
 ### Filament Validation
 
 When a model-based queue item has required filaments:
