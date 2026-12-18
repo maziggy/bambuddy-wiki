@@ -976,7 +976,9 @@ Pick the template that matches your label stock or holder:
 | **AMS holder — small** | 74 × 33 mm | 1 | The printable label from the [Makerworld AMS Filament Label Holder](https://makerworld.com/en/models/752566) (model 752566). |
 | **AMS holder — large** | 75 × 55 mm | 1 | The cardstock-insert variant of the same holder. The roomiest template. |
 | **Box label** | 40 × 30 mm | 1 | Common DK/Brother roll size; filament bags and storage bins. |
-| **Box label** | 62 × 29 mm | 1 | Brother PT/QL or Dymo small labels. |
+| **Box label** | 62 × 29 mm | 1 | The size of Brother DK-11209 labels. |
+| **DYMO 11352 return address label** | 54 × 25 mm | 1 | DYMO LabelWriter 11352 labels and compatible rolls. Print the PDF through the DYMO driver with the 11352 label selected. |
+| **DYMO 99012 / 99013 large address label** | 89 × 36 mm | 1 | DYMO LabelWriter 99012 (white) and 99013 (transparent) labels and compatible rolls. Print the PDF through the DYMO driver with the 99012 label selected. |
 | **Avery L7160** | 38.1 × 63.5 mm | 21 | EU sheet stock — A4 paper, 21 labels per sheet (3 columns × 7 rows). |
 | **Avery 5160** | 25.4 × 66.7 mm | 30 | US sheet stock — Letter paper, 30 labels per sheet (3 columns × 10 rows). |
 | **Roll (label printer tape)** | tape width × 20–200 mm, or 29 × 90 mm, or 62 × 29 mm | 1 | Continuous tape or DK-11201 and DK-11209 die-cut labels in a [network label printer](#printing-on-a-label-printer). Continuous tape has an adjustable length; die-cut labels have a fixed length. |
