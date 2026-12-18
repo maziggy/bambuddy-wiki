@@ -344,7 +344,7 @@ So before slicing a single plate, Bambuddy replaces every unused slot's profile 
 
 A slot the slice prints supports or a region with counts as used, even when no object on the plate is painted with it: the **Support/raft base** and **Support/raft interface** filaments while supports are on, and the wall, surface and infill filaments of the **Multimaterial** page. These are read from the settings the slice really runs with, so a slot you pick in the dialog's **Process settings** is kept and its dropdown opens, and a slot you set back to **Default**, or supports you switch off, no longer count ([#3736](https://github.com/maziggy/bambuddy/issues/3736)). On a dual-nozzle printer the same slots decide which filaments are planned onto the second nozzle.
 
-This applies to every single-plate slice, not just cross-class re-slices. Slicing **all plates** skips it: across the whole project every defined slot is used by some plate, so each one's profile is honoured as picked.
+This applies to every single-plate slice, not just cross-class re-slices. Slicing **all plates** skips it: across the whole project every defined slot is used by some plate, so each one's profile is honoured as picked. With [One file per plate](#one-file-per-plate) each plate is sliced on its own, so it applies again, plate by plate.
 
 A slot the slice requests beyond the file's own, from [Add filament](#adding-a-filament), a pipeline or the API, is left out when nothing prints with it. Slots below one that is used stay, so slot numbers don't shift; an STL or STEP file keeps every slot.
 
@@ -548,7 +548,7 @@ Multi-plate projects &mdash; parted statues, multi-part kits, calibration stacks
 
 - Filament dropdowns expand to the *union* of every plate's slot needs (a slot a plate-2 part paints with but plate 1 doesn't is now selectable; without the toggle the modal only showed the picked plate's slots).
 - The action button label flips to "Slice all N plates".
-- The slicer produces a **single `.gcode.3mf`** with every plate's G-code inside (one Bambuddy archive, all plates).
+- The slicer produces a **single `.gcode.3mf`** with every plate's G-code inside (one Bambuddy archive, all plates), unless [One file per plate](#one-file-per-plate) is ticked.
 - Whenever the arrange pass is on &mdash; because you ticked [auto-arrange](#auto-orient-and-auto-arrange), or because this is a cross-class re-slice &mdash; Bambuddy loops per plate behind the scenes (the slicer's `--arrange` is project-wide and would otherwise consolidate every plate's objects onto one bed) and merges the per-plate outputs into one multi-plate 3MF locally. The progress toast shows "Plate 2 of 5 &mdash; Generating G-code (47%)" through the loop. Wall-clock cost is roughly N × the per-plate slice time.
 
 The toggle is hidden on STL / single-plate sources where it'd be meaningless.
@@ -558,7 +558,9 @@ The toggle is hidden on STL / single-plate sources where it'd be meaningless.
 With **Slice all N plates** on, a second checkbox, **One file per plate**, appears under it ([#2818](https://github.com/maziggy/bambuddy/issues/2818)). Ticked, the plates are sliced one after another and each is saved as its own `.gcode.3mf` instead of one file holding them all:
 
 - The files are named after the source and the plate, e.g. `Project - plate 2.gcode.3mf`, and each holds only that plate's G-code, so each can be queued or printed on its own.
-- From a library file they go to the library, next to the source; from an archive each becomes its own archive. The action button reads "Slice N plates as separate files", and the finished toast says how many files were made.
+- From a library file they go to the library, next to the source; from an archive each becomes its own archive, named after the source archive and the plate (`Project - plate 2 (re-sliced)`).
+- A plate with nothing on it is skipped, so the files keep the source's plate numbers.
+- The action button reads "Slice N plates as separate files". While it runs, the progress toast names the plate ("Plate 2 of 3"), and the finished toast says how many files were made. It has no **Add to queue** button then; queue the files from the library or the archives.
 - A failed plate stops the run. The error names the plate ("Plate 2 of 3 failed: ...") and says how many earlier plates were saved; those files are complete and stay.
 - A source with a single plate, and a slice of one chosen plate, make one file as before.
 
