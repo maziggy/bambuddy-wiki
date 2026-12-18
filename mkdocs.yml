@@ -147,6 +147,7 @@ nav:
       - MakerWorld: features/makerworld.md
       - Manyfold: features/manyfold.md
       - Print Queue: features/print-queue.md
+      - Printer Reservations: features/printer-reservations.md
       - Server-Side Slicing: features/slicer-api.md
       - Slicer Pipelines: features/slicer-pipelines.md
     - Filament & Profiles:
