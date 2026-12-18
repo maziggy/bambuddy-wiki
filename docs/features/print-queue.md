@@ -289,6 +289,8 @@ Configure printer settings for each queued print:
 | Use AMS | Use AMS system for filament | On / Off | On |
 | Nozzle Offset Calibration | Calibrate offsets between extruders (dual-nozzle printers only) | Off / Auto / On | Auto |
 
+The schedule options have a **Respect reservations** checkbox, on by default: the job is not started on a reserved printer or into a reservation window. See [Printer Reservations](printer-reservations.md).
+
 The print dialog also has a **Clears plate automatically** switch next to **Ask for Outcome**. It is not a printer setting but tells the queue that the file clears its own plate; see [Files and Jobs That Clear Their Own Plate](#files-and-jobs-that-clear-their-own-plate).
 
 !!! info "Off / Auto / On"
