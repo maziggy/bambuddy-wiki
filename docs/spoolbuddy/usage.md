@@ -79,11 +79,15 @@ This area changes based on what's happening:
 
 #### Idle — Ready to Scan
 
-When no tag is on the reader, you see an animated spool icon that cycles through colors with the message:
+When no tag is on the reader, you see a spool icon. Its color and the text below it show what the reader is doing:
 
-> **Ready to scan**
-> Place a spool on the scale to identify it.
-> NFC tag will be read automatically.
+| Icon | Message | Meaning |
+|------|---------|---------|
+| Green ring | **Ready to scan** — Place a spool on the scale to identify it | The scale is empty |
+| Blue ring with a running arc | **Searching for tag…** — Keep the spool still | A spool is on the scale (more than 20 g, once the weight is stable) and its tag has not been read yet |
+| Orange ring with a running arc | **Still searching…** — Turn the spool slowly. Spools without a tag can't be detected. | No tag was found within 4 seconds. The reader keeps searching |
+
+Turn the spool until its tag is above the reader; once the tag is read, the spool card appears. A spool without an NFC tag stays on the orange ring: [write a tag](#write-tag) for it first, or manage it from the inventory.
 
 #### Known Spool Detected
 
