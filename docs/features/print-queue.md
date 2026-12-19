@@ -1145,7 +1145,13 @@ When a print finishes or fails and more items are queued for the same printer, t
 This prevents prints from starting on a dirty plate. The button appears whenever the printer is awaiting a plate-clear acknowledgment — which is set when a print finishes or fails and cleared only when you tap the button or the scheduler dispatches the next job.
 
 !!! info "Survives restarts and Auto Off power cycles"
-    The pending confirmation is persisted to the database, so it survives Bambuddy restarts and printer power cycles. This matters specifically when Auto Off cuts printer power at the end of a print and the smart plug immediately re-powers the printer because another job is queued: the printer boots back into **Idle** with no memory of the previous finish, but the confirmation prompt still shows and the queue stays gated until you acknowledge — no more auto-starting on an uncleared plate after a power cycle.
+    The pending confirmation is persisted to the database, so it survives Bambuddy restarts and printer power cycles. A printer switched off by Auto Off or by hand boots back into **Idle** with no memory of the previous finish, but the confirmation prompt still shows and the queue stays gated until you acknowledge. You can confirm the plate while the printer is off.
+
+#### Printers That Are Switched Off
+
+A printer that is off and waits for its plate to be confirmed is not switched on by its [Auto Power On](smart-plugs.md#auto-power-on) plug for a job queued on it. Auto Off and a manual off stay in effect, and the job shows **Waiting for plate confirmation: &lt;printer&gt;**. Once you confirm the plate, the queue switches the printer on and starts the job.
+
+To have such a printer switched on anyway, for example to check the plate on its camera or to skip the boot wait after you confirm, turn on **Switch on a printer waiting for plate confirmation** under **Settings → Workflow → Queue & Dispatch**. It is off by default. A job for any printer of a model never switches on a printer waiting for its plate, whatever this setting says; it takes another printer instead.
 
 #### Disabling Plate-Clear Confirmation
 

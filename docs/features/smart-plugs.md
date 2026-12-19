@@ -706,6 +706,14 @@ Which printer it picks:
 - **One printer per queue check.** With several class jobs queued and several
   printers off, they come up one per check rather than all at once.
 
+A job pinned to one printer does not switch that printer on either while it
+waits for a plate-clear acknowledgment, so Auto Off and a manual off stay in
+effect; the job waits with `Waiting for plate confirmation: X1C-2` and the
+printer is switched on once you confirm the plate. To have it switched on
+anyway, turn on **Switch on a printer waiting for plate confirmation** (see
+[Printers That Are Switched Off](print-queue.md#printers-that-are-switched-off)).
+Class jobs pass such a printer over whatever that setting says.
+
 A printer with no enabled **Auto Power On** plug is never switched on. When
 that is why a job is waiting, its waiting reason says so explicitly --
 `Offline, no Auto On smart plug: X1C-2` -- rather than the plain `Offline:`
