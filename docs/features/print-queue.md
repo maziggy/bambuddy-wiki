@@ -157,11 +157,11 @@ On dual-nozzle printers, filament matching is nozzle-aware. Each filament requir
 
 **Hotend-Rack Printers (H3C, P3C):**
 
-On an H3C or P3C, AMS slot N (and external input N) feeds hotend N of the rack and no other, and the rack can hold hotends of different sizes and flows, for example a 0.2 mm Standard in position 2 and a 0.6 mm High Flow in position 4. Since 1.3.3 ([#3883](https://github.com/maziggy/bambuddy/issues/3883)) auto-match only picks a slot whose hotend has the size and flow each filament was sliced for, as the file records them. The printer prints each filament from the hotend of the slot it is mapped to, whichever rack position the file placed it on, so any slot whose hotend fits will do.
+On an H3C or P3C, AMS slot N (and external input N) feeds hotend N of the rack and no other, and the rack can hold hotends of different sizes and flows, for example a 0.2 mm Standard in position 2 and a 0.6 mm High Flow in position 4. Since 1.4.1 ([#3883](https://github.com/maziggy/bambuddy/issues/3883)) auto-match only picks a slot whose hotend has the size and flow (Standard, High Flow, TPU High Flow, TPU 2.85 mm or E3D High Flow) each filament was sliced for, as the file records them. The printer prints each filament from the hotend of the slot it is mapped to, whichever rack position the file placed it on, so any slot whose hotend fits will do.
 
 - A slot whose hotend does not fit is never picked automatically, even when it holds the file's exact colour. Among the slots that fit (and their external inputs), the usual order applies (same filament variant and colour first, then a similar colour, then the same type)
 - When no slot that fits holds the filament, the job is held for you to load it, and the queue names the hotend it needs by size and flow, for example `H3C needs PETG #61C680 (0.6mm High Flow hotend)`. It is not sent to another nozzle
-- The print dialog marks a slot whose hotend does not fit with a warning, both when you pick one yourself and when the filament is only loaded in such slots, and the header reads **Wrong hotend**
+- The print dialog marks a slot whose hotend does not fit with a warning, both when you pick one yourself and when the filament is only loaded in such slots, and the header reads **Wrong hotend**. A slot you pick yourself on another hotend is kept: the job is sent as you mapped it, as with a slot of another filament type
 - The slots are checked again when the job starts. If a mapped slot's hotend no longer fits (it was swapped since the job was queued), the job is matched again, and held if no slot fits. **Print anyway** sends it as mapped
 - A file that names no hotend is matched as before, and so is a slot whose hotend the printer has not reported yet
 
