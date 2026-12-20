@@ -1097,7 +1097,7 @@ The colour swatch is always on the label (unless you print in monochrome) — th
 
 The lines print top to bottom in the order of this table. The label carries values only — numbers, units, dates — and no words, so it reads the same in every language.
 
-A line that doesn't fit on the chosen size is left out rather than printed over the spool ID; the preview shows which ones made it. Monochrome labels from 25 mm height print every line you tick. Unticking the QR code gives its space to the text. The name line is skipped when it would only repeat the brand or the subtype.
+A line that doesn't fit on the chosen size is left out rather than printed over the spool ID; the preview shows which ones made it. Monochrome labels from 38 × 25 mm print every line you tick. Unticking the QR code gives its space to the text. The name line is skipped when it would only repeat the brand or the subtype.
 
 Built-in inventory and Spoolman labels are built from the same fields, so a spool prints the same in both modes.
 
@@ -1106,9 +1106,9 @@ Built-in inventory and Spoolman labels are built from the same fields, so a spoo
 
 #### Monochrome labels
 
-- **QR code:** every module is a whole number of dots of a 203 dpi printer, four where that fits the label, else three, so the code scans off small labels too. It stays sharp only when printed at 100 %. A long address makes a denser code; a short **External URL** helps.
-- **Layout, from 25 mm label height:** the QR code is at the bottom right and the spool ID at the top right, so the lines above the code use the full width. The text is larger where the label has room for it, so ticking fewer lines makes them easier to read. Where it is tight, short neighbouring values share a line, for example `PLA · Matte · #E8F0E0`, and long text is cut off with an ellipsis. The order of the lines stays the same.
-- Lower labels have the spool ID at the bottom, like colour labels.
+- **QR code:** every module is a whole number of dots of a 203 dpi printer, four where that fits the label, else three, so the code scans off small labels too. Labels printed straight to a Brother QL get a code made for its 300 dpi. It stays sharp only when printed at 100 %. A long address makes a denser code; a short **External URL** helps.
+- **Layout, from 38 × 25 mm:** the QR code is at the bottom right and the spool ID at the top right, so the lines above the code use the full width. Without the QR code, the spool ID takes its corner. The text is larger where the label has room for it, so ticking fewer lines makes them easier to read. Where it is tight, short neighbouring values share a line, for example `PLA · Matte · #E8F0E0`, and long text gets a little smaller before it is cut off with an ellipsis. The order of the lines stays the same.
+- Smaller labels have the spool ID at the bottom, like colour labels.
 
 ### What ends up in the QR
 
