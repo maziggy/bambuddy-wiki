@@ -1092,17 +1092,23 @@ The colour swatch is always on the label (unless you print in monochrome) — th
 | **Net weight** | `1000 g`, the label weight | no |
 | **Note** | italic; in Spoolman mode, the spool's comment | no |
 | **Date added** | `2026-09-30` | no |
-| **QR code** | on the right; links to `/inventory?spool=<id>` so a phone scan jumps straight to the spool's row in Bambuddy | yes |
-| **Spool ID** | large bold `#N` at the bottom. This is the killer field for telling 8 spools of "PLA White" apart in your closet, especially partials | yes |
+| **QR code** | on the right, at the bottom right in [monochrome](#monochrome-labels); links to `/inventory?spool=<id>` so a phone scan jumps straight to the spool's row in Bambuddy | yes |
+| **Spool ID** | large bold `#N` at the bottom, at the top right in [monochrome](#monochrome-labels). This is the killer field for telling 8 spools of "PLA White" apart in your closet, especially partials | yes |
 
 The lines print top to bottom in the order of this table. The label carries values only — numbers, units, dates — and no words, so it reads the same in every language.
 
-A line that doesn't fit on the chosen size is left out rather than printed over the spool ID; the preview shows which ones made it. Unticking the QR code gives its space to the text. The name line is skipped when it would only repeat the brand or the subtype.
+A line that doesn't fit on the chosen size is left out rather than printed over the spool ID; the preview shows which ones made it. Monochrome labels from 25 mm height print every line you tick. Unticking the QR code gives its space to the text. The name line is skipped when it would only repeat the brand or the subtype.
 
 Built-in inventory and Spoolman labels are built from the same fields, so a spool prints the same in both modes.
 
 !!! tip "Low-resolution / thermal label printers"
-    The QR is tuned to stay scannable on cheap 203 dpi thermal printers, including on the small 40 × 30 mm box label where earlier builds rendered it too densely and the lines bled together. If you print to a **black-and-white** thermal printer, tick **Monochrome (black & white printer)** in the print dialog — it drops the colour swatch (which prints as a meaningless grey block) and gives that space to the text; the colour is still shown as the hex code line.
+    If you print to a **black-and-white** thermal printer, tick **Monochrome (black & white printer)** in the print dialog. It drops the colour swatch, which prints as a meaningless grey block, and draws the QR code for such a printer; the colour is still shown as the hex code line.
+
+#### Monochrome labels
+
+- **QR code:** every module is a whole number of dots of a 203 dpi printer, four where that fits the label, else three, so the code scans off small labels too. It stays sharp only when printed at 100 %. A long address makes a denser code; a short **External URL** helps.
+- **Layout, from 25 mm label height:** the QR code is at the bottom right and the spool ID at the top right, so the lines above the code use the full width. The text is larger where the label has room for it, so ticking fewer lines makes them easier to read. Where it is tight, short neighbouring values share a line, for example `PLA · Matte · #E8F0E0`, and long text is cut off with an ellipsis. The order of the lines stays the same.
+- Lower labels have the spool ID at the bottom, like colour labels.
 
 ### What ends up in the QR
 
