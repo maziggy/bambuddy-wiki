@@ -254,6 +254,16 @@ print runs. The picker appears in the print dialog above the print options; a
 job that would exceed the remaining budget is refused when you queue it, not
 when it reaches the printer.
 
+The queue and its history show each job's cost center next to the person who
+queued it. **Edit** keeps the job on its cost center unless you pick another
+one, also when you are not a member of that center.
+
+Moving a job to another center needs the right to print with it. When editing
+a job, admins can choose from every active center. The person who queued the
+job must also be allowed to print with the new center, since that is checked
+when the job starts, so a move to a center they can't use is refused, also for
+an admin ([#4026](https://github.com/maziggy/bambuddy/issues/4026)).
+
 ### Label
 
 A job can carry a label of your own, up to 100 characters, such as an order number ("Order #7652"). Type it in **Label** in the print dialog; **Edit** changes it, and [bulk edit](#bulk-edit-modal) sets or removes it on every selected job ([#3847](https://github.com/maziggy/bambuddy/issues/3847)).
