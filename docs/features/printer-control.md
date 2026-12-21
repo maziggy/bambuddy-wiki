@@ -535,6 +535,24 @@ Click the badge to open a dropdown and pick the mode. The command is sent via MQ
 
 ---
 
+## :material-air-purifier: E1 Air Purifier
+
+With a Bambu E1 Air Purifier attached, a purifier badge appears in the controls row. It shows only while the printer reports the purifier as attached.
+
+The badge's colour follows the chamber PM2.5, as in Bambu Studio: green up to 50 µg/m³ (grey when **Off**), orange above 50, red above 100.
+
+Click it to see **PM2.5**, **Fan** (rpm) and **Filter used** (from the purifier's own counter; hidden if it reports none), and to pick a mode: **Auto**, **Max**, **Standard**, **Silent** or **Off**. The printer confirms a new mode after a few seconds; the panel shows it right away.
+
+| API | |
+|-----|---|
+| Status | `air_purifier` in `GET /printers/{id}/status`; `null` without a purifier |
+| Set the mode | `POST /printers/{id}/air-purifier?mode=auto` |
+
+!!! note "Permission Required"
+    Changing the mode requires **Printer Control** (`printers:control`) on that printer.
+
+---
+
 ## :material-arrow-all: Jog Controls
 
 Move the build plate, toolhead, or extruder directly from the printer card — useful for inspecting the plate through the camera after a print finishes, manually positioning the toolhead before loading filament, or purging the nozzle.
