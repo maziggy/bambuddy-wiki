@@ -84,7 +84,7 @@ When no tag is on the reader, you see a spool icon. Its color and the text below
 | Icon | Message | Meaning |
 |------|---------|---------|
 | Green ring | **Ready to scan** — Place a spool on the scale to identify it | The scale is empty |
-| Blue ring with a running arc | **Searching for tag…** — Keep the spool still | A spool is on the scale (more than 20 g, once the weight is stable) and its tag has not been read yet |
+| Blue ring with a running arc | **Searching for tag…** — Keep the spool still | A spool is on the scale (from 20 g, [adjustable](#scale-tab), once the weight is stable) and its tag has not been read yet |
 | Orange ring with a running arc | **Still searching…** — Turn the spool slowly. Spools without a tag can't be detected. | No tag was found within 4 seconds. The reader keeps searching |
 
 Turn the spool until its tag is above the reader; once the tag is read, the spool card appears. A spool without an NFC tag stays on the orange ring: [write a tag](#write-tag) for it first, or manage it from the inventory.
@@ -438,6 +438,7 @@ Each opens a modal showing live terminal-style output, an exit code, and a **Run
 - Current tare offset value
 - Current calibration factor
 - Last calibrated timestamp
+- **Start scanning from** — the weight from which the dashboard searches for a tag (5–250 g in steps of 5, default 20 g, saved per device). Set it above the weight of something you keep on the scale, such as a dust cover, and the dashboard stays on **Ready to scan** until a spool is on it. Tag reading and the displayed weight do not change
 - Two buttons: **Tare** and **Calibrate**
 
 **Tare** — quick zero adjustment. Press when the scale is empty to reset the zero point.
