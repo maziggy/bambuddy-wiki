@@ -505,7 +505,7 @@ Below the two checkboxes, the collapsed **Orientation & placement** row lets you
 
 - **Every copy is its own object**, also copies of one mesh in a 3MF and copies of an STL [combined onto one plate](file-manager.md#combine-stls-onto-one-plate-2999). A multipart object turns as one piece.
 - **The edits are for this slice only.** The library file or archive is never changed. They work with your presets and with [Slice as designed](#slice-as-designed-keep-the-files-embedded-settings), and **Slice all plates** includes every plate's edits.
-- **Each checkbox locks its own controls.** With **Auto-orient objects** on, the rotation controls are locked; with **Auto-arrange on the plate** on, the move controls are. Your edits stay and come back when you untick the box. A [cross-class re-slice](#cross-class-re-slice-single-nozzle-h2d) arranges anyway, so moves don't apply there either.
+- **Each checkbox locks its own controls.** With **Auto-orient objects** on, the rotation controls are locked; with **Auto-arrange on the plate** on, the move controls are. Your edits stay and come back when you untick the box. A [cross-class re-slice](#cross-class-re-slice-single-nozzle-h2d) arranges anyway, so moves don't apply there either. Nor do they with [copies of the plate](#copies-of-a-plate), which the slicer lays out.
 - **An archive needs its un-sliced source.** An archive that only has the sliced file can't be edited here; Auto-orient and Auto-arrange still work for it.
 - **A sliced 3MF can't be edited.** If the 3MF already contains G-code, edit its original model instead.
 
@@ -537,6 +537,21 @@ The slice endpoints, `POST /library/files/{id}/slice` and `POST /archives/{id}/s
 `instance_index` is the zero-based position in the 3MF's `<build>` list, not the object id; an STL has one instance, `0`. Angles are in degrees, in printer space, applied X, then Y, then Z, on top of the file's orientation. `translate_x_mm` and `translate_y_mm` move the object from where it is in the file. Fields you leave out stay unchanged. `auto_orient` ignores the angles and `auto_arrange` the moves.
 
 The previews are `POST /library/files/{id}/geometry-preview` and `POST /archives/{id}/geometry-preview`. They take the same body and permissions as the slice endpoints and return the sliced 3MF. Nothing is saved: no file, archive or slice job. Identical requests made at the same time share one slicer run, marked `X-Geometry-Preview-Cache: hit`.
+
+### Copies of a plate
+
+For a 3MF, a **Copies of the plate** field below the two checkboxes prints the plate that many times on one bed &mdash; ten sets of a part without opening the project in a desktop slicer to clone and arrange it.
+
+- **Each copy is another instance of the same object.** Bambuddy repeats every object on the plate in the file it sends to the slicer, so the painting, the modifier and negative parts and the per-object settings come with every copy. Your library file is not changed.
+- **The slicer lays the copies out.** Auto-arrange is on for such a slice whatever the checkbox said, and the box shows as ticked while there is more than one copy.
+- **Rotations apply to every copy, moves to none.** A turn made in [Orientation & placement](#rotate-and-move-single-objects) is made on each copy. The move controls are locked while there is more than one copy, and the 3D preview there shows the plate's own objects, without the copies.
+- **Copies always need the arrange.** On a [cross-class re-slice](#cross-class-re-slice-single-nozzle-h2d) too, copies the slicer cannot arrange fail the slice rather than being sliced where they are, on top of each other.
+- **Only the plate you picked is repeated** on a multi-plate project. The field is switched off while **Slice all plates** is ticked.
+- **When the copies do not all fit** the slicer refuses to arrange them, and the slice fails with *"The slicer could not arrange N copies on the plate: they may not all fit. Try fewer copies."* The slicer arranges with its own spacing, so a plate its designer packed tight by hand may not take even a second copy.
+- **Limits:** 1 to 100 copies, and at most 400 objects on the plate with the copies counted (40 copies of a 10-object plate).
+- **STL files** have no copies field here: [combine them into one 3MF](file-manager.md#combine-stls-onto-one-plate-2999), which takes a copies count per model.
+
+Through the API it is the `copies` field of `POST /library/files/{id}/slice` and `POST /archives/{id}/slice`. A request with `plate=0` is refused. An STL, or more than 400 objects with the copies, is accepted and the slice job then fails saying so. `object_rotations` name the plate's own objects and apply to every copy; their moves are ignored.
 
 ### Plate picker
 
