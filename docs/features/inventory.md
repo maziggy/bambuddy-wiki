@@ -1027,7 +1027,7 @@ Choose **Custom sheet…** at the bottom of the **Label size** list to describe 
 
 | Field | What to enter |
 |---|---|
-| **Page** | **A4** or **US Letter**. |
+| **Page** | **A4**, **US Letter**, or **4 × 6 in** (101.6 × 152.4 mm, portrait), the thermal label stock that prints several labels to cut apart. |
 | **Label width / Label height** | The size of one label, in mm. At least 40 mm wide and 20 mm tall, so the text fits. |
 | **Columns / Rows** | How many labels across and down. Up to 20 columns and 40 rows. |
 | **Top margin / Left margin** | From the top and left edges of the page to the first label, in mm. |
