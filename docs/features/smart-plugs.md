@@ -679,7 +679,9 @@ Automatically turn on printer before prints:
 1. Enable **Auto Power On** for the plug
 2. When a queued print is ready:
    - Bambuddy turns on the plug
-   - Waits for printer to boot
+   - Waits for printer to boot and connect (up to 3 minutes)
+   - Waits until the AMS has reported the filament in every occupied slot
+     (up to a minute), so the filament match sees what is loaded
    - Starts the print
 
 This works for a job pinned to one printer and for a job queued against a
