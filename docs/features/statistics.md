@@ -111,12 +111,12 @@ Pie chart of material distribution:
 
 How much of the filament of the completed prints in the selected range ended up in the parts, and how much went to support, the prime tower, purges, the brim and skirt, and the prime line, from each archive's [split](archiving.md#where-the-filament-goes):
 
-- A bar of the five parts, then each part with its grams, glyph and share
+- A bar of the six parts, then each part with its grams, glyph and share
 - **Not in the part:** the grams that did not end up in a part, and their share
 - How many completed prints it covers
-- **Most filament not in the part:** the five archives that wasted the most in the range, each with its grams not in the part, of its total
+- **Most filament not in the part:** up to five archives that wasted the most in the range, each with its grams not in the part, of its total. A user who may only see their own archives gets only those in the list
 
-Only completed prints count, once each: the split is as sliced, and a print that failed or was stopped part way used less. A print of another plate than the one its archive's split was read from is left out. Archives whose split has not been read yet, or whose file has no G-code, are left out too.
+Only completed prints count, once each, with the split of the plate they printed: the split is as sliced, and a print that failed or was stopped part way used less. Archives whose split has not been read yet, or whose file has no G-code, are left out, and so is a print of a file with several plates when Bambuddy does not know which plate it was.
 
 ### By Supplier
 

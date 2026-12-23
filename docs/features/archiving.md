@@ -223,7 +223,7 @@ A link to an archive that was [merged](#merging-duplicates) into another opens t
 
 ![Where the filament goes, in the archive window](../assets/filament-split-archive.png){ .screenshot }
 
-On a multi-colour print a large share of the filament never ends up in the part: it is pushed out on colour changes, printed into the prime tower, the support or the brim, or laid down as the line at the start of the print. The archive window splits the filament of the plate the archive printed into six parts, each with its grams and its share of the total:
+On a multi-colour print a large share of the filament never ends up in the part: it is pushed out on colour changes, printed into the prime tower, the support or the brim, or laid down as the line at the start of the print. The archive window splits the filament of the plate printed last into six parts, each with its grams and its share of the total. A file with several plates has a split for each, so after a reprint of another plate the window shows that plate's:
 
 | Part | Glyph | What it counts |
 |------|-------|----------------|
@@ -238,7 +238,7 @@ Under the parts, a line such as **Not in the part: 76.1 g (44%)** adds up everyt
 
 The figures are as sliced: they are read from the archive's own G-code, Bambu Studio's or OrcaSlicer's, with the file's own filament diameter and density. The reload after each filament cut puts back what the cut pulled, so it counts for nothing. The total can differ by a few percent from the slicer's own figure, which leaves most of the prime line out. A print that stopped part way used less than its archive's split; [Statistics](statistics.md#where-the-filament-goes) adds up completed prints only for that reason.
 
-An archive whose file has no G-code (a source file, or an archive without its 3MF) shows no split. Bambuddy reads each file once, in the background: a new archive's split appears shortly after its print starts, and the archives made before an upgrade to this version are read one file at a time, starting a minute after Bambuddy starts. A large G-code takes a few seconds.
+An archive whose file has no G-code (a source file, or an archive without its 3MF) or is damaged shows no split, and neither does a file with several plates while it is not known which one printed. Bambuddy reads each file once, in the background: a new archive's split appears shortly after its print starts, and the archives made before an upgrade to this version are read one file at a time, starting a minute after Bambuddy starts. A large G-code takes a few seconds.
 
 ### Per-archive Print Log
 

@@ -495,7 +495,7 @@ GET /archives/{id}
 
 The id of an archive merged into another (see [Merge Duplicate Archives](#merge-duplicate-archives)) returns the archive it went into.
 
-`filament_breakdown` is where the filament of the plate the archive printed goes, as sliced: grams per part, in total (`parts`) and per filament slot (`filaments`, 1-based), the plate it was read from, the total and the grams not in the part. It is `null` until the archive's file has been read, and for a file without G-code. See [Where the filament goes](../features/archiving.md#where-the-filament-goes).
+`filament_breakdown` is where the filament of the plate the archive printed last (`plate_id`) goes, as sliced: grams per part, in total (`parts`) and per filament slot (`filaments`, 1-based), the plate, the total and the grams not in the part. It is `null` until the archive's file has been read, for a file without readable G-code, and for a file with several plates when the printed plate is not known. See [Where the filament goes](../features/archiving.md#where-the-filament-goes).
 
 ```json
 "filament_breakdown": {
@@ -1363,7 +1363,7 @@ GET /archives/stats
 }
 ```
 
-`filament_breakdown` adds up the completed prints in the period whose archive has a split ([Where the filament goes](../features/archiving.md#where-the-filament-goes)), with the five archives that wasted the most; `null` when there are none.
+`filament_breakdown` adds up the completed prints in the period whose archive has a split ([Where the filament goes](../features/archiving.md#where-the-filament-goes)), each by the plate it printed, with up to five archives that wasted the most, only ones the caller may see; `null` when there are none.
 
 ### Export Statistics
 
