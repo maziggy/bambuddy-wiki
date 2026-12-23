@@ -688,6 +688,7 @@ Everything else is optional and shown here with its default:
 | `BAMBUDDY_OIDC_REQUIRE_EMAIL_VERIFIED` | `true` | Reject unverified addresses |
 | `BAMBUDDY_OIDC_ICON_URL` | *(none)* | Same rules as the UI icon field |
 | `BAMBUDDY_OIDC_AUTOLOGIN` | `false` | Redirect straight to this provider |
+| `BAMBUDDY_OIDC_AUTOLOGIN_REMEMBER` | `false` | Keep autologin sign-ins after the tab or app is closed |
 | `BAMBUDDY_OIDC_DEFAULT_GROUP` | *(none)* | Group new users land in — a group **name**, see below |
 | `BAMBUDDY_OIDC_GROUP_CLAIM` | `groups` | Claim to read IdP groups from — see [Group Sync](#group-sync) |
 | `BAMBUDDY_OIDC_GROUP_MAPPING` | *(none)* | JSON object mapping IdP groups to BamBuddy group **names** |
@@ -973,6 +974,8 @@ The login page never gets stuck on a dead IdP:
 If the provider returns an error or Bambuddy cannot finish the sign-in after the provider redirects you back, the login page shows the error. Select the provider button when you are ready to try again.
 
 Disabling a provider also clears its autologin effect even if the flag stays set on the row.
+
+An autologin sign-in skips the login form, so there is no Remember Me checkbox to tick: by default the sign-in lasts until the tab or app is closed, and the next visit goes through the provider again. Turn on **Keep autologin sign-ins** below the Autologin toggle (`BAMBUDDY_OIDC_AUTOLOGIN_REMEMBER=true` for the env-managed provider) to keep it like a ticked Remember Me, until the [Session Policy](#session-policy) lifetime ends. This is what a phone home-screen app needs to stay signed in. Leave it off where people share a computer.
 
 #### Recovery: `BAMBUDDY_LOCAL_LOGIN=true`
 
