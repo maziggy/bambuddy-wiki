@@ -439,6 +439,7 @@ An archive is a file. Each print of it is a **run** with its own printer, plate,
 - `GET /archives/{id}?run_id=<run>` returns the archive as that run printed it: the run's printer, status, times, plate, verdict, video and photos.
 - `PATCH /archives/{id}` with `run_id` sets one finished run's outcome: only `user_verdict` (with its `user_verdict_source`), `status` and `failure_reason` (`400` for other fields; `404` for a run that is not the archive's, is still printing, or is on a printer outside your access).
 - `latest_run_id` on an archive is its latest run by start, a print running now included: the one its per-print fields show.
+- `queue_item_id` on a run (in `GET /print-log/` and `GET /archives/{id}/runs`) is the queue job that started it, so an app that queued a job can find its prints, reprints included. `null` for a print that did not come from the queue.
 
 **Deprecated fields.** On an archive, `status`, `started_at`, `completed_at`, `failure_reason`, `user_verdict`, `user_verdict_source`, `user_verdict_at`, `printer_id`, `plate_id`, `timelapse_path`, `actual_time_seconds`, `time_estimate_seconds` (the estimate for the plate it printed, which `time_accuracy` compares with; `print_time_seconds` adds every plate up) and `time_accuracy` describe its latest run, `energy_kwh`, `energy_cost` and `wear_cost` its first, and `photos` holds every run's finish photos together with the ones uploaded by hand. They are flagged `deprecated` in the OpenAPI schema and stay for one more release. Read them from the runs instead.
 
