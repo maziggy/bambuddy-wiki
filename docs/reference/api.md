@@ -839,6 +839,7 @@ A file or job can clear its own plate: after a successful print the queue does n
 |-------|-------|-------|
 | `POST /queue` | `clears_plate` (bool, optional) | Leave it out to take the library file's value; for a job that may run on any printer of a model, the value shared by all its alternatives; else the archive's; else `false`. An explicit value always wins and applies to every alternative |
 | `POST /queue`, `variants[]` | `clears_plate` (bool, optional) | Per alternative; leave it out to take that alternative's file value. The alternative that prints decides |
+| `POST /queue` | `bed_levelling`, `flow_cali`, `nozzle_offset_cali` (`off`/`on`/`auto`), `vibration_cali`, `layer_inspect`, `timelapse` (bool), all optional | Leave one out to take its default from **Settings > Print Queue**; a value you send, `false` included, is used as sent |
 | `PATCH /queue/{id}` and `PATCH /queue/bulk` | `clears_plate` (bool, optional) | Sets it for the job(s) and all their alternatives |
 | Queue item response | `clears_plate` (bool) | |
 | `GET /library/files`, `GET /library/files/{id}` | `clears_plate` (bool) | |
