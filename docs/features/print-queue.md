@@ -211,7 +211,7 @@ Bambu Studio 02.09.02.62 can print *mixed* colours on the P3C and H3C: a project
 - Only the physical filaments get an AMS slot dropdown. A mixed colour is never loaded, matched, force-colour-matched or charged; filament usage stays per physical filament
 - Under the dropdowns, **Mixed filament** lists each mixed colour the plate prints: a swatch, then its recipe in the same colour names as the rows above, such as *Cyan 35% + Magenta 65%*. A gradient shows the colours it runs between and the range of the first one from bottom to top, such as *Cyan → Magenta 90% → 10%*
 - The plate pickers, the model viewer and the printer's file manager add **+ N mixed** to a plate's filament count, and the archive lists each plate's mixed colours under its filaments
-- The print goes out with one AMS mapping entry per project filament, `-1` for each mixed one, exactly as Bambu Studio sends it
+- The print goes out with one AMS mapping entry per project filament, up to 32 entries, `-1` for each mixed one, exactly as Bambu Studio sends it
 - API clients find them as `mixed_filaments` on the plates endpoints (per plate) and the filament-requirements endpoints, apart from `filaments`
 
 Slicing a project with mixed colours in Bambuddy is not supported yet; slice it in Bambu Studio and upload the sliced `.gcode.3mf`.
