@@ -1582,6 +1582,8 @@ When using model-based assignment, you can override the filament colors and type
 4. Select an override to change the color or type for that slot
 5. Click the reset button to revert to the original 3MF value
 
+A loaded filament goes by the color name of the spool [assigned to its tray](inventory.md) in your inventory, and the job is saved with that name. Without an assigned spool, and with [Spoolman](spoolman.md), it is named after the closest known color, so a third-party Charcoal Black can read **Dark Gray** ([#4093](https://github.com/maziggy/bambuddy/issues/4093)).
+
 The scheduler uses the overridden values when matching filaments:
 
 - **Color preference**: Printers with exact color matches for your overrides are preferred
