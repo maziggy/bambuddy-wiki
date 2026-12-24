@@ -192,6 +192,7 @@ With more than one printer, a row of **printer buttons** is at the top, each wit
 
 - **Regular AMS units** (4-slot) are shown in a grid with color previews, fill levels, temperature, and humidity readings.
 - **Single-slot units** (AMS-HT, external) appear in a separate row below.
+- A slot with an assigned spool shows the spool's material and subtype, and below it the brand and color (single-slot units: material and subtype). Without an assigned spool it shows the material the printer reports.
 - Tap a slot to assign the spool. If the spool was in another slot, it leaves that one.
 
 **Printers that are off** come after the ones that are online and show their last known slots. Tap a slot as usual: the assignment is saved, and the slot is marked **Pending** until the printer is back and has received it. Tap a pending slot to take the spool out again with **Remove pending**, or to replace it with the spool on the scale with **Assign this spool**. A printer whose slots Bambuddy has not seen since it started shows "Off, unknown" and can't be selected.
