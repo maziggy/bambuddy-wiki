@@ -539,7 +539,7 @@ Click the badge to open a dropdown and pick the mode. The command is sent via MQ
 
 With a Bambu E1 Air Purifier attached, a purifier badge appears in the controls row. It shows only while the printer reports the purifier as attached.
 
-The badge's colour follows the chamber PM2.5, as in Bambu Studio: green up to 50 µg/m³ (grey when **Off**), orange above 50, red above 100.
+The badge's colour follows the PM2.5 of the filtered exhaust, as in Bambu Studio: green up to 50 µg/m³ (grey when **Off**), orange above 50, red above 100.
 
 Click it to see **PM2.5**, **Fan** (rpm) and **Filter used** (from the purifier's own counter; hidden if it reports none), and to pick a mode: **Auto**, **Max**, **Standard**, **Silent** or **Off**. The printer confirms a new mode after a few seconds; the panel shows it right away.
 
