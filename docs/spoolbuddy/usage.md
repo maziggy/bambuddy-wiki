@@ -24,7 +24,7 @@ The interface has a fixed top bar and bottom navigation visible on every screen.
 | Element | Position | Description |
 |---------|----------|-------------|
 | **SpoolBuddy logo** | Left | Branding |
-| **Printer selector** | Center | Dropdown to pick the active printer. Auto-selects the first online printer. Shows "No printers online" when none are connected. |
+| **Printer selector** | Center | Dropdown to pick the active printer. At start it selects the printer a spool was last assigned on, if it is online, otherwise the first online printer. Shows "No printers online" when none are connected. |
 | **Connection indicator** | Right | WiFi-style signal bars (white = connected, red = offline) and a green LED dot when the backend is reachable. |
 | **Clock** | Far right | Live clock, updated every second. Respects your configured time format. |
 
@@ -186,13 +186,17 @@ Opened from the "Link to Spool" button on unknown tags:
 
 ### Assign to AMS Modal
 
-Opened from the "Assign to AMS" button on known spools. This is a full-screen overlay showing all AMS units on the selected printer:
+Opened from the "Assign to AMS" button on known spools. This is a full-screen overlay showing all AMS units on the selected printer.
+
+With more than one printer, a row of **printer buttons** is at the top, each with the printer's name and its number of free AMS slots. The printer selected in the top bar is preselected; tap another one to see its slots. With many printers the buttons wrap into more rows and scroll.
 
 - **Regular AMS units** (4-slot) are shown in a grid with color previews, fill levels, temperature, and humidity readings.
 - **Single-slot units** (AMS-HT, external) appear in a separate row below.
-- Tap a slot to assign the spool.
+- Tap a slot to assign the spool. If the spool was in another slot, it leaves that one.
 
-If no printer is selected in SpoolBuddy, the modal first shows a printer picker. Choose the printer, tap a slot, then press **Assign Spool** to confirm.
+**Printers that are off** come after the ones that are online and show their last known slots. Tap a slot as usual: the assignment is saved, and the slot is marked **Pending** until the printer is back and has received it. Tap a pending slot to take the spool out again with **Remove pending**, or to replace it with the spool on the scale with **Assign this spool**. A printer whose slots Bambuddy has not seen since it started shows "Off, unknown" and can't be selected.
+
+With the built-in inventory, a spool assigned to an empty slot is also marked **Pending** until you insert it.
 
 **Material mismatch warning** — if the spool's material doesn't match what's configured on the slot, a confirmation dialog appears explaining the mismatch before proceeding.
 
