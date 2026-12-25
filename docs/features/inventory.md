@@ -1106,8 +1106,8 @@ Built-in inventory and Spoolman labels are built from the same fields, so a spoo
 
 #### Monochrome labels
 
-- **QR code:** every module is a whole number of dots of a 203 dpi printer, four where that fits the label, else three, so the code scans off small labels too. Labels printed straight to a Brother QL get a code made for its 300 dpi. It stays sharp only when printed at 100 %. A long address makes a denser code; a short **External URL** helps.
-- **Layout, from 38 × 25 mm:** the QR code is at the bottom right and the spool ID at the top right, so the lines above the code use the full width. Without the QR code, the spool ID takes its corner. The text is larger where the label has room for it, so ticking fewer lines makes them easier to read. Where it is tight, short neighbouring values share a line, for example `PLA · Matte · #E8F0E0`, and long text gets a little smaller before it is cut off with an ellipsis. The order of the lines stays the same.
+- **QR code:** every module is a whole number of dots of a 203 dpi printer, four where that fits the label, else fewer, so the code scans off small labels too. Labels printed straight to a Brother QL get a code made for its 300 dpi. It stays sharp only when printed at 100 %. A long address makes a denser code; a short **External URL** helps.
+- **Layout, from 38 × 25 mm:** the QR code is at the bottom right and the spool ID at the top right, so the lines above the code use the full width. Without the QR code, the spool ID takes its corner. The text is larger where the label has room for it, so ticking fewer lines makes them easier to read. Where it is tight, short neighbouring values share a line, for example `PLA · Matte · #E8F0E0`, and long text gets a little smaller. A web address or storage path breaks after a slash, hyphen or dot, and a word too long for a line breaks inside it with a hyphen. Only a row's last line is cut off with an ellipsis. The order of the lines stays the same.
 - Smaller labels have the spool ID at the bottom, like colour labels.
 
 ### What ends up in the QR
