@@ -285,7 +285,7 @@ A job can carry a label of your own, up to 100 characters, such as an order numb
 
 ### Remove the Sliced File Once It Prints
 
-Printing a sliced file from the library leaves the file in the library after the print, next to its copy in the archive. For a file you sliced only to print it once, tick **Remove from the library once it has started printing (the archive keeps it)** in the print dialog ([#3880](https://github.com/maziggy/bambuddy/issues/3880)).
+Printing a sliced file from the File Manager leaves the file there after the print, next to its copy in the archive. For a file you sliced only to print it once, tick **Remove from File Manager once it has started printing (the archive keeps a copy)** in the print dialog ([#3880](https://github.com/maziggy/bambuddy/issues/3880)).
 
 - It is **off by default**, since it deletes a library file.
 - The file is removed when the first job using it starts; the print's archive keeps its own copy, so it can be reprinted from **Archives**. Other queued jobs for the same file (a quantity above one, or several printers) print from that archive copy.
