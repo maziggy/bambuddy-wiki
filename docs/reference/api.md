@@ -374,6 +374,14 @@ PATCH /printers/{id}
 }
 ```
 
+Fields for a printer with a chamber and a BirdsEye camera:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `detection_camera` | string \| null | The camera failure detection reads: `chamber` or `birdseye`. `null` means `chamber` |
+| `detection_camera_at_print_start` | bool | Keep that camera live during prints. See [Failure Detection](../features/failure-detection.md) for when it switches. Default `false` |
+| `plate_detection_roi_birdseye` | object \| null | The plate check's detection area for the BirdsEye camera, as `{"x", "y", "w", "h"}` in fractions of the picture. `null` clears it. `plate_detection_roi` is the chamber's |
+
 ### Delete Printer
 
 ```http
@@ -1509,7 +1517,33 @@ Returns MJPEG stream. Query params:
 GET /printers/{id}/camera/snapshot
 ```
 
-Returns single JPEG image. Accepts the same `token` query param.
+Returns single JPEG image. Accepts the same `token` query param. It shows the camera that is live now; see `active_camera` in the printer status.
+
+### Switch Live-View Camera
+
+```http
+POST /printers/{id}/camera/liveview?camera=chamber
+```
+
+On printers with a BirdsEye camera, picks which camera feeds the live view (`chamber` or `birdseye`). Needs `printers:control` (API keys: Control Printer). The switch is global: Bambu Studio and Handy follow. Answers `{"active_camera": "chamber"}` once the printer confirms; `400` when the printer isn't connected or has no such camera, `409` when the printer uses an external camera, `500` when the command can't be sent to the printer, `504` when the printer doesn't confirm in 5 seconds. Frames from before the switch are never served afterwards. The printer status lists the switchable cameras in `cameras` and the live one in `active_camera`.
+
+### Plate Check
+
+| Endpoint | Description | Permission |
+|----------|-------------|------------|
+| `GET /printers/{id}/camera/check-plate` | Compares the current picture with the empty-plate references | `camera:view` |
+| `POST /printers/{id}/camera/plate-detection/calibrate` | Saves the current picture as a reference | `printers:update` |
+| `GET /printers/{id}/camera/plate-detection/status` | Whether the plate check is available and calibrated | `camera:view` |
+| `GET /printers/{id}/camera/plate-detection/references` | Lists the saved references | `camera:view` |
+
+Each answer carries `camera`, which is `chamber` or `birdseye` on a printer with both cameras. In the references list it is on each entry.
+
+- **check-plate**: the camera whose references and detection area the check used
+- **calibrate**: the camera the new reference belongs to
+- **status**: the camera a check would read now
+- **references**: the camera the reference was taken with. `null` counts as `chamber` on a printer with both cameras
+
+`camera` is `null` for a printer with one camera, for an external camera, and while the live camera isn't known.
 
 ### Stop Stream
 
