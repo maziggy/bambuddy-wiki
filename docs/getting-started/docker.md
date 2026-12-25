@@ -531,6 +531,9 @@ When running in Docker with `network_mode: host`, Bambuddy uses **subnet scannin
 !!! info "How It Works"
     Subnet scanning checks each IP address in the range for open ports 8883 (MQTT) and 990 (FTPS). When both ports are open, it sends an SSDP query to get the printer's name, serial number, and model.
 
+!!! tip "Printers whose address changes"
+    Once a printer is added, Bambuddy notices when an offline printer comes back at another address and offers it on the printer card ([Printer Address Changes](../features/monitoring.md#printer-address-changes)). This needs the printers' SSDP broadcasts, so it works with `network_mode: host` and `macvlan` but not with `bridge` networking. With `bridge`, give your printers DHCP reservations.
+
 ---
 
 ## :material-help-circle: Troubleshooting
