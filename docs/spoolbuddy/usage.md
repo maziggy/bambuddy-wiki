@@ -438,7 +438,7 @@ Each opens a modal showing live terminal-style output, an exit code, and a **Run
 - Current tare offset value
 - Current calibration factor
 - Last calibrated timestamp
-- **Start scanning from** — the weight from which the dashboard searches for a tag (5–250 g in steps of 5, default 20 g, saved per device). Set it above the weight of something you keep on the scale, such as a dust cover, and the dashboard stays on **Ready to scan** until a spool is on it. Below this weight the dashboard shows the scale as 0 g. Tag reading does not change
+- **Start scanning from** — the weight from which the dashboard searches for a tag (5–250 g in steps of 5, default 20 g, saved per device). Set it above the weight of something you keep on the scale, such as a dust cover, and the dashboard stays on **Ready to scan** until a spool is on it. Below this weight the dashboard shows the scale as 0 g. A tag on the reader is still read at any weight
 - Two buttons: **Tare** and **Calibrate**
 
 **Tare** — quick zero adjustment. Press when the scale is empty to reset the zero point.
