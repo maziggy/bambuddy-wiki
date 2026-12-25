@@ -194,7 +194,7 @@ With more than one printer, a row of **printer buttons** is at the top, each wit
 - **Single-slot units** (AMS-HT, external) appear in a separate row below.
 - Tap a slot to assign the spool. If the spool was in another slot, it leaves that one.
 
-**Printers that are off** come after the ones that are online and show their last known slots. Tap a slot as usual: the assignment is saved, and the slot is marked **Pending** until the printer is back and has received it. Tap a pending slot to take the spool out again with **Remove pending**, or to replace it with the spool on the scale with **Assign this spool**. A printer whose slots Bambuddy has not seen since it started shows "Off, unknown" and can't be selected.
+**Printers that are off** come after the ones that are online and show their last known slots. Tap a slot as usual: the assignment is saved, and the slot is marked **Pending** until the printer is back and has received it. Tap a pending slot to take the spool out again with **Remove pending**, or to replace it with the spool on the scale with **Assign this spool**. If the pending spool is the one on the scale, **Assign again** sends its assignment once more. A printer whose slots Bambuddy has not seen since it started shows "Off, unknown" and can't be selected.
 
 With the built-in inventory, a spool assigned to an empty slot is also marked **Pending** until you insert it.
 
