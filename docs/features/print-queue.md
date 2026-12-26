@@ -25,7 +25,7 @@ The Queue page has **five tabs** along the top:
 | **Queue** | The live print order — pending, scheduled, printing, and waiting items. Layout toggle switches between a flat list and per-printer section cards (each with aggregate item count, total time, and total filament weight). |
 | **Batches** | Batch orders — what each order asked for against what has actually been produced, with per-plate progress, what is still owed, and measured cost. See [Batch Orders](#batch-orders). The tab badge counts active orders. |
 | **History** | Past prints in a responsive 1 / 2 / 3-column grid. Two-line rich rows with filament color swatch, weight, type, user attribution, and inline error message on failed / skipped rows. Hover any thumbnail to see it at 256&times;256 next to it. |
-| **Timeline** | A Gantt swimlane — one row per printer (plus per target_model and unassigned) with bars positioned by start time and sized by duration. Live NOW marker; rolling window of 2, 6, 12 or 24 hours with step buttons. Only committed schedules are rendered (see [Timeline View](#timeline-view) below). |
+| **Timeline** | A Gantt swimlane — one row per printer (plus per target_model and unassigned) with bars positioned by start time and sized by duration. Live NOW marker; rolling window of 2, 6, 12 or 24 hours with step buttons. Committed schedules and forecasts conditional on plate confirmation are rendered (see [Timeline View](#timeline-view) below). |
 | **Pipelines** | The Slicer Pipelines dashboard — runs and their jobs. Lives here rather than in its own sidebar entry so the Print Queue page is the single place to look for what is running and what ran. |
 
 The active tab is remembered across reloads.
@@ -1087,7 +1087,7 @@ Each queued print shows:
 
 ## :material-timeline: Timeline View
 
-The **Timeline** tab renders the upcoming and active fleet as a true Gantt swimlane — one horizontal row per printer (plus per target_model and unassigned) with jobs as colored bars positioned by start time and sized by duration. It's a forecast view: if a lane is empty, that printer / model has nothing committed to render.
+The **Timeline** tab renders the upcoming and active fleet as a true Gantt swimlane — one horizontal row per printer (plus per target_model and unassigned) with jobs as colored bars positioned by start time and sized by duration. It's a forecast view: if a lane is empty, that printer / model has no committed schedule or conditional plate-clearance forecast to render.
 
 ### Layout
 
@@ -1101,18 +1101,21 @@ The **Timeline** tab renders the upcoming and active fleet as a true Gantt swiml
 
 ### What renders
 
-The Timeline only shows **committed schedules** so it reads as a real forecast:
+The Timeline shows **committed schedules** and **conditional plate-clearance forecasts** so it reads as a real forecast:
 
 | Status | Renders? | Why |
 |---|---|---|
 | Currently printing | Yes | Real start time, real progress |
 | Pending with `scheduled_time` | Yes | Explicit start commitment |
 | Pending ASAP, behind an active print | Yes | Chained ETA from current print's end time |
-| Pending ASAP, on an idle printer | **No** | No commitment to render &mdash; would be misleading |
+| Pending, waiting for plate confirmation on a specific printer | Yes, on a lane with a forecast | Estimated schedule conditional on clearing the plate |
+| Pending ASAP, on an idle printer without a scheduled or plate-clearance forecast | **No** | No commitment to render &mdash; would be misleading |
 | Staged ("Queue Only" / `manual_start`) | **No** | Awaiting manual release |
-| Waiting (`waiting_reason` set) | **No** | Blocked on filament / printer state |
+| Waiting for other reasons (e.g. missing filament or an offline printer) | **No** | Still blocked |
 
-A lane is **dropped entirely** if it has no active print AND no scheduled item that meets these criteria. If the whole fleet is idle with nothing committed, the tab shows an empty-state notice instead of a misleading blank Gantt.
+Jobs assigned to a specific printer stay eligible for the Timeline when their only waiting reasons are that the printer is busy or waiting for plate confirmation. If a printer has no running print and its first eligible queued job is waiting for plate confirmation, **Waiting for plate confirmation** appears below the printer name. The queued bars chain from the NOW marker, respecting any later scheduled start times. This forecast assumes the plate is cleared now; it does not start the print or change the scheduler's decisions. Jobs assigned to a printer model (e.g. **Any P2S**) and unassigned jobs keep their existing behaviour.
+
+Printer lanes remain visible even when they have no jobs to render. If there are no committed or conditional forecasts for the fleet, the tab shows an empty-state notice.
 
 Within a lane, bars chain in the order the scheduler will dispatch them &mdash; queue position normally, or [Shortest Job First](#shortest-job-first-sjf) order when SJF is enabled.
 
