@@ -180,7 +180,7 @@ Each archive displays as a card with key information:
 - **Thumbnail** - Visual preview
 - **Filename** - Original file name
 - **Printer** - Which printer completed it
-- **Duration** - How long its latest print took, with a badge comparing it to the slicer's estimate for the plate that print printed (hover for both). A multi-plate file is measured plate by plate, not against the whole file
+- **Duration** - How long its latest print took, with a badge comparing it to the slicer's estimate for the plate that print printed (hover for both). A plus means it took longer than estimated, a minus means it finished early. A multi-plate file is measured plate by plate, not against the whole file
 - **Result** - Success, failed, or stopped
 - **Filament** - Material and weight used (slicer estimate from the 3MF — actual per-run usage lives in the [Print Log](#per-archive-print-log) below)
 - **Object Count** - Number of printable objects in the 3MF
