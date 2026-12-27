@@ -20,12 +20,11 @@ What helps us help you:
 
 ## Known limits
 
-- New orders arrive by polling: Shopify within about a minute, Etsy within 5 minutes.
+- New Shopify orders arrive by polling, within about a minute. Etsy orders arrive when you upload Etsy's Order Items file.
 - A whole order ships at once. Partial shipments are done in Shopify.
 - An order that is partly collected and partly shipped is treated as shipped.
 - An order edited in Shopify while it is printing waits in **To do**: once printing has started, Orders doesn't add or remove prints in Bambuddy by itself.
-- An Etsy order refunded in part still prints every item: Orders reads an Etsy order's items once.
-- In some regions Etsy only lets partner apps mark orders shipped. There the order says so; mark it shipped on Etsy, and Orders follows.
+- Etsy's file can't tell Orders that an order was cancelled or refunded: press **Cancelled on Etsy** on the order. An order refunded in part still prints every item.
 - Bambuddy's queue gets one batch per print file per order, so an order with three different items shows up there as three groups. Orders shows them together.
 
 ## Lost the admin password

@@ -1,11 +1,11 @@
 ---
 title: Connecting shops
-description: Connect a Shopify store or an Etsy shop to Bambuddy Orders
+description: Connect a Shopify store, or import Etsy orders from Etsy's Order Items file, in Bambuddy Orders
 ---
 
 # Connecting shops
 
-Orders takes in orders from any number of Shopify stores and Etsy shops at the same time, up to the number your plan includes (Starter 2, Pro 10, both kinds together). **Settings → Shops** shows how many are connected out of how many.
+Orders takes in orders from any number of Shopify stores and Etsy shops at the same time (Etsy shops by file), up to the number your plan includes (Starter 2, Pro 10, both kinds together). **Settings → Shops** shows how many are connected out of how many.
 
 A disconnected shop keeps its orders and history and frees its place. Connecting a shop beyond your plan is refused with a message saying so; shops already connected are never cut off.
 
@@ -42,16 +42,38 @@ Orders reads products and paid orders (and pickup orders the buyer pays for at t
 
 ## Etsy
 
-Etsy needs no app of your own. Activate your licence first: Orders reaches Etsy through our gateway, which holds our Etsy app's key.
+Etsy doesn't let Orders connect to a shop, so Etsy orders come in from a file instead: the **Order Items** file Etsy gives every seller. Nothing reaches Etsy, and no key or gateway is involved.
 
-1. In Orders, go to **Settings → Shops**, press **Connect an Etsy shop**, then **Open Etsy to approve**.
-2. A Bambuddy page opens in a new tab and shows the address of your Orders. Check that it is yours and press **Continue to Etsy**.
-3. Sign in to Etsy with your shop's account and approve. You come back to **Settings → Shops**, which says the shop is connected. Its listings and orders come in with the next check.
+### Add the shop
 
-Etsy shares one allowance of requests among all sellers, so Orders checks an Etsy shop for new orders every 5 minutes and its listings every hour. **Check now** does both at once.
+In **Settings → Shops**, press **Add an Etsy shop (file import)**, give it a name (Etsy's file doesn't name the shop), and press **Add shop**. It counts towards your plan's shops like any other.
 
-**What passes through the gateway.** The gateway adds our app's key to each request and passes it on to Etsy, and Etsy's answer back to your Orders. It only allows the requests Orders needs (shop, listings, orders, shipments). Orders pass through without being stored; the gateway only notes which Etsy shop is connected to which licence. Your Etsy access stays encrypted in your installation.
+### Import orders
 
-If Etsy stops giving access (you withdrew it on Etsy, or the shop wasn't used for 90 days), Orders says so; press **Connect again**.
+1. In Etsy's **Shop Manager**, open **Settings → Options → Download Data**.
+2. Under **Orders**, choose the month and download **Order Items**. It has one row per item sold. The other download there, **Orders**, has no items: Orders refuses it and says so.
+3. In Orders, press **Import Order Items file** on the shop's card and pick the file.
 
-The term "Etsy" is a trademark of Etsy, Inc. This application uses the Etsy API but is not endorsed or certified by Etsy, Inc.
+The card then says what came in: new orders, orders closed because the file shows them shipped, and orders that were here already. It also lists what was left out (orders shipped before they ever came in, unpaid orders) and any row it couldn't read, with its line number. An order with a row it can't read is left out whole, so half an order is never printed.
+
+Import as often as you like, for example every morning: uploading the same month again adds nothing twice. Orders know their Etsy order number, and items their transaction number.
+
+**What is taken in.** Paid orders that aren't shipped yet, with their items, the buyer's choices (colour, size and so on) and personalisation. Each listing becomes a product on **Products**, and each set of choices a variant, to be set up once like any other. The buyer's name and address are in Etsy's file, but Orders never stores them: only the country, when the file gives it as a two-letter code.
+
+Columns are found by their names, not their places, because Etsy has moved them between years.
+
+### Ship and cancel
+
+**Ship** closes an Etsy order in Orders only, with the carrier and tracking you type in. Mark it shipped on Etsy too, with the same tracking: Etsy then emails the buyer. An order you marked shipped on Etsy before shipping it here is closed by the next import.
+
+The file can't say that an order was cancelled or refunded. Open the order and press **Cancelled on Etsy**: print jobs not started yet are taken out of Bambuddy's queue, and an order already printing waits in **To do**, as for a cancellation in Shopify.
+
+### Not checked yet
+
+The import is built from descriptions of Etsy's file, not yet from real ones. If something comes in wrong (a choice split in two, personalisation cut short, no country), please send us your Order Items file with the buyers' names and addresses blanked.
+
+### Etsy shops connected before
+
+An Etsy shop connected through Etsy's API before keeps its card, its orders and its history. Etsy has withdrawn our app, so it no longer syncs. Add an Etsy shop (file import) for its new orders.
+
+The term "Etsy" is a trademark of Etsy, Inc. Bambuddy Orders is not endorsed or certified by Etsy, Inc.

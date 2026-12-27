@@ -18,7 +18,7 @@ It is a separate application from Bambuddy, with a yearly licence. Bambuddy itse
 
 ## How an order flows
 
-1. A buyer pays in your shop. Within about a minute (Etsy: within 5 minutes) the order is in Orders.
+1. A buyer pays in your shop. Within about a minute the order is in Orders. Etsy orders come in when you upload Etsy's Order Items file.
 2. Orders looks up the product's setup: which print file, which plate, how many units a plate holds. Items already on your shelf are taken from stock.
 3. The prints go to Bambuddy's queue, as one batch per print file, and Orders shows their progress under **In production**.
 4. Printed orders wait under **To pack** with a pick list. You pack them, enter the tracking numbers, and press **Ship**: the shop marks the order fulfilled and emails the buyer (in Shopify, only if you leave **notify** on).
@@ -29,7 +29,7 @@ Anything Orders can't decide alone (a product without a setup, a personalised it
 
 Orders runs on your own server, next to Bambuddy. Your shop credentials stay encrypted in your installation, and Orders stores no buyer names, email or postal addresses: only the order number, the items, the total and the country it ships to.
 
-Etsy is the one exception to "nothing leaves your server": Etsy requires our app's key on every request, so Etsy requests pass through our gateway. It passes them through without storing the orders; see [Connecting shops](shops.md#etsy).
+Etsy orders come from a file you download from Etsy and upload to Orders; see [Connecting shops](shops.md#etsy).
 
 ## Plans
 
