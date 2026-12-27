@@ -279,7 +279,7 @@ an admin ([#4026](https://github.com/maziggy/bambuddy/issues/4026)).
 A job can carry a label of your own, up to 100 characters, such as an order number ("Order #7652"). Type it in **Label** in the print dialog; **Edit** changes it, and [bulk edit](#bulk-edit-modal) sets or removes it on every selected job ([#3847](https://github.com/maziggy/bambuddy/issues/3847)).
 
 - The queue card shows the label next to the file name.
-- **Filter by label** above the queue shows only the jobs whose label contains what you type, on the Queue and History tabs.
+- **Filter by label** above the queue shows only the jobs whose label contains what you type, on the Queue, History and Timeline tabs.
 - **Duplicate**, and the runs an order queues later, keep the label.
 - When the job prints, the label becomes the note of that print. It shows with the print in the archive's run list, and the **Print Log** view on the Archives page finds the print by it.
 
@@ -1087,7 +1087,7 @@ Each queued print shows:
 
 ## :material-timeline: Timeline View
 
-The **Timeline** tab renders the upcoming and active fleet as a true Gantt swimlane — one horizontal row per printer (plus per target_model and unassigned) with jobs as colored bars positioned by start time and sized by duration. It's a forecast view: if a lane is empty, that printer / model has nothing committed to render.
+The **Timeline** tab renders the upcoming and active fleet as a true Gantt swimlane — one horizontal row per printer (plus per target_model and unassigned) with jobs as colored bars positioned by start time and sized by duration. It's a forecast view: without filters, an empty lane has nothing committed to render.
 
 ### Layout
 
@@ -1100,6 +1100,8 @@ The **Timeline** tab renders the upcoming and active fleet as a true Gantt swiml
 - **Idle stretches** show diagonal stripes so it's clear when a printer is free
 
 ### What renders
+
+Status, label and location filters hide nonmatching bars without changing the forecast: hidden running and earlier queued jobs still contribute to later start times, and finished statuses are not shown on the Timeline.
 
 The Timeline only shows **committed schedules** so it reads as a real forecast:
 
