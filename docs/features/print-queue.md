@@ -1108,12 +1108,12 @@ The Timeline shows **committed schedules** and **conditional plate-clearance for
 | Currently printing | Yes | Real start time, real progress |
 | Pending with `scheduled_time` | Yes | Explicit start commitment |
 | Pending ASAP, behind an active print | Yes | Chained ETA from current print's end time |
-| Pending, waiting for plate confirmation on a specific printer | Yes, on a lane with a forecast | Estimated schedule conditional on clearing the plate |
+| Pending, waiting for plate confirmation on a specific printer | Yes, when a forecast is possible | Estimated schedule conditional on clearing the plate |
 | Pending ASAP, on an idle printer without a scheduled or plate-clearance forecast | **No** | No commitment to render &mdash; would be misleading |
 | Staged ("Queue Only" / `manual_start`) | **No** | Awaiting manual release |
 | Waiting for other reasons (e.g. missing filament or an offline printer) | **No** | Still blocked |
 
-Jobs assigned to a specific printer stay eligible for the Timeline when their only waiting reasons are that the printer is busy or waiting for plate confirmation. If a printer has no running print and its first eligible queued job is waiting for plate confirmation, **Waiting for plate confirmation** appears below the printer name. The queued bars chain from the NOW marker, respecting any later scheduled start times. This forecast assumes the plate is cleared now; it does not start the print or change the scheduler's decisions. Jobs assigned to a printer model (e.g. **Any P2S**) and unassigned jobs keep their existing behaviour.
+Jobs assigned to a specific printer stay eligible for the Timeline when their only waiting reasons are that the printer is busy or waiting for plate confirmation. When a connected printer has jobs waiting for its plate but no running queue item, **Waiting for plate confirmation** appears below the printer name if a forecast can be made. The bars chain from NOW if the printer is idle, or from the estimated end of a print started outside the queue if its remaining time is known. Ready jobs can run before jobs scheduled for later. Offline printers and printers without the live status needed for a forecast do not get a conditional forecast. The estimate assumes the plate is confirmed when the printer becomes available; it does not start the print or change the scheduler's decisions. Jobs assigned to a printer model (e.g. **Any P2S**) and unassigned jobs keep their existing behaviour.
 
 Printer lanes remain visible even when they have no jobs to render. If there are no committed or conditional forecasts for the fleet, the tab shows an empty-state notice.
 
