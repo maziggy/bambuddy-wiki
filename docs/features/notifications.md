@@ -133,7 +133,7 @@ Example, Queue Job Waiting for a job pinned to a printer:
 ```text
 Queue Job Waiting
 Stackable_Bin_4x waiting for P1S
-Waiting for filament: Workshop P1S Left (needs PLA (Lavender Purple))
+Waiting for filament: PLA Lavender Purple
 
 Printer      Workshop P1S Left
 Job          Stackable_Bin_4x
@@ -939,7 +939,7 @@ Both detection providers use the same default template, which shows the provider
 - `{target_model}` - Printer model of the job
 - `{waiting_reason}` - Why it waits
 - `{filament}` - The filaments it waits for, each as dot, material, colour name and hex, e.g. `🟣 PLA Lavender Purple (#B39DDB)`. Several are joined with `; `
-- `{filament_type}`, `{color_name}`, `{color_hex}`, `{color_emoji}`, `{slot}` - The same, one part each; several filaments are joined with `, ` in the same order. `{slot}` is only set for a short spool ("PLA in A2")
+- `{filament_type}`, `{color_name}`, `{color_hex}`, `{color_emoji}`, `{slot}` - The same, one part each; several filaments are joined with `, ` in the same order. `{slot}` is only set for a short spool ("PLA in A2") and for a filament waiting to be loaded into the hotend
 
 **Plate Clear Required:**
 
