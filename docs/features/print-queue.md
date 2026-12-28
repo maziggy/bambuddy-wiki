@@ -1587,6 +1587,8 @@ The scheduler uses the overridden values when matching filaments:
 - **Color preference**: Printers with exact color matches for your overrides are preferred
 - **Type filtering**: Only filaments of the same type are shown in the dropdown (e.g., PLA slots only show PLA)
 - **Nozzle-aware (auto-match)**: On dual-nozzle printers (H2D), the scheduler prefers filaments on the slicer-assigned extruder when matching. The manual override dropdown shows slots on either extruder so you can pick cross-extruder when intentional &mdash; the firmware validates the final mapping at start-print.
+- **Force color match**: Tick it under a slot and the job waits until a spool in exactly that color is loaded
+- **Several approved colors**: While **Force color match** is ticked, **Add another color** lists further colors you accept for that slot. The job starts with any one of them, the first in the list that is loaded, and never falls back to another color of the same material. While it waits, the queue names all of them, e.g. *PLA (White or Grey)*. **Print anyway** still uses the spool the printer has
 - **Hotend-aware (auto-match)**: On an H3C or P3C, the scheduler only matches slots whose rack hotend has the size and flow each filament was sliced for, and holds the job when none holds the filament. See [Hotend-Rack Printers](#ams-filament-mapping).
 
 !!! tip "Use Case"
