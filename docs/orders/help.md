@@ -20,7 +20,7 @@ What helps us help you:
 
 ## Known limits
 
-- New Shopify orders arrive by polling, within about a minute. Etsy orders arrive when you upload Etsy's Order Items file.
+- New Shopify orders arrive by polling, within about a minute; WooCommerce orders within about 2 minutes. Etsy orders arrive when you upload Etsy's Order Items file.
 - A whole order ships at once. Partial shipments are done in Shopify.
 - An order that is partly collected and partly shipped is treated as shipped.
 - An order edited in Shopify while it is printing waits in **To do**: once printing has started, Orders doesn't add or remove prints in Bambuddy by itself.

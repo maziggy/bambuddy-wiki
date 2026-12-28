@@ -1,11 +1,11 @@
 ---
 title: Bambuddy Orders
-description: Bambuddy Orders - takes paid orders from Shopify and Etsy into Bambuddy's print queue and tracks them until they ship
+description: Bambuddy Orders - takes paid orders from Shopify, WooCommerce and Etsy into Bambuddy's print queue and tracks them until they ship
 ---
 
 # Bambuddy Orders
 
-Bambuddy Orders takes the paid orders from your Shopify and Etsy shops, sends what needs printing to Bambuddy's print queue, follows the prints, and reports each order back to the shop as shipped, with its tracking number. From order to parcel, one screen.
+Bambuddy Orders takes the paid orders from your Shopify, WooCommerce and Etsy shops, sends what needs printing to Bambuddy's print queue, follows the prints, and reports each order back to the shop as shipped, with its tracking number. From order to parcel, one screen.
 
 It is a separate application from Bambuddy, with a yearly licence. Bambuddy itself stays free and open source; Orders talks to it only through Bambuddy's API.
 
@@ -21,7 +21,7 @@ It is a separate application from Bambuddy, with a yearly licence. Bambuddy itse
 1. A buyer pays in your shop. Within about a minute the order is in Orders. Etsy orders come in when you upload Etsy's Order Items file.
 2. Orders looks up the product's setup: which print file, which plate, how many units a plate holds. Items already on your shelf are taken from stock.
 3. The prints go to Bambuddy's queue, as one batch per print file, and Orders shows their progress under **In production**.
-4. Printed orders wait under **To pack** with a pick list. You pack them, enter the tracking numbers, and press **Ship**: the shop marks the order fulfilled and emails the buyer (in Shopify, only if you leave **notify** on).
+4. Printed orders wait under **To pack** with a pick list. You pack them, enter the tracking numbers, and press **Ship**: the shop marks the order fulfilled and emails the buyer (in Shopify, only if you leave **notify** on; WooCommerce sends its own "Completed order" email).
 
 Anything Orders can't decide alone (a product without a setup, a personalised item, a failed print) stops under **To do**, with its fix right there.
 
@@ -35,7 +35,7 @@ Etsy orders come from a file you download from Etsy and upload to Orders; see [C
 
 | | Starter | Pro |
 |---|---|---|
-| Connected shops (Shopify and Etsy together) | 2 | 10 |
+| Connected shops (Shopify, WooCommerce and Etsy together) | 2 | 10 |
 | Features | all | all |
 | Billing | yearly | yearly |
 
@@ -47,13 +47,13 @@ When a licence ends, Orders stops taking in **new** orders. Orders already in it
 
 - **Bambuddy 1.3.0 or newer**, reachable from the machine that runs Orders.
 - **Docker** with Docker Compose v2, on a machine that is always on. The one running Bambuddy is fine. 64-bit PCs (amd64) and Raspberry Pi 4/5 (arm64) both work.
-- A **Shopify store** you own (or are allowed to develop apps for), and/or an **Etsy shop**.
+- A **Shopify store** you own (or are allowed to develop apps for), a **WooCommerce shop** on https, and/or an **Etsy shop**.
 - Your **licence key**, from the email you got after buying.
 
 ## Next steps
 
 - [Installation](install.md): start Orders and activate the licence
-- [Connecting shops](shops.md): Shopify and Etsy
+- [Connecting shops](shops.md): Shopify, WooCommerce and Etsy
 - [Products and stock](products.md): tell Orders what to print for each product
 - [Daily use](daily-use.md): the pages and the settings worth knowing
 - [Help and support](help.md)
