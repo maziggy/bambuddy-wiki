@@ -572,7 +572,7 @@ The toggle is hidden on STL / single-plate sources where it'd be meaningless.
 
 With **Slice all N plates** on, a second checkbox, **One file per plate**, appears under it ([#2818](https://github.com/maziggy/bambuddy/issues/2818)). Ticked, the plates are sliced one after another and each is saved as its own `.gcode.3mf` instead of one file holding them all:
 
-- The files are named after the source and the plate, e.g. `Project - plate 2.gcode.3mf`, and each holds only that plate's G-code, so each can be queued or printed on its own.
+- The files are named after the source and the plate, e.g. `Project - plate 2.gcode.3mf`, and each holds only that plate's G-code, so each can be queued or printed on its own. A plate that has a name in the project gets it after its number, e.g. `Project - plate 1 - Left rail.gcode.3mf` ([#4146](https://github.com/maziggy/bambuddy/issues/4146)). The number stays first, so the files sort in plate order. A character a file name can't hold, such as `/`, is replaced with `-`.
 - From a library file they go to the library, next to the source; from an archive each becomes its own archive, named after the source archive and the plate (`Project - plate 2 (re-sliced)`).
 - A plate with nothing on it is skipped, so the files keep the source's plate numbers.
 - The action button reads "Slice N plates as separate files". While it runs, the progress toast names the plate ("Plate 2 of 3"), and the finished toast says how many files were made. It has no **Add to queue** button then; queue the files from the library or the archives.
