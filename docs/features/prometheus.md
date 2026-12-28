@@ -118,7 +118,7 @@ Most metrics include labels for filtering:
 | `serial` | Printer serial number |
 | `model` | Printer model (X1C, H2D, etc.) |
 | `nozzle` | Nozzle index (0 or 1) for dual-nozzle printers |
-| `fan` | Fan type (part, aux, chamber) |
+| `fan` | Fan type (part, aux, aux2, chamber) |
 | `result` | Print result (completed, failed, archived, etc.) |
 
 ---
