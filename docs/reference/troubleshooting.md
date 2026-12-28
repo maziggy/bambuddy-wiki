@@ -251,13 +251,13 @@ If you have **already** deleted the queue item in Bambuddy and removed the file 
 
 ### Prints Won't Start / File Transfer Fails
 
-**Symptoms:** Cannot start prints from Bambuddy, file transfers fail, or "No SD card" errors
+**Symptoms:** Cannot start prints from Bambuddy, file transfers fail, or "No SD card or USB drive" errors
 
 **Solutions:**
 
-1. **Ensure SD card is inserted**
-   - An SD card is **required** for Bambuddy to work with your printer
-   - Check that the SD card is properly inserted in your printer
+1. **Ensure an SD card or USB drive is inserted**
+   - An SD card, or a USB drive on printers that store files on one, is **required** for Bambuddy to work with your printer
+   - Check that it is properly inserted in your printer
    - The printer should recognize the SD card in its file browser
 
 2. **Check SD card health**

@@ -11,7 +11,7 @@ Bambuddy includes a built-in spool inventory system to track your filament colle
 
 ## :material-view-list: Inventory Overview
 
-The Spool Inventory page shows all your spools in a searchable, filterable table with summary statistics.
+The Spool Inventory page shows all your spools in a searchable, filterable table with summary statistics. A second tab, [Storage](storage-locations.md#storage-tab), shows the same spools grouped by storage location.
 
 ![Spool Inventory Page](../assets/inventory-page.png){ .screenshot }
 
