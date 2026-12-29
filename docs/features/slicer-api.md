@@ -792,6 +792,11 @@ slots were sliced with its built-in defaults (PLA, 200 C) instead of the preset'
 
 The file is kept rather than refused &mdash; it prints, it is just wrong &mdash; so **check the temperatures before printing it**. The fix is to update the sidecar image (see above) so its bundle carries the preset, or to pick a preset from the sidecar's own standard tier.
 
+### Idle nozzles pre-heat too hot on a multi-nozzle printer
+On a P3C, H2C, X2D or another printer with more than one nozzle, a slice with a built-in Bambu filament preset pre-heats idle nozzles to the print temperature instead of 10&nbsp;&deg;C below it, and the retraction on a nozzle change is 0. **Update the sidecar image**, as above.
+
+Bambu's filament presets keep these settings in shared files they name under `include`, and sidecars before this fix ([#4157](https://github.com/maziggy/bambuddy/issues/4157)) did not read them. The slice used the generic value instead. The newer sidecar applies them as Bambu Studio does: after the preset's parents, before its own settings. Filament presets you imported with the values written in are unaffected.
+
 ### Profile resolver errors ("not compatible with printer")
 The fork's profile resolver walks OrcaSlicer's `inherits:` chain to a root system profile and rewrites `from: "User"` &rarr; `from: "system"`. If you exported your preset from a non-stock OrcaSlicer build, the chain may not resolve cleanly. Workaround: re-export the preset from a stock OrcaSlicer install, or open an issue with the upstream profile bundled.
 
