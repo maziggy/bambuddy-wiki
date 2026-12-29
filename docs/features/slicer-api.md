@@ -381,7 +381,7 @@ Printing checks each nozzle too: a sliced file that prints from a nozzle of anot
 
 ### Nozzle flow (Standard or High Flow)
 
-Most Bambu printers take a Standard or a High Flow nozzle; the A1, A1 Mini and A2L come with one kind only. The slicer has to know which one is fitted: a file sliced for the other kind prints with the wrong speeds, and the printer warns at the start that the nozzle setting does not match the slicing file.
+Most Bambu printers take a Standard or a High Flow nozzle, and the P2S and H2 series an E3D High Flow nozzle too; the A1, A1 Mini and A2L come with one kind only. The slicer has to know which one is fitted: a file sliced for the other kind prints with the wrong speeds, and the printer warns at the start that the nozzle setting does not match the slicing file.
 
 The Slice modal shows a **Nozzle flow** choice below the printer profile, with one choice per nozzle on an H2D. It is preset from the first online printer of that model, by name, that reports its nozzle flow at the profile's nozzle size, and says which printer that was. H2-series printers and the P2S report it; an X1 or P1 does not, so pick the flow yourself there. Change it if you slice for a printer that is offline or has another nozzle fitted.
 
@@ -389,7 +389,9 @@ A slice that does not name a flow (a pipeline run, or an API call) reads it the 
 
 The H3C holds a rack of hotends that each take their own filament, and TPU 2.85 mm prints only on the TPU hotend. With Bambu Studio as the slicer, Bambuddy reads every hotend's type and size from the printer and slices for that rack, as Bambu Studio does, so the TPU lands on the TPU hotend ([#3987](https://github.com/maziggy/bambuddy/issues/3987)). The rack then decides the nozzle flow, and the flow picked in the Slice dialog is not used. The P3C is read the same way. This needs the printer online and a sidecar image that supports it; otherwise the slice is for a single Standard hotend, and the printer refuses a TPU 2.85 mm file.
 
-The slice endpoints also accept an optional `nozzle_volume_type`, one entry per nozzle of the printer profile, `Standard` or `High Flow` (for example `["High Flow"]`, or `["High Flow", "Standard"]` for the left and right nozzle of an H2D). The flow needs a sidecar image that supports it; an older one ignores it and slices for Standard.
+The slice endpoints also accept an optional `nozzle_volume_type`, one entry per nozzle of the printer profile, `Standard`, `High Flow` or `E3D High Flow` (for example `["High Flow"]`, or `["High Flow", "Standard"]` for the left and right nozzle of an H2D). The flow needs a sidecar image that supports it; an older one ignores it and slices for Standard. E3D High Flow needs a newer sidecar image again ([#4152](https://github.com/maziggy/bambuddy/issues/4152)): with an older one the slice fails with *"The slicer sidecar is too old for E3D High Flow nozzles"*. Update the sidecar image, or pick another flow in the Slice dialog.
+
+A file whose flow does not match the printer's nozzle is not started: see [Nozzle Size](print-queue.md#nozzle-size).
 
 ### Slice as designed (keep the file's embedded settings)
 

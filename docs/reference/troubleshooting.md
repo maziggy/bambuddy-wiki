@@ -1018,6 +1018,8 @@ These errors mean the file was sliced for a different nozzle diameter than the o
 
     On an H2D or X2D with two nozzle sizes, each side the file prints from is checked: *"File sliced to print with the left nozzle for 0.4mm, but the printer has 0.2mm on the left"*. Re-slice it; Bambuddy now slices on the side that has the profile's nozzle size, or pick the side in the Slice dialog ([two nozzle sizes](../features/slicer-api.md#two-nozzle-sizes-on-a-dual-nozzle-printer)).
 
+    The nozzle's flow is checked too ([#4152](https://github.com/maziggy/bambuddy/issues/4152)): *"File sliced for a 0.4mm High Flow nozzle, but the printer has a Standard nozzle"*. Without the check the printer started the print and showed **"The current nozzle setting does not match the slicing file"** (`0500_803C`). Re-slice the file with the printer's flow in the Slice dialog's **Nozzle flow** choice, or fit the matching nozzle. The flow is only checked on printers that report it (H2 series, P2S).
+
 2. **Make the nozzle sizes agree.** Either re-slice the file for the nozzle that's installed, or install the nozzle the file was sliced for. Bambuddy filters filament and process profiles by the selected printer preset's nozzle size, so pick a printer preset whose name matches your installed nozzle (e.g. `… 0.6 nozzle`) when slicing.
 
 3. **Confirm the printer reports the right nozzle.** The printer card shows the detected nozzle diameter (e.g. "• 0.6mm") next to the model in expanded view. If it's wrong or missing after a nozzle swap, the printer firmware may not have re-detected it yet — power-cycle or re-home the printer so it re-reads the installed nozzle, then reconnect in Bambuddy.
