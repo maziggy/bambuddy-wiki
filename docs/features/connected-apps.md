@@ -147,4 +147,4 @@ Errors:
 :   The secret in the app is wrong or was replaced. Create a new secret and paste it into the app.
 
 **Sign-in inside Bambuddy's sidebar shows the login page every time**
-:   Bambuddy's login lasts for the browser tab. Tick **Remember Me** at login to keep it across tabs.
+:   Bambuddy's login lasts for the browser tab. Tick **Keep me signed in on this device** at login to keep it across tabs.
