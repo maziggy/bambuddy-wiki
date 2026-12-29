@@ -1181,6 +1181,10 @@ GET /inventory/spools
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `include_archived` | bool | Include archived spools (default `false`) |
+| `location_id` | int | Only spools in this storage location. Repeat it for several: `?location_id=4&location_id=5` |
+| `no_location` | bool | Only spools without a storage location. With `location_id`, spools in those locations or without one |
+
+An unknown `location_id` returns an empty list. The same parameters work on `GET /spoolman/inventory/spools` in Spoolman mode.
 
 ### Get Spool
 
