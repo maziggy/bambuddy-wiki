@@ -1118,7 +1118,7 @@ Jobs assigned to a specific printer stay eligible for the Timeline when their on
 
 Printer lanes remain visible even when they have no jobs to render. If there are no committed or conditional forecasts for the fleet, the tab shows an empty-state notice.
 
-Within a lane, bars chain in the order the scheduler will dispatch them &mdash; queue position normally, or [Shortest Job First](#shortest-job-first-sjf) order when SJF is enabled.
+Within a lane, bars chain in the order the scheduler will dispatch them &mdash; queue position normally, or [Shortest Job First](#shortest-job-first-sjf) order when SJF is enabled. A job scheduled for later doesn't hold up a ready job behind it, as in the scheduler: the ready job is drawn first, and the scheduled one at its time. This applies to every lane, including a printer that is still printing ([#4173](https://github.com/maziggy/bambuddy/issues/4173)).
 
 ### Per-bar tooltip
 
