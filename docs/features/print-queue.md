@@ -1503,7 +1503,7 @@ When several printers can take a model-based job, Bambuddy by default picks the 
 - **Off:** the override lists only the loaded filaments, and none of the above happens.
 - It is the same switch as the **Show inventory colours** checkbox in the print dialog. Change it in either place.
 - It applies to the whole install and takes effect on the next scheduler pass, with no restart. It needs the `settings:update` permission.
-- With [Spoolman](spoolman.md) it has no effect.
+- With [Spoolman](spoolman.md) it works the same, with your Spoolman spools as the inventory ([#4170](https://github.com/maziggy/bambuddy/issues/4170)).
 
 ### Adding Model-Based Queue Items
 
@@ -1607,7 +1607,7 @@ The inventory group is **off by default**. Switch it on with the **Show inventor
 - **On:** everything described below.
 - Users who may not change settings see the checkbox, but cannot switch it.
 - The inventory group needs the permission to read the inventory (`inventory:read`). Without it the dropdown lists the loaded filaments only, and the checkbox is not shown.
-- With [Spoolman](spoolman.md) the checkbox is hidden.
+- With [Spoolman](spoolman.md) the checkbox shows too, and the inventory is your Spoolman spools.
 - A job saved with an inventory color keeps it. While the setting is off, the color is still listed under **Saved with this job**, and the job waits for it like for any forced color, only without the stock text.
 
 !!! note
@@ -1624,7 +1624,7 @@ With the setting on, the dropdown of each slot has two groups (since [#3590](htt
 
 When you edit a job, a color saved with it that is in neither group is listed under **Saved with this job**.
 
-The inventory group needs the built-in inventory. With [Spoolman](spoolman.md) the dropdown shows only **Loaded now**, as before.
+The inventory group works with the built-in inventory and with [Spoolman](spoolman.md) ([#4170](https://github.com/maziggy/bambuddy/issues/4170)). With Spoolman it lists your Spoolman spools that are not archived. If Spoolman can't be reached, the dropdown shows only **Loaded now**.
 
 #### Stock Hint
 
@@ -1658,7 +1658,7 @@ With **Force color match** on, the job only goes to a printer that has a tray of
 If the setting is on, the inventory knows the color and has no spool of it left, the waiting reason says so, for example `PLA (Earth Brown) – none left in inventory`. Add a spool to the inventory and load it, and the job starts by itself.
 
 !!! note "Unknown is not empty"
-    The text appears only while **Show inventory colours** is on, the inventory knew the color and has none left. A color that was never in the inventory, an empty inventory, and Spoolman give no text, because Bambuddy cannot tell.
+    The text appears only while **Show inventory colours** is on, the inventory knew the color and has none left. A color that was never in the inventory, an empty inventory, and a Spoolman that can't be reached give no text, because Bambuddy cannot tell.
 
 ### Waiting Status
 

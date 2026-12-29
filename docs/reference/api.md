@@ -1005,7 +1005,7 @@ already run are untouched.
 GET /printers/inventory-filaments
 ```
 
-The stock of the built-in inventory, per filament type and color. It works whatever the **Show inventory colours** setting says, so external tools can use it to check the stock. Only the print dialog needs the setting. The print dialog uses it for the [filament override](../features/print-queue.md#two-groups).
+The stock of the inventory, per filament type and color: the built-in inventory, or your Spoolman spools in Spoolman mode. It works whatever the **Show inventory colours** setting says, so external tools can use it to check the stock. Only the print dialog needs the setting. The print dialog uses it for the [filament override](../features/print-queue.md#two-groups).
 
 **Permission:** `queue:create` and `inventory:read`. An API key needs **Queue** and **Read Status**.
 
@@ -1032,7 +1032,7 @@ The stock of the built-in inventory, per filament type and color. It works whate
 
 | Field | Description |
 |-------|-------------|
-| `inventory_available` | `false` with Spoolman. The list is then empty |
+| `inventory_available` | `false` when Spoolman can't be reached. The list is then empty |
 | `type`, `color` | Filament type and color (`#RRGGBB`) |
 | `tray_info_idx` | The filament variant (e.g. `GFA01`). Empty unless two variants of one color are in stock |
 | `spool_count`, `remaining_grams` | Active spools with filament left, and the filament they hold. `0` means none left |
