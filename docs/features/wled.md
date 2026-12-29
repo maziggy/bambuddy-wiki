@@ -1,11 +1,13 @@
 ---
 title: WLED
-description: Show each printer's status on a WLED light strip by switching presets saved in WLED
+description: Show each printer's status on a WLED light strip and highlight filament spools in the inventory search
 ---
 
 # WLED
 
 Bambuddy can use a WLED controller for each printer and activate existing WLED presets when the printer state changes. Colours, effects, and segments are configured in WLED itself. Bambuddy only maps printer states to saved presets and activates them.
+
+The same WLED controllers (or other strips on the filament shelves) can also highlight the spools found in the **Filament** inventory search at their storage location. See [Spool search highlighting](#spool-search-highlighting-filament-search) below.
 
 ## Before you start
 
@@ -74,6 +76,54 @@ WLED supports up to **250 presets** per controller. Bambuddy offers the ten mapp
 
 Fewer mapped states or shared presets use fewer slots. Other presets on the controller also consume slots, and a shared-strip setup must fit within the controller's supported segment count. Bambuddy does not remove or bypass WLED's preset limit.
 
+## Spool search highlighting (Filament search)
+
+While you search the filament inventory, the storage locations of matching spools light up on their configured WLED strips. Printer status presets stay untouched because the highlight only uses the LED ranges configured on the locations.
+
+### Prepare WLED
+
+- Each storage location can use its own **WLED URL**, **WLED segment**, **first LED** and **number of LEDs**.
+- Use one location per shelf cell (for example `Billy-01 R4C1`) if each cell should light up on its own, or one location with a wider LED range for a whole shelf or drybox. Several locations can share a controller and segment as long as their LED ranges do not overlap.
+- First LED and number of LEDs are relative to the chosen WLED segment (0-based). Segment features such as grouping, spacing, reverse or mirroring are applied by WLED; Bambuddy assumes a 1:1 mapping.
+- Do not use the same range for printer status and a spool location: while a search is active, the spool highlight overwrites that range. Other segments and untouched ranges on the same controller keep running.
+- WLED must be reachable from Bambuddy over the network (`http://` or `https://`, IP address or resolvable hostname, no credentials in the URL). `.local` hostnames need working mDNS resolution and may not resolve in Docker.
+
+### Configure locations
+
+1. Open **Filament → Storage** (or **Manage locations** in the Filament toolbar).
+2. Create or edit a storage location. Besides name, slot count and parent location, the editor has an optional **WLED** section:
+    - **WLED URL** – controller address; leave empty to disable the highlight for this location.
+    - **WLED segment** – segment ID in WLED (`0–31`).
+    - **First LED** – first LED of the location relative to the segment (`0–1199`).
+    - **Number of LEDs** – consecutive LEDs that belong to the location (`1–1200`; first LED + number of LEDs at most 1200).
+3. Click **Test connection** to check the URL; WLED reports its name, version and LED count back.
+4. Click **Save**.
+
+Locations with WLED settings show a small lightbulb icon in the Storage tab and in the location list. Spools must be assigned to the location in their **Location** field; spools without a location or on a location without WLED settings are not highlighted.
+
+### Global options
+
+Under **Settings → WLED → Spool search highlighting**:
+
+- **Enable spool search highlighting** – master switch.
+- **Brightness** – 0–100 %.
+- **Highlight colour** – used for every highlighted location by default.
+- **Use spool colour** – a location with exactly one matching spool lights up in that spool's filament colour. When several matching spools share one location, the location uses the fixed highlight colour.
+
+### During the search
+
+- As soon as text is entered in the **Filament** search box, the spools currently shown (including active filter chips) light their locations' LED ranges.
+- When the search changes, ranges that no longer match are cleared again. When the search is emptied, has no matches, or the Filament page is left, the touched segments are released (`frz: false`) and the previously configured effect or printer status preset continues.
+- If a WLED controller was off, Bambuddy switches it on for the highlight. It stays switched on after the search ends.
+- The highlight clears automatically on the server after **2 minutes** without an update, so a closed tab cannot leave a segment frozen. While the search stays open, the page refreshes the highlight every **60 seconds**; an unchanged refresh only extends the expiry and sends no LED frames.
+- An empty search (no search text) highlights nothing, even when filters are set.
+- The highlight works in both the built-in inventory and Spoolman mode.
+- If WLED is unreachable, Bambuddy retries with exponential backoff (2 s, 4 s, 8 s – capped at 30 s) without blocking the page, and retries a pending clear once WLED answers again.
+
+Limits: WLED segment IDs `0–31`, first LED `0–1199`, LEDs `1–1200`, and first LED + LEDs at most 1200 per location. Ranges with more than 256 LEDs are written in several sequential requests automatically.
+
 ## Permissions
 
-Changing WLED configuration requires **`printers:update`**. With advanced authentication and printer groups, this permission is scoped to the printer: users can only change WLED settings for printers they are allowed to update.
+Changing the per-printer WLED configuration requires **`printers:update`**. With advanced authentication and printer groups, this permission is scoped to the printer: users can only change WLED settings for printers they are allowed to update.
+
+The spool search section (configuration and connection test) requires **`inventory:update`**; highlighting during the inventory search requires **`inventory:read`**. This also lets API keys with inventory access (e.g. SpoolBuddy) manage the spool search configuration.

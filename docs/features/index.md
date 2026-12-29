@@ -260,7 +260,7 @@ Tasmota, Home Assistant, REST/Webhook, and MQTT integration for auto power-on be
 
 <div class="feature-card" markdown>
 ### [:material-led-strip-variant: WLED](wled.md)
-Show each printer's status on a WLED light strip: Bambuddy switches presets you saved in WLED, one per printer state.
+Show each printer's status on a WLED light strip and highlight matching filament spools on shelf strips during the inventory search.
 </div>
 
 </div>
