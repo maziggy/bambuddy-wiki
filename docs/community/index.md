@@ -114,6 +114,14 @@ NFC reader with a touchscreen that looks up Bambu spools by tag and registers ne
 </div>
 
 <div class="addon-card" markdown>
+[:material-scale-balance: **BambuTagger - SpoolBuddy**](bambutagger-spoolbuddy.md)
+
+ESPHome NFC console and scale on ESP32-S3 boards: scan, weigh and assign spools straight to Bambuddy, no Raspberry Pi needed.
+
+<span class="addon-meta">[VID-PRO](https://github.com/VID-PRO/BambuTagger-SpoolBuddy) · ESP32-S3, ESPHome</span>
+</div>
+
+<div class="addon-card" markdown>
 [:material-barcode-scan: **NFC Handheld Case**](https://makerworld.com/en/models/3043887)
 
 Printable handheld enclosure for a SpoolBuddy, ESPoolBuddy or SpoolEase console, wired or battery.
