@@ -17,6 +17,11 @@ For each variant you sell, choose:
 - the **plate** in it,
 - how many units a plate holds, or how many plates one unit needs.
 
+Under **Filament**, each of the plate's slots shows the material and colour the file was sliced with:
+
+- **Only this colour** makes the print job wait for a printer with that colour loaded. Without it, Bambuddy takes any printer with the material, whatever colour is loaded. It is on for every slot when you pick a file or plate; turn it off for a slot whose colour doesn't matter. Products set up before keep their setup until you change it.
+- **Change** prints the slot with another material or colour. With **Only this colour** on too, the job waits for that colour.
+
 Files named like the variant's SKU are suggested automatically. **Search** finds a product by title, variant title or SKU; Products shows 50 at a time.
 
 ![Products, showing the one not set up yet](../assets/orders-products-01.png){ .screenshot }
