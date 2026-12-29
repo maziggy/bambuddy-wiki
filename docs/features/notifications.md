@@ -1068,7 +1068,7 @@ The default message bodies include `{subtype}` and `{color}` (the titles still s
 **AMS Events:**
 
 - `{printer}` - Printer name
-- `{slot}` - AMS slot (e.g. "A1", "HT-A", "Ext-L")
+- `{slot}` - AMS slot (e.g. "A1", "HT-A", "Ext" on a printer with one external spool, "Ext-L" on one with two)
 - `{remaining_percent}` - Filament left
 - `{color}` - Colour name of the spool (Low Filament only)
 - `{filament_type}`, `{color_name}`, `{color_hex}`, `{color_emoji}`, `{filament}` - The spool in the slot (Low Filament only): material, colour name, `#RRGGBB`, the [colour dot](#colour-dots), and all of it in one, e.g. `🟣 PLA Lavender Purple (#B39DDB)`. Empty when no spool is assigned
