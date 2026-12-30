@@ -51,7 +51,7 @@ In Spoolman mode the lookup works the same way. It replaces a filament picked fr
 
 If you have several spools of the same product, one lookup is enough. When you edit a spool that is linked to a filament, the box lists your other spools of that product under **Also apply to matching spools**. Tick the ones you want and save. None is ticked by default.
 
-A spool is listed when it is active and has the same brand, material, subtype and colour name as the spool had when you opened it. If one of the two has no colour name, their colour values are compared instead.
+A spool is listed when it is active and has the same brand, material, subtype and colour name as the spool had when you opened it. If one of the two has no colour name, their colour values are compared instead. A blank subtype counts as *Basic*.
 
 | Ticked spools get | Ticked spools keep |
 |-------------------|--------------------|
@@ -61,7 +61,7 @@ A spool is listed when it is active and has the same brand, material, subtype an
 
 If the link can't be saved for some of them, a message names those spools and the form stays open. Save again to retry.
 
-This works with the built-in inventory only. In Spoolman, spools of one product share a filament, which holds these details.
+In Spoolman mode the box lists the other active spools of the same Spoolman filament. The brand, material, subtype and colour are on that filament, so ticked spools get only the link, and the slicer preset if they have none.
 
 ## :material-cart: Store prices and Reorder
 
