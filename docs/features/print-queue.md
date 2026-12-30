@@ -1263,7 +1263,7 @@ This is not the same as **Use AMS**, which is a print option sent to the printer
 | Print dialog (per job) | Switch **External spool only**. It starts with the file's or the archive's value and you can change it for this job |
 | Queue bulk edit | **External spool only**: Unchanged / Off / On |
 
-Queued jobs with the flag show an **External spool** badge.
+Queued jobs with the flag show an **External spool** badge. A job with versions where only some of them print from the external spool shows **External spool (some printers)** instead, and its tooltip names those models.
 
 **What it does**
 
