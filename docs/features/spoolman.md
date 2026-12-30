@@ -76,7 +76,7 @@ When AMS data changes:
 
 1. Bambuddy detects the filament via RFID
 2. Searches Spoolman for matching spool (by UUID)
-3. If found: Updates remaining weight and location
+3. If found: Updates the remaining weight. The spool's `location` in Spoolman is its [storage location](storage-locations.md) and stays as it is
 4. If not found and **Auto-add unknown RFID spools** is on (default): Auto-creates new spool in Spoolman
 5. If not found and the toggle is off: Bambuddy raises a confirmation modal in the running web UI instead — you decide whether to add it
 
@@ -99,6 +99,8 @@ With the toggle off:
 
 **Sync** and **Sync all** unassign a slot that reads empty, except while its printer is printing (a runout reads empty too) and when the AMS reports a spool in it anyway (a spool without filament data, for example).
 
+A slot that reports an RFID tag that no Spoolman spool has is unassigned too, automatically and with **Sync**: another spool went straight into it, so it never read empty. This doesn't happen while the printer is printing. The "New filament detected" prompt then offers to add the new spool.
+
 ### Bulk actions
 
 Spoolman-mode users get the same bulk actions documented in the Inventory page — select multiple spools in the Inventory table to bulk-edit fields, archive / restore, delete, or reset the "Total Consumed" counter in a single call. See [Inventory → Bulk actions](inventory.md#bulk-actions) for the full action set. The bulk-edit endpoint loops your selection through the same per-spool update path, so Spoolman's filament-linking, vendor resolution, and extra-dict behaviour are identical to single-spool edits.
@@ -115,7 +117,7 @@ After syncing, you'll see:
 
 Skipped spools show:
 
-- Location (e.g., "AMS A1")
+- Slot (e.g., "AMS 0 T1")
 - Color swatch
 - Reason (e.g., "Non-Bambu Lab spool")
 
@@ -524,17 +526,11 @@ When AMS filament changes:
 2. Match with Spoolman
 3. Update slot mappings
 
-### Auto-Clear Location on Removal
+### Location in Spoolman
 
-When spools are removed from AMS:
+Spoolman's `location` field holds the spool's [storage location](storage-locations.md#spoolman-integration): where it lives when it isn't in an AMS. Loading a spool or taking it out doesn't change it, so it still says where the spool goes back to. Which slot a spool is in is kept in Bambuddy's slot assignments.
 
-1. Bambuddy detects the empty slot
-2. Finds spools with matching location (e.g., "Workshop X1C - AMS A Slot 1")
-3. Clears the location field in Spoolman
-4. Spool is now available for other printers
-
-!!! info "Location Format"
-    Spoolman locations use the format: `Printer Name - AMS X Slot Y`
+Older Bambuddy versions wrote the slot into this field (e.g. `Workshop X1C - AMS A1`). Spools can still carry such strings; Bambuddy doesn't offer them as storage locations.
 
 ---
 

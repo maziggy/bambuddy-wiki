@@ -25,7 +25,7 @@ The Queue page has **five tabs** along the top:
 | **Queue** | The live print order — pending, scheduled, printing, and waiting items. Layout toggle switches between a flat list and per-printer section cards (each with aggregate item count, total time, and total filament weight). |
 | **Batches** | Batch orders — what each order asked for against what has actually been produced, with per-plate progress, what is still owed, and measured cost. See [Batch Orders](#batch-orders). The tab badge counts active orders. |
 | **History** | Past prints in a responsive 1 / 2 / 3-column grid. Two-line rich rows with filament color swatch, weight, type, user attribution, and inline error message on failed / skipped rows. Hover any thumbnail to see it at 256&times;256 next to it. |
-| **Timeline** | A Gantt swimlane — one row per printer (plus per target_model and unassigned) with bars positioned by start time and sized by duration. Live NOW marker; rolling window of 2, 6, 12 or 24 hours with step buttons. Only committed schedules are rendered (see [Timeline View](#timeline-view) below). |
+| **Timeline** | A Gantt swimlane — one row per printer (plus per target_model and unassigned) with bars positioned by start time and sized by duration. Live NOW marker; rolling window of 2, 6, 12 or 24 hours with step buttons. Committed schedules and forecasts conditional on plate confirmation are rendered (see [Timeline View](#timeline-view) below). |
 | **Pipelines** | The Slicer Pipelines dashboard — runs and their jobs. Lives here rather than in its own sidebar entry so the Print Queue page is the single place to look for what is running and what ran. |
 
 The active tab is remembered across reloads.
@@ -145,7 +145,7 @@ The virtual printer's **Auto-dispatch** setting controls what happens next:
 
 To print something again without setting it up from scratch, click the **Duplicate** button (:material-content-copy:) on any queued or printing job. A copy goes to the **end of the queue** with the same file, plate, target (a specific printer, or any printer of a model), project, filament mapping overrides and print options. A job with cross-model alternatives (several sliced files for one job) is copied with all its files.
 
-- Works on **Pending** and **Printing** jobs. For finished jobs, use **Re-queue** in History.
+- Works on **Pending** and **Printing** jobs. For finished jobs, use **Re-queue** in History (see [Re-queueing a finished job](#re-queueing-a-finished-job)).
 - Requires the `queue:create` permission; users without it see the button disabled. You can duplicate only jobs you can see, on printers you may use.
 - A job for a **specific printer** keeps its AMS slot selection; a job for **any printer of a model** gets its printer and slots chosen again when it dispatches.
 - The **scheduled time** and **batch** are not copied: the copy waits at the end of the queue on its own and is not one of an order's runs. To print more of an order, raise its plate targets and use **Queue remaining** (see [Queueing what is still owed](#queueing-what-is-still-owed)).
@@ -154,6 +154,15 @@ To print something again without setting it up from scratch, click the **Duplica
 - No button on prints uploaded from a printer card, whose temporary file is deleted when the original starts.
 
 To copy several jobs at once, select them and click **Duplicate** in the toolbar (see [Bulk Duplicate](#bulk-duplicate)).
+
+
+### Re-queueing a Finished Job
+
+Click **Re-queue** (:material-refresh:) on a job in **History** (completed, failed, cancelled or skipped) to queue it again with the settings it was queued with: the same file, plate, target, alternatives, filament overrides, mappings and print options. The copy goes to the **end of the queue**, with no dialog. To change something, edit the new pending job.
+
+- The rules of [Duplicate](#duplicating-a-job) apply: no scheduled time, and the printer the scheduler picked for an "any printer of a model" job is chosen again.
+- A run of an order that still owes runs for its plate (for example a failed run) comes back as one of that order's runs, so the order's progress stays right. Otherwise the copy is an extra job.
+- A printer-card upload whose file was deleted when it dispatched can't be re-queued.
 
 ### AMS Filament Mapping
 
@@ -167,7 +176,17 @@ When adding multi-color prints to the queue, you can configure which AMS slot to
 
 **Dual-Nozzle Printers (H2D/H2D Pro):**
 
-On dual-nozzle printers, filament matching is nozzle-aware. Each filament requirement shows an **L** or **R** badge indicating which nozzle the slicer assigned it to. Auto-match prefers trays on the slicer-assigned nozzle via `ams_extruder_map`. Since 0.2.5 ([#1722](https://github.com/maziggy/bambuddy/issues/1722)) the dropdown also shows trays on the *other* extruder so you can manually pick a cross-extruder slot when you've loaded the required filament there on purpose &mdash; the L/R badge stays as a hint, but it doesn't hide options. The printer's firmware decides at start-print whether the resulting `ams_mapping` is physically valid.
+On dual-nozzle printers, filament matching is nozzle-aware. Each filament requirement shows an **L** or **R** badge indicating which nozzle the slicer assigned it to. Auto-match prefers trays on the slicer-assigned nozzle via `ams_extruder_map`. Since 0.2.5 ([#1722](https://github.com/maziggy/bambuddy/issues/1722)) the dropdown also shows trays on the *other* extruder so you can manually pick a cross-extruder slot when you've loaded the required filament there on purpose &mdash; the L/R badge stays as a hint, but it doesn't hide options. Each slot in the dropdown, and the chosen one, has the same **L** / **R** badge for the nozzle that slot feeds ([#4119](https://github.com/maziggy/bambuddy/issues/4119)), so a pick on the other side is easy to spot. External spools have no badge, and with a Filament Track Switch the slots show the [inlet letter](ams.md#inlet-badges) instead. The printer's firmware decides at start-print whether the resulting `ams_mapping` is physically valid.
+
+**Hotend-Rack Printers (H3C, P3C):**
+
+On an H3C or P3C, AMS slot N (and external input N) feeds hotend N of the rack and no other, and the rack can hold hotends of different sizes and flows, for example a 0.2 mm Standard in position 2 and a 0.6 mm High Flow in position 4. Since 1.4.1 ([#3883](https://github.com/maziggy/bambuddy/issues/3883)) auto-match only picks a slot whose hotend has the size and flow (Standard, High Flow, TPU High Flow, TPU 2.85 mm or E3D High Flow) each filament was sliced for, as the file records them. The printer prints each filament from the hotend of the slot it is mapped to, whichever rack position the file placed it on, so any slot whose hotend fits will do.
+
+- A slot whose hotend does not fit is never picked automatically, even when it holds the file's exact colour. Among the slots that fit (and their external inputs), the usual order applies (same filament variant and colour first, then a similar colour, then the same type)
+- When no slot that fits holds the filament, the job is held for you to load it, and the queue names the hotend it needs by size and flow, for example `H3C needs PETG #61C680 (0.6mm High Flow hotend)`. It is not sent to another nozzle
+- The print dialog marks a slot whose hotend does not fit with a warning, both when you pick one yourself and when the filament is only loaded in such slots, and the header reads **Wrong hotend**. A slot you pick yourself on another hotend is kept: the job is sent as you mapped it and is not checked again when it starts, as with a slot of another filament type. This covers the whole job, so its other slots are not checked again either, and it is not held for a spool that is too short
+- Without such a pick, the slots are checked again when the job starts. If a mapped slot's hotend no longer fits (it was swapped since the job was queued), the job is matched again, and held if no slot fits. **Print anyway** sends it as mapped
+- A file that names no hotend is matched as before, and so is a slot whose hotend the printer has not reported yet
 
 **Nozzle-Rack Printers (H2C):**
 
@@ -192,7 +211,7 @@ Bambu Studio 02.09.02.62 can print *mixed* colours on the P3C and H3C: a project
 - Only the physical filaments get an AMS slot dropdown. A mixed colour is never loaded, matched, force-colour-matched or charged; filament usage stays per physical filament
 - Under the dropdowns, **Mixed filament** lists each mixed colour the plate prints: a swatch, then its recipe in the same colour names as the rows above, such as *Cyan 35% + Magenta 65%*. A gradient shows the colours it runs between and the range of the first one from bottom to top, such as *Cyan → Magenta 90% → 10%*
 - The plate pickers, the model viewer and the printer's file manager add **+ N mixed** to a plate's filament count, and the archive lists each plate's mixed colours under its filaments
-- The print goes out with one AMS mapping entry per project filament, `-1` for each mixed one, exactly as Bambu Studio sends it
+- The print goes out with one AMS mapping entry per project filament, up to 32 entries, `-1` for each mixed one, exactly as Bambu Studio sends it
 - API clients find them as `mixed_filaments` on the plates endpoints (per plate) and the filament-requirements endpoints, apart from `filaments`
 
 Slicing a project with mixed colours in Bambuddy is not supported yet; slice it in Bambu Studio and upload the sliced `.gcode.3mf`.
@@ -245,6 +264,16 @@ print runs. The picker appears in the print dialog above the print options; a
 job that would exceed the remaining budget is refused when you queue it, not
 when it reaches the printer.
 
+The queue and its history show each job's cost center next to the person who
+queued it. **Edit** keeps the job on its cost center unless you pick another
+one, also when you are not a member of that center.
+
+Moving a job to another center needs the right to print with it. When editing
+a job, admins can choose from every active center. The person who queued the
+job must also be allowed to print with the new center, since that is checked
+when the job starts, so a move to a center they can't use is refused, also for
+an admin ([#4026](https://github.com/maziggy/bambuddy/issues/4026)).
+
 ### Label
 
 A job can carry a label of your own, up to 100 characters, such as an order number ("Order #7652"). Type it in **Label** in the print dialog; **Edit** changes it, and [bulk edit](#bulk-edit-modal) sets or removes it on every selected job ([#3847](https://github.com/maziggy/bambuddy/issues/3847)).
@@ -256,7 +285,7 @@ A job can carry a label of your own, up to 100 characters, such as an order numb
 
 ### Remove the Sliced File Once It Prints
 
-Printing a sliced file from the library leaves the file in the library after the print, next to its copy in the archive. For a file you sliced only to print it once, tick **Remove from the library once it has started printing (the archive keeps it)** in the print dialog ([#3880](https://github.com/maziggy/bambuddy/issues/3880)).
+Printing a sliced file from the File Manager leaves the file there after the print, next to its copy in the archive. For a file you sliced only to print it once, tick **Remove from File Manager once it has started printing (the archive keeps a copy)** in the print dialog ([#3880](https://github.com/maziggy/bambuddy/issues/3880)).
 
 - It is **off by default**, since it deletes a library file.
 - The file is removed when the first job using it starts; the print's archive keeps its own copy, so it can be reprinted from **Archives**. Other queued jobs for the same file (a quantity above one, or several printers) print from that archive copy.
@@ -526,9 +555,10 @@ A skipped job:
 - does **not** hold its printer. A later job for that printer starts, if its filament fits
 - starts **by itself** once its filament fits, for example after you load the spool
 - shows why on its row, for example **Waiting for filament: PLA #7D6556 · priority in 5 h**
-- keeps saying so while its printer is busy. A spool that is too short is named next to the printer's own reason, for example **Waiting for filament: PLA (0 g left, needs 260 g) | Busy: A1 rechts**, and stays on the [To Do List](#to-do-list), since the job would only wait again once the printer is free. The same goes for a printer waiting for its plate to be confirmed, out of plates, or held by a sensor. A printer that is busy with enough filament reads only **Busy**
+- names a spool that is too short by its material and color, its slot, the grams left and the grams the job needs: **Waiting for filament: PLA Sakura Pink in A4 (20 g left, needs 300 g)** for a job on a specific printer. A job for any printer of a model names each printer first: **Waiting for filament: X1C-2: PLA Red in A1 (40 g left, needs 120 g); X1C-3: PLA Red in B2 (15 g left, needs 120 g)**. The color is the one picked for the job, or the color catalog's name for the sliced color; without either, only the material is shown. When the weight left is not known, it reads **(needs 300 g)**. The grams follow the spool, and you are still notified only once
+- keeps saying so while its printer is busy. A spool that is too short is named next to the printer's own reason, for example **Waiting for filament: PLA Sakura Pink in A4 (0 g left, needs 260 g) | Busy: A1 rechts**, and stays on the [To Do List](#to-do-list), since the job would only wait again once the printer is free. For a job on a specific printer, a filament that is not loaded is named the same way, with or without a short spool, also while the printer is kept free for a job with priority ([#4077](https://github.com/maziggy/bambuddy/issues/4077)). The same goes for a printer waiting for its plate to be confirmed, out of plates, or held by a sensor. A printer that is busy, with the job's filament loaded and enough of it, reads only **Busy**
 
-A job skipped only because a spool is too short can still be printed on purpose, for example when you will swap the spool when the printer pauses, or the weight in the inventory is too low. Its row has a **Print Anyway** button ([#3659](https://github.com/maziggy/bambuddy/issues/3659)), with the same permission as Start. It asks the same **Insufficient filament** question as Start on a staged job: the slot, the grams left and the grams needed, and for a job queued for any printer of a model, each printer of the model that has the filament loaded but too little of it. Once you confirm, the job no longer waits for the spool: a job on a specific printer starts there once the printer is free, and an "any model" job goes to the first free printer that has its filament loaded. A job whose filament is not loaded at all has no Print Anyway: load the spool, and it starts by itself. The same goes for a job on a specific printer that waits for a short spool and also for a filament that is not loaded: its row names both, for example **Waiting for filament: PETG #2850E0, PLA (196 g left, needs 505 g)**, and Print Anyway appears once only short spools are left ([#3966](https://github.com/maziggy/bambuddy/issues/3966)). A job with versions for several printer models names the short printers of each model.
+A job skipped only because a spool is too short can still be printed on purpose, for example when you will swap the spool when the printer pauses, or the weight in the inventory is too low. Its row has a **Print Anyway** button ([#3659](https://github.com/maziggy/bambuddy/issues/3659)), with the same permission as Start. It asks the same **Insufficient filament** question as Start on a staged job: the slot, the grams left and the grams needed, and for a job queued for any printer of a model, each printer of the model that has the filament loaded but too little of it. Once you confirm, the job no longer waits for the spool: a job on a specific printer starts there once the printer is free, and an "any model" job goes to the first free printer that has its filament loaded. A job whose filament is not loaded at all has no Print Anyway: load the spool, and it starts by itself. The same goes for a job on a specific printer that waits for a short spool and also for a filament that is not loaded: its row names both, for example **Waiting for filament: PETG #2850E0, PLA Red in A1 (196 g left, needs 505 g)**, and Print Anyway appears once only short spools are left ([#3966](https://github.com/maziggy/bambuddy/issues/3966)). A job with versions for several printer models names the short printers of each model.
 
 The queue order is never changed. A skipped job keeps its position, and the scheduler simply takes the next job that can run.
 
@@ -707,7 +737,7 @@ When reprinting with quantity > 1, what happens depends on the **Inject auto-pri
 - **Ticked** — *all* copies are queued instead, so every one is injected by the scheduler. This matters for auto-eject: a directly-dispatched first copy would skip injection and stay stuck on the plate, blocking the copies queued behind it.
 
 !!! warning "Re-tick injection when you repeat a print"
-    The injection setting is **not** carried over when you reprint or re-queue a finished print — the **Inject auto-print G-code** checkbox starts **unchecked** every time. (Only *editing* a still-pending queue item keeps its existing setting.) So if you repeat a print straight from the queue and want injection again, remember to tick the box once more in the dialog.
+    The injection setting is **not** carried over when you reprint a finished print — the **Inject auto-print G-code** checkbox starts **unchecked** every time. (Editing a still-pending queue item, **Duplicate** and **Re-queue** keep its setting.) So if you repeat a print straight from the queue and want injection again, remember to tick the box once more in the dialog.
 
 ---
 
@@ -1058,7 +1088,7 @@ Each queued print shows:
 
 ## :material-timeline: Timeline View
 
-The **Timeline** tab renders the upcoming and active fleet as a true Gantt swimlane — one horizontal row per printer (plus per target_model and unassigned) with jobs as colored bars positioned by start time and sized by duration. It's a forecast view: if a lane is empty, that printer / model has nothing committed to render.
+The **Timeline** tab renders the upcoming and active fleet as a true Gantt swimlane — one horizontal row per printer (plus per target_model and unassigned) with jobs as colored bars positioned by start time and sized by duration. It's a forecast view: if a lane is empty, that printer / model has no committed schedule or conditional plate-clearance forecast to render.
 
 ### Layout
 
@@ -1072,20 +1102,23 @@ The **Timeline** tab renders the upcoming and active fleet as a true Gantt swiml
 
 ### What renders
 
-The Timeline only shows **committed schedules** so it reads as a real forecast:
+The Timeline shows **committed schedules** and **conditional plate-clearance forecasts** so it reads as a real forecast:
 
 | Status | Renders? | Why |
 |---|---|---|
 | Currently printing | Yes | Real start time, real progress |
 | Pending with `scheduled_time` | Yes | Explicit start commitment |
 | Pending ASAP, behind an active print | Yes | Chained ETA from current print's end time |
-| Pending ASAP, on an idle printer | **No** | No commitment to render &mdash; would be misleading |
+| Pending, waiting for plate confirmation on a specific printer | Yes, when a forecast is possible | Estimated schedule conditional on clearing the plate |
+| Pending ASAP, on an idle printer without a scheduled or plate-clearance forecast | **No** | No commitment to render &mdash; would be misleading |
 | Staged ("Queue Only" / `manual_start`) | **No** | Awaiting manual release |
-| Waiting (`waiting_reason` set) | **No** | Blocked on filament / printer state |
+| Waiting for other reasons (e.g. missing filament or an offline printer) | **No** | Still blocked |
 
-A lane is **dropped entirely** if it has no active print AND no scheduled item that meets these criteria. If the whole fleet is idle with nothing committed, the tab shows an empty-state notice instead of a misleading blank Gantt.
+Jobs assigned to a specific printer stay eligible for the Timeline when their only waiting reasons are that the printer is busy or waiting for plate confirmation. When a connected printer has jobs waiting for its plate but no running queue item, **Waiting for plate confirmation** appears below the printer name if a forecast can be made. The bars chain from NOW if the printer is idle, or from the estimated end of a print started outside the queue if its remaining time is known. Ready jobs can run before jobs scheduled for later. Offline printers and printers without the live status needed for a forecast do not get a conditional forecast. The estimate assumes the plate is confirmed when the printer becomes available; it does not start the print or change the scheduler's decisions. Jobs assigned to a printer model (e.g. **Any P2S**) and unassigned jobs keep their existing behaviour.
 
-Within a lane, bars chain in the order the scheduler will dispatch them &mdash; queue position normally, or [Shortest Job First](#shortest-job-first-sjf) order when SJF is enabled.
+Printer lanes remain visible even when they have no jobs to render. If there are no committed or conditional forecasts for the fleet, the tab shows an empty-state notice.
+
+Within a lane, bars chain in the order the scheduler will dispatch them &mdash; queue position normally, or [Shortest Job First](#shortest-job-first-sjf) order when SJF is enabled. A job scheduled for later doesn't hold up a ready job behind it, as in the scheduler: the ready job is drawn first, and the scheduled one at its time. This applies to every lane, including a printer that is still printing ([#4173](https://github.com/maziggy/bambuddy/issues/4173)).
 
 ### Per-bar tooltip
 
@@ -1136,7 +1169,13 @@ When a print finishes or fails and more items are queued for the same printer, t
 This prevents prints from starting on a dirty plate. The button appears whenever the printer is awaiting a plate-clear acknowledgment — which is set when a print finishes or fails and cleared only when you tap the button or the scheduler dispatches the next job.
 
 !!! info "Survives restarts and Auto Off power cycles"
-    The pending confirmation is persisted to the database, so it survives Bambuddy restarts and printer power cycles. This matters specifically when Auto Off cuts printer power at the end of a print and the smart plug immediately re-powers the printer because another job is queued: the printer boots back into **Idle** with no memory of the previous finish, but the confirmation prompt still shows and the queue stays gated until you acknowledge — no more auto-starting on an uncleared plate after a power cycle.
+    The pending confirmation is persisted to the database, so it survives Bambuddy restarts and printer power cycles. A printer switched off by Auto Off or by hand boots back into **Idle** with no memory of the previous finish, but the confirmation prompt still shows and the queue stays gated until you acknowledge. You can confirm the plate while the printer is off.
+
+#### Printers That Are Switched Off
+
+A printer that is off and waits for its plate to be confirmed is not switched on by its [Auto Power On](smart-plugs.md#auto-power-on) plug for a job queued on it. Auto Off and a manual off stay in effect, and the job shows **Waiting for plate confirmation: &lt;printer&gt;**. Once you confirm the plate, the queue switches the printer on and starts the job.
+
+To have such a printer switched on anyway, for example to check the plate on its camera or to skip the boot wait after you confirm, turn on **Switch on a printer waiting for plate confirmation** under **Settings → Workflow → Queue & Dispatch**. It is off by default. A job for any printer of a model never switches on a printer waiting for its plate, whatever this setting says; it takes another printer instead.
 
 #### Disabling Plate-Clear Confirmation
 
@@ -1263,7 +1302,7 @@ When items are selected, click **Edit Selected** to open the bulk edit modal:
 | **Label** | Set one [label](#label) on all selected jobs, or remove it |
 | **Staged** | Toggle manual start (Queue Only) mode |
 | **Auto power off** | Toggle auto power off after print |
-| **Require previous success** | Toggle conditional execution: the job runs only if the last print on its printer succeeded. A job for any printer of a model passes over a printer whose last print failed and takes another. Such a printer is named in the waiting reason as **Last print failed: &lt;printer&gt;**, next to what the job waits for on the others (for example a filament to load there), and is not switched on by [Auto Power On](smart-plugs.md#auto-power-on) for the job. A failed printer that is printing again reads **Busy**, since that print becomes its last. If the last print failed on every free one, the job waits with "The last print failed on every free matching printer". Either way the queue shows **Resume after failure** for the model whose printer failed. A job the queue placed on a printer itself, for example held there for a short spool and then started, goes back to its model when that printer's last print failed; a job you put on a printer is skipped |
+| **Require previous success** | Toggle conditional execution: the job runs only if the last print on its printer succeeded. A job for any printer of a model passes over a printer whose last print failed and takes another. Such a printer is named in the waiting reason as **Last print failed: &lt;printer&gt;**, next to what the job waits for on the others (for example a filament to load there), also while it waits for its plate to be confirmed, is held by a sensor or dries, and is not switched on by [Auto Power On](smart-plugs.md#auto-power-on) for the job. A failed printer that is printing again reads **Busy**, since that print becomes its last. If the last print failed on every free one, the job waits with "The last print failed on every free matching printer". Either way the queue shows **Resume after failure** for the model whose printer failed. A job the queue placed on a printer itself, for example held there for a short spool and then started, goes back to its model when that printer's last print failed; a job you put on a printer is skipped. Either happens before the printer is switched on or its plate confirmation is waited for. The job is on the [To do list](#to-do-list) as **Last print failed on &lt;printer&gt;** |
 | **Clears plate automatically** | Toggle whether the jobs clear their own plate, so the queue does not wait for a plate confirmation after a successful print. See [Files and Jobs That Clear Their Own Plate](#files-and-jobs-that-clear-their-own-plate) |
 | **Inject G-code** | Toggle auto-print G-code injection (only shown when a snippet is configured) |
 | **Bed levelling** | Set bed levelling (Off / Auto / On) |
@@ -1464,7 +1503,7 @@ When several printers can take a model-based job, Bambuddy by default picks the 
 - **Off:** the override lists only the loaded filaments, and none of the above happens.
 - It is the same switch as the **Show inventory colours** checkbox in the print dialog. Change it in either place.
 - It applies to the whole install and takes effect on the next scheduler pass, with no restart. It needs the `settings:update` permission.
-- With [Spoolman](spoolman.md) it has no effect.
+- With [Spoolman](spoolman.md) it works the same, with your Spoolman spools as the inventory ([#4170](https://github.com/maziggy/bambuddy/issues/4170)).
 
 ### Adding Model-Based Queue Items
 
@@ -1485,6 +1524,27 @@ When you have multiple printers of the same model in different locations:
 
 !!! tip "Filtering Queue by Location"
     On the Queue page, use the **Location** dropdown filter to view only jobs for a specific location.
+
+### Several Models of One G-code Family
+
+Some models run each other's G-code: a file sliced for an X1C also prints on an X1, X1E, P1P or P1S. A job can wait for any printer of several of those models at once ([#2590](https://github.com/maziggy/bambuddy/issues/2590)):
+
+1. Choose **Any X1C** (the model the file was sliced for)
+2. Under **Also print on**, tick the other models it may go to, for example **P1S**
+3. The scheduler gives the job to the first free printer of any ticked model, in the [pick order](#choosing-the-pick-order)
+
+- Only the models of the file's G-code family that you have printers of are offered. Models of another family, such as an H2D for an X1C file, are not, and the queue refuses them, also through the API.
+- The queue shows the job as **Any X1C / P1S**, and each of those printers lists it in its queue. While it waits, the reason names each model.
+- Choosing another target model clears the ticked models, as does moving the job to a specific printer. A **Location** applies to every ticked model.
+- A copy of the job, and the further runs of a [batch order](#batch-orders), keep the ticked models.
+
+### Long Printer Lists
+
+With **Specific Printer**, the list shows the printers that can run the file: those of the model it was sliced for and of the models of its G-code family, marked **runs X1C G-code**. How many other printers are hidden is shown above the list, with **show all**.
+
+- From six printers on, a search box filters the list by printer name, model or IP address.
+- When the printers are in more than one location, a **Location** dropdown filters the list too.
+- **Select all** selects only the printers the list shows. A printer you already selected stays listed, so you can always unselect it.
 
 ### Filament Validation
 
@@ -1514,7 +1574,8 @@ A model-based job only goes to a printer whose nozzle fits the size the file was
 - **When something is unknown:** a file without a nozzle diameter, or a printer that hasn't reported its nozzles yet, counts as fitting. The job is then checked again right before the upload, as before.
 - **Printers that are off:** Bambuddy uses the nozzle the printer reported last. A printer whose last reported nozzle does not fit is not switched on with its Auto Power On plug. If you swapped the nozzle while it was off, switch it on once so it reports the new one.
 - **No printer fits:** the job waits with the reason `No A1 has a 0.6mm nozzle`, followed by each printer and its nozzle. For a dual-nozzle file it reads `No H2D has the nozzles the file prints with (left 0.4mm)`, followed by each printer and the side that does not fit. It does not fail. Fit the matching nozzle on one of the printers and the job starts by itself on the next queue check, or edit the job and pick another printer or model, or cancel it.
-- A job queued for one specific printer is checked as before: if the nozzle doesn't fit, it fails with a message naming both sizes.
+- **Nozzle flow:** the nozzle's flow has to fit too: Standard, High Flow or E3D High Flow, as the slicer wrote it into the file ([#4152](https://github.com/maziggy/bambuddy/issues/4152)). A 0.4 mm High Flow file does not go to a printer with a 0.4 mm Standard nozzle, and the other way round. H2-series printers and the P2S report their nozzle's flow. An X1 or P1 does not, so its flow is not checked. On a dual-nozzle printer the flow is checked per side, like the size. On an H2C, a nozzle of the file's size and flow on the carriage or in the rack is enough. When a printer of the right size is held back for its nozzle's flow and no printer fits, the reason names size and flow: `No P2S has the nozzle the file is sliced for (0.4mm High Flow)`, followed by each printer and its nozzle's flow. For a dual-nozzle file it names the side: `(left 0.4mm High Flow)`.
+- A job queued for one specific printer is checked as before: if the nozzle doesn't fit, it fails with a message naming both sizes, or both flows.
 
 ### Filament Override
 
@@ -1526,11 +1587,14 @@ When using model-based assignment, you can override the filament colors and type
 4. Select an override to change the color or type for that slot
 5. Click the reset button to revert to the original 3MF value
 
+A loaded filament goes by the color name of the spool [assigned to its tray](inventory.md) in your inventory, and the job is saved with that name. Without an assigned spool, and with [Spoolman](spoolman.md), it is named after the closest known color, so a third-party Charcoal Black can read **Dark Gray** ([#4093](https://github.com/maziggy/bambuddy/issues/4093)).
+
 The scheduler uses the overridden values when matching filaments:
 
 - **Color preference**: Printers with exact color matches for your overrides are preferred
 - **Type filtering**: Only filaments of the same type are shown in the dropdown (e.g., PLA slots only show PLA)
 - **Nozzle-aware (auto-match)**: On dual-nozzle printers (H2D), the scheduler prefers filaments on the slicer-assigned extruder when matching. The manual override dropdown shows slots on either extruder so you can pick cross-extruder when intentional &mdash; the firmware validates the final mapping at start-print.
+- **Hotend-aware (auto-match)**: On an H3C or P3C, the scheduler only matches slots whose rack hotend has the size and flow each filament was sliced for, and holds the job when none holds the filament. See [Hotend-Rack Printers](#ams-filament-mapping).
 
 !!! tip "Use Case"
     You sliced a model in black PLA but want to print it in white PLA instead. Rather than re-slicing, override the filament color in the queue and the scheduler will find a printer with white PLA loaded.
@@ -1543,7 +1607,7 @@ The inventory group is **off by default**. Switch it on with the **Show inventor
 - **On:** everything described below.
 - Users who may not change settings see the checkbox, but cannot switch it.
 - The inventory group needs the permission to read the inventory (`inventory:read`). Without it the dropdown lists the loaded filaments only, and the checkbox is not shown.
-- With [Spoolman](spoolman.md) the checkbox is hidden.
+- With [Spoolman](spoolman.md) the checkbox shows too, and the inventory is your Spoolman spools.
 - A job saved with an inventory color keeps it. While the setting is off, the color is still listed under **Saved with this job**, and the job waits for it like for any forced color, only without the stock text.
 
 !!! note
@@ -1560,7 +1624,7 @@ With the setting on, the dropdown of each slot has two groups (since [#3590](htt
 
 When you edit a job, a color saved with it that is in neither group is listed under **Saved with this job**.
 
-The inventory group needs the built-in inventory. With [Spoolman](spoolman.md) the dropdown shows only **Loaded now**, as before.
+The inventory group works with the built-in inventory and with [Spoolman](spoolman.md) ([#4170](https://github.com/maziggy/bambuddy/issues/4170)). With Spoolman it lists your Spoolman spools that are not archived. If Spoolman can't be reached, the dropdown shows only **Loaded now**.
 
 #### Stock Hint
 
@@ -1589,12 +1653,12 @@ The warnings do not stop you. You can still queue the job.
 
 #### Force Color Match
 
-With **Force color match** on, the job only goes to a printer that has a tray of that type and color loaded. It matches on the type and the color, ignoring transparency. Colors no eye can tell apart count as the same color, so a spool of `#55B688` satisfies a job sliced for `#55B687`, which catalog and slicer colors often differ by; any visible difference still does not match ([#3763](https://github.com/maziggy/bambuddy/issues/3763)). A variant (for example PLA Matte against PLA Basic) is only compared when you have two variants of one color in stock; otherwise the type and the color decide. If no printer has it, the job waits. In the print dialog, for a job on a specific printer, the mapping may show a spool of another color on a forced slot: the nearest one of the type, or the tray a reopened job was saved with, now holding another spool. The slot then says **Waits for** the color, and the job keeps asking for it. Pick a slot in the list to print with its spool instead; the job then asks for that spool's color ([#3711](https://github.com/maziggy/bambuddy/issues/3711)). The tick stays when you change the plate or the target model afterwards; only a tick set by an inventory pick goes when that pick is cleared.
+With **Force color match** on, the job only goes to a printer that has a tray of that type and color loaded. It matches on the type and the color, ignoring transparency. Colors no eye can tell apart count as the same color, so a spool of `#55B688` satisfies a job sliced for `#55B687`, which catalog and slicer colors often differ by; any visible difference still does not match ([#3763](https://github.com/maziggy/bambuddy/issues/3763)). A variant (for example PLA Matte against PLA Basic) is only compared when you have two variants of one color in stock; otherwise the type and the color decide. A generic preset such as Generic PLA names no variant: a job sliced with it takes a spool of that type and color from any brand, and a spool without a preset of its own fits any variant ([#4036](https://github.com/maziggy/bambuddy/issues/4036)). **Print anyway** on a job still waiting for a forced color prints its slot on the nearest spool of the type. If no printer has it, the job waits. In the print dialog, for a job on a specific printer, the mapping may show a spool of another color on a forced slot: the nearest one of the type, or the tray a reopened job was saved with, now holding another spool. The slot then says **Waits for** the color, and the job keeps asking for it. Pick a slot in the list to print with its spool instead; the job then asks for that spool's color ([#3711](https://github.com/maziggy/bambuddy/issues/3711)). The tick stays when you change the plate or the target model afterwards; only a tick set by an inventory pick goes when that pick is cleared.
 
 If the setting is on, the inventory knows the color and has no spool of it left, the waiting reason says so, for example `PLA (Earth Brown) – none left in inventory`. Add a spool to the inventory and load it, and the job starts by itself.
 
 !!! note "Unknown is not empty"
-    The text appears only while **Show inventory colours** is on, the inventory knew the color and has none left. A color that was never in the inventory, an empty inventory, and Spoolman give no text, because Bambuddy cannot tell.
+    The text appears only while **Show inventory colours** is on, the inventory knew the color and has none left. A color that was never in the inventory, an empty inventory, and a Spoolman that can't be reached give no text, because Bambuddy cannot tell.
 
 ### Waiting Status
 
@@ -1610,7 +1674,7 @@ The [To Do List](#to-do-list) shows these reasons that need you, grouped by prin
 
 The waiting reason tells you exactly what's needed:
 
-- **Waiting for filament**: Which printers are missing which filament types
+- **Waiting for filament**: Which printers are missing which filament types, and with [Loaded Filament First](#loaded-filament-first) which spools are too short, with their slot and grams
   With [Loaded Filament First](#loaded-filament-first), a job on a specific printer reads this too, with **· priority in N h** or **· has priority** at the end.
   For a job with a forced color, and with **Show inventory colours** on, the reason ends with **– none left in inventory** when the [inventory](inventory.md) has no spool of that color left. See [Force Color Match](#force-color-match).
 - **Busy**: Which printers are currently printing
@@ -1763,13 +1827,14 @@ The entries of a printer come in this order: what keeps the printer from taking 
 |-------|---------------|------------|
 | **Confirm the plate is clear** | The printer waits for you to confirm that the plate is clear, and a job could go to it | Clear the plate, then click **Plate is clear**. Works while the printer is switched off |
 | **Plate changer empty** | The printer's [plate changer](printer-control.md#plate-changer-capacity) has no plate left, so the queue sends it nothing | Refill the plate changer and empty its bin, then click **Refilled / Emptied** and confirm. The count goes back to the capacity |
-| **Insert an SD card** | The printer reports that its SD card slot is empty, so every upload to it would be refused. Jobs pinned to it wait with **No SD card: &lt;printer&gt;**, and "Any &lt;model&gt;" jobs go to another printer. The A1 and A1 mini have no card slot and are never held | Insert the card, or check that the printer detects it. The job goes out on the next queue check once the printer reports the card |
+| **Insert an SD card or USB drive** | The printer reports that it has no SD card or USB drive to store files on, so every upload to it would be refused. Jobs pinned to it wait with **No SD card or USB drive: &lt;printer&gt;**, and "Any &lt;model&gt;" jobs go to another printer. The A1 and A1 mini print from internal storage and are never held | Insert the card or the USB drive, or check that the printer detects it. The job goes out on the next queue check once the printer reports the card |
 | **Blocked by a sensor** | A [sensor](sensors.md#hold-prints-while-alerting) holds the printer, for example the enclosure door. The entry names the sensor | Fix what the sensor reports, for example shut the door. The job starts by itself |
 | **Printer did not power on** | The [Auto Power On](smart-plugs.md#auto-power-on) plug did not switch the printer on | Check the plug and the printer, or switch the printer on by hand |
-| **Restore the file from the trash** | The job's library file is in the [trash](file-manager.md#restoring-or-permanently-removing-trashed-files), so the job cannot start. The entry names the file. The job waits with the reason "'&lt;file&gt;' is in the library trash — restore it to print this job" and asks for nothing else: no filament, no plate | Click **Open trash** and restore the file. The job then goes on like any other |
+| **Last print failed on &lt;printer&gt;** | Only in an **Any &lt;model&gt;** group. A job set to [Require previous success](#bulk-edit-modal) waits because the last print failed on the printers of its model that are free. The entry names those printers ([#4021](https://github.com/maziggy/bambuddy/issues/4021)) | Check the printers, then click **Resume after failure** and confirm. This clears the failure on every printer of the model you can use, as the Resume banner on the Queue page does. It needs the `queue:update_all` permission |
+| **Restore the file from the trash** | The job's library file is in the [trash](file-manager.md#restoring-or-permanently-removing-trashed-files), so the job cannot start. The entry names the file. The job waits with the reason "'&lt;file&gt;' is in the library trash — restore it to print this job" and asks for nothing else: no filament, no plate. A job with [versions for several models](#cross-model-alternatives) waits only when none of its versions is left to print: a version in the trash is skipped, and the job prints on another model's printer. When every version is in the trash, there is one entry per file, and restoring any one is enough. A [staged](#queue-staged-prints) job keeps what it waits for after the trash text ("…; Needs PLA Red"), so that comes back once the file is restored | Click **Open trash** and restore the file. The job then goes on like any other |
 | **Load filament** | A job needs a filament that no tray holds. The entry shows the colour and the type, and the nozzle for a dual-nozzle job. A filament with a [forced colour](#force-color-match) that no spool in the inventory has left is marked **none left in inventory**: it has to be bought, not loaded | Load the filament. Click **Open printer** to go to the printer card. The job starts by itself |
 | **Replace spool** | The filament is loaded, but its spool holds less than the job needs ([Enough Filament](#enough-filament)). The entry names the slot, what the spool has left and what the job needs, for example "Not enough PLA Red: A2 has 20 g, the job needs 300 g" | Load a fuller spool. A job that waits for a manual start still needs **Start**, and **Print anyway** starts it with the spool it has |
-| **Start the staged job** | A job is [staged](#queue-staged-prints) or waits for review | Click **Start**. If the filament is short or a tray is missing, you are asked to confirm **Print anyway** first. When both, one question names the missing filament and the short spools, since Print anyway skips both checks. The question is about the trays the job will print from: if the spools were moved since the job was queued, its trays are matched again, and the job prints from those |
+| **Start the staged job** | A job is [staged](#queue-staged-prints) or waits for review | Click **Start**. If the filament is short or a tray is missing, you are asked to confirm **Print anyway** first. When both, one question names the missing filament and the short spools, since Print anyway skips both checks. The question is about the trays the job will print from: if the spools were moved since the job was queued, its trays are matched again, and the job prints from those. When the printer reports no trays (switched off, or not heard from since Bambuddy restarted), **Start** asks nothing and releases the job: the trays are checked once the printer is on, and if anything is short or missing the job waits again and asks you then |
 
 A printer entry (plate, plate changer, sensor, power on) appears only while a job waits for that printer. A printer that waits for a plate, but has no job for it, is not listed. A job [scheduled for later](#scheduled-prints) is not on the list before its time, and a job whose file is in the trash counts only for its **Restore** entry.
 

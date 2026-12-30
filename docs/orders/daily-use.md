@@ -37,7 +37,7 @@ Live print progress from Bambuddy.
 
 ### To pack
 
-Printed orders with a pick list and a printable pack list. Tick them, press **Ship**, choose the carrier and enter the tracking numbers. The shop marks them fulfilled; Shopify emails the buyer if you leave **notify** on, Etsy always does.
+Printed orders with a pick list and a printable pack list. Tick them, press **Ship**, choose the carrier and enter the tracking numbers. Shopify marks them fulfilled and emails the buyer if you leave **notify** on. WooCommerce orders are set to Completed, with the carrier and tracking number as a note on the order. Etsy orders are closed in Orders only: mark them shipped on Etsy too, and Etsy emails the buyer.
 
 **Local pickup** orders (Shopify) are marked "Pickup", and "Pay at pickup" while unpaid, and have no Ship button. **Ready for pickup** tells Shopify, which emails the buyer; the order then waits under "Waiting for pickup" until you press **Picked up**. A buyer who is already there can be handed the order with **Picked up** straight away.
 
@@ -63,7 +63,7 @@ See [Products and stock](products.md).
 
 - **Order processing → Send paid orders automatically**: off means every order waits in **To do** until you press **Send**. Keep it off for your first days, until you trust your setups.
 - **Order processing → Start print jobs by hand in Bambuddy**: on means the jobs land in Bambuddy's queue staged and wait until someone starts them there; **In production** shows "Waiting to be started in Bambuddy". Off, the default, starts them as soon as a printer is free.
-- **Order processing → Handling time**: working days until a Shopify order should ship, which sets its ship-by day. The default is 3; 0 switches it off. Etsy orders use the ship-by date Etsy gives them, from your listings' processing times.
+- **Order processing → Handling time**: working days until a Shopify or WooCommerce order should ship, which sets its ship-by day. The default is 3; 0 switches it off. Etsy orders imported from a file use it too: the file has no ship-by date.
 - **Notifications**: which events reach your phone through Bambuddy's notification channels: orders that need you, a shop that can't be reached, the daily pack list, new orders. In Bambuddy, switch on **Messages from connected apps** for those channels.
 - **Business details**: your logo, business name, website and contact, printed at the head of each parcel's page on the pack list. Leave a field empty to leave it off.
 

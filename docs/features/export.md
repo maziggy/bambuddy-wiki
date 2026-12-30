@@ -46,7 +46,7 @@ An archive is a file, and each print of it is a run. The export has one row per 
 | Printer ID, Printer | Print | The printer it ran on |
 | Plate | Print | The plate it printed |
 | Project | File | Assigned project |
-| Filament Type, Filament (g) | Print | Material and grams used |
+| Filament Type, Filament Colour, Filament (g) | Print | Material, colour and grams used |
 | Print Time (s) | File | The slicer's estimate for the whole file |
 | Layer Height, Nozzle, Bed Temp, Nozzle Temp, Total Layers | File | Slicer settings |
 | Cost, Energy Cost, Wear Cost | Print | What the print cost |
@@ -54,6 +54,8 @@ An archive is a file, and each print of it is a run. The export has one row per 
 | Failure Reason, Outcome | Print | Why it failed, and the good/reject verdict |
 | Duration (s) | Print | How long it ran |
 | Started At, Completed At | Print | When it ran (UTC, without an offset) |
+| Started By | Print | Who started the print (for a print logged before runs, who uploaded the file) |
+| Queue Item ID | Print | The queue job that started it; empty for a print that did not come from the queue |
 | Created At | File | When the archive was created |
 
 ### Filter-Aware Export

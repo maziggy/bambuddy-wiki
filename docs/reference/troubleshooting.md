@@ -251,13 +251,13 @@ If you have **already** deleted the queue item in Bambuddy and removed the file 
 
 ### Prints Won't Start / File Transfer Fails
 
-**Symptoms:** Cannot start prints from Bambuddy, file transfers fail, or "No SD card" errors
+**Symptoms:** Cannot start prints from Bambuddy, file transfers fail, or "No SD card or USB drive" errors
 
 **Solutions:**
 
-1. **Ensure SD card is inserted**
-   - An SD card is **required** for Bambuddy to work with your printer
-   - Check that the SD card is properly inserted in your printer
+1. **Ensure an SD card or USB drive is inserted**
+   - An SD card, or a USB drive on printers that store files on one, is **required** for Bambuddy to work with your printer
+   - Check that it is properly inserted in your printer
    - The printer should recognize the SD card in its file browser
 
 2. **Check SD card health**
@@ -377,7 +377,11 @@ All the routes below need a card or stick in the printer. On X1 and P1 series, w
       - Start it from the printer's own screen, from Handy, or from Studio's device page — all three archive in full
       - Two steps rather than one, but it keeps you in Bambu Studio
 
-5. **Accept the partial archive**
+5. **Attach the print file afterwards**
+      - If you still have the sliced `.gcode.3mf`, **Attach Print File** in the archive's context menu fills the archive in (see [Attaching the print file afterwards](../features/archiving.md#attaching-the-print-file-afterwards))
+      - This also helps when the file is on the card under another name than the project's, which Bambuddy cannot find by itself
+
+6. **Accept the partial archive**
       - Name, timing, status, and the finish photo still work; only the slicer-derived data is missing
 
 !!! info "Files already on internal storage cannot be recovered"
@@ -1013,6 +1017,8 @@ These errors mean the file was sliced for a different nozzle diameter than the o
     A job queued for any printer of a model (**Any A1**, say) doesn't fail on a mismatch: it only goes to a printer whose nozzle fits, and waits while none does. See [Nozzle Size](../features/print-queue.md#nozzle-size).
 
     On an H2D or X2D with two nozzle sizes, each side the file prints from is checked: *"File sliced to print with the left nozzle for 0.4mm, but the printer has 0.2mm on the left"*. Re-slice it; Bambuddy now slices on the side that has the profile's nozzle size, or pick the side in the Slice dialog ([two nozzle sizes](../features/slicer-api.md#two-nozzle-sizes-on-a-dual-nozzle-printer)).
+
+    The nozzle's flow is checked too ([#4152](https://github.com/maziggy/bambuddy/issues/4152)): *"File sliced for a 0.4mm High Flow nozzle, but the printer has a Standard nozzle"*. Without the check the printer started the print and showed **"The current nozzle setting does not match the slicing file"** (`0500_803C`). Re-slice the file with the printer's flow in the Slice dialog's **Nozzle flow** choice, or fit the matching nozzle. The flow is only checked on printers that report it (H2 series, P2S).
 
 2. **Make the nozzle sizes agree.** Either re-slice the file for the nozzle that's installed, or install the nozzle the file was sliced for. Bambuddy filters filament and process profiles by the selected printer preset's nozzle size, so pick a printer preset whose name matches your installed nozzle (e.g. `… 0.6 nozzle`) when slicing.
 

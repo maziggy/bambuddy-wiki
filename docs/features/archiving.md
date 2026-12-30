@@ -260,6 +260,12 @@ The cost follows the new weight, priced the way **Recalculate Costs** prices it 
 
 Later prints of an archive are charged from its cost and weight, so setting either takes `archives:update_all`. With `archives:update_own` you can type a weight in only for an archive that archived without its 3MF and has no weight yet: it cannot be printed again. Everywhere else the field is locked. The cost is then priced only if the archive had none either. See [Authentication](authentication.md#ownership-based-permissions).
 
+### Attaching the print file afterwards
+
+When Bambuddy cannot find a print's file, the archive is kept with the name and timing alone. The printer never says what the file on the card is called: for a print started from the slicer it reports the project's title and the plate (`plate_2.gcode`). So a file saved under another name, for example one renamed in Bambu Studio's **Send** dialog, is not found.
+
+For such an archive the context menu offers **Attach Print File**. Upload the sliced `.gcode.3mf` the print used, and the archive is filled in as if the file had been found: thumbnail, filament, slicer settings, and **Print** works again. The file must be sliced and must hold the plate the printer reported. A project that was never sliced, or a file without that plate, is refused. For a finished print nothing is deducted from a spool: its filament was charged when it finished.
+
 !!! note "An archive that has its 3MF"
     The field is editable there too with `archives:update_all`, but on those archives the 3MF stays the authority: when the archive records which plate was printed, a later print of it takes its weight from that plate in the 3MF, not from what you typed, and its cost is scaled to that weight.
 
@@ -437,6 +443,7 @@ Right-click (or long-press on mobile) for quick actions:
 | :material-pencil: **Edit Details** | Modify name, notes, etc. |
 | :material-download: **Download 3MF** | Get the original file |
 | :material-file-video: **Download print videos** | Find and download the print's timelapse and `/ipcam` footage (see [Downloading Print Videos](#downloading-print-videos)) |
+| :material-upload: **Attach Print File** | For an archive without its 3MF: upload the sliced file to fill it in (see [Attaching the print file afterwards](#attaching-the-print-file-afterwards)) |
 | :material-upload: **Upload Timelapse** | Manually attach a timelapse video |
 | :material-delete: **Remove Timelapse** | Remove attached timelapse |
 | :material-cube-outline: **Upload/Replace F3D** | Attach Fusion 360 design file |
@@ -659,12 +666,12 @@ This also covers prints that fail or are cancelled: the printer saves the video 
 
 If the printer's card cannot be read when the print starts (for example while its file service is in the FTPS handshake cool-off), Bambuddy reads it again while the print runs, but only if the print is recording a timelapse. It tries again after two minutes and doubles the wait after each failed try, up to 30 minutes. After five failed tries in a row it stops for that print, so a printer whose file service has stopped answering is not asked over and over. Until the card has been read, Bambuddy does not know which videos were there before. If the print ends first and several unclaimed videos are on the printer, none is attached automatically: they stay on the printer, and you can pick the right one with [Scan for Timelapse](#scan-for-timelapse). A single video is still attached as usual.
 
-!!! info "The video is removed from the printer"
-    Once a timelapse has been downloaded in full and attached to its archive, Bambuddy deletes it from the printer's storage. Your copy lives in the archive, where you can watch, edit, download or delete it. This keeps the printer's card from filling up with old videos — a real problem on P1-series printers, where each print writes a large AVI — and it keeps the folder down to videos Bambuddy has not claimed yet, so the next print's video is unambiguous.
+!!! info "Removing the video from the printer"
+    By default the timelapse stays on the printer's storage after Bambuddy has attached its copy to the archive. To have it deleted from the printer instead, turn on **Delete timelapses from the printer after archiving** under **Settings > General > Archive Settings** ([#2842](https://github.com/maziggy/bambuddy/issues/2842)). That keeps the printer's card from filling up with old videos, a real problem on P1-series printers, where each print writes a large AVI.
 
     The delete only happens after the transfer has been verified: the download is checked against the file size the printer reported, and the file is checked again afterwards to confirm the printer has finished writing it. If a download comes up short, or the video is still growing, the printer keeps its copy and Bambuddy tries again.
 
-    If you would rather keep videos on the printer as well, download them from the printer's card directly before or after the print — Bambuddy does not have a setting for this.
+    With the setting off, move the videos off the card yourself: over FTP, or by selecting the files in the printer's file manager and downloading them as a ZIP. Keeping old videos on the card does not confuse which video belongs to which print: Bambuddy compares against the videos that were already on the card when the print started. Watch the free space on P1-series printers.
 
 !!! tip "Your archive may gain a second photo"
     When a print records a timelapse, the best finish photo is the video's last frame — the printer stops recording while the toolhead is parked and before the end G-code lowers the bed, so it shows the finished print head-on. A photo taken live at that moment catches an already-lowered plate instead.

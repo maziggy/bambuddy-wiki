@@ -300,6 +300,8 @@ See [Long-Lived Camera Tokens](../features/camera.md#cam-wall-on-a-tv-or-kiosk) 
 - One unit with 7 slots, each feeding its own PrintTool
 - Humidity and temperature monitoring
 - No automatic feeding: the filament is guided to its PrintTool by hand, so Bambuddy offers no Load / Unload
+- A queued job waits until every slot it uses has its filament in a PrintTool, and shows **Waiting for filament to be loaded** until then
+- After a load, the job also waits until the printer has finished feeding and purging
 - The optional drying module is not supported yet
 
 ### AMS Lite (A1)

@@ -99,6 +99,8 @@ Orca filament profiles appear in the filament-preset picker of:
 
 Both clouds are fetched in parallel; either or both can be connected. If you only connect Orca, the picker simply shows Orca filaments where it would otherwise show Bambu Cloud ones.
 
+A spool's Orca profile is also sent when nobody is signed in to do it, such as when the printer reads the spool's RFID tag and Bambuddy assigns it to the slot. With login on, each user links Orca Cloud on their own, so Bambuddy then looks the profile up with the Orca Cloud connection of the user who looked it up last, provided that user is still active and still has the Orca Cloud permission. If that isn't possible, it uses the filament ID from that earlier lookup ([#4167](https://github.com/maziggy/bambuddy/issues/4167)). A profile nobody has looked up yet while signed in gets the generic ID for its material, so assign the spool or use **Re-read RFID** once while signed in. With login off, the shared Orca Cloud sign-in in Settings is used.
+
 ---
 
 ## :material-debug-step-over: Troubleshooting

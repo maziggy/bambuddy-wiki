@@ -688,6 +688,7 @@ Everything else is optional and shown here with its default:
 | `BAMBUDDY_OIDC_REQUIRE_EMAIL_VERIFIED` | `true` | Reject unverified addresses |
 | `BAMBUDDY_OIDC_ICON_URL` | *(none)* | Same rules as the UI icon field |
 | `BAMBUDDY_OIDC_AUTOLOGIN` | `false` | Redirect straight to this provider |
+| `BAMBUDDY_OIDC_AUTOLOGIN_REMEMBER` | `false` | Keep autologin sign-ins after the tab or app is closed |
 | `BAMBUDDY_OIDC_DEFAULT_GROUP` | *(none)* | Group new users land in — a group **name**, see below |
 | `BAMBUDDY_OIDC_GROUP_CLAIM` | `groups` | Claim to read IdP groups from — see [Group Sync](#group-sync) |
 | `BAMBUDDY_OIDC_GROUP_MAPPING` | *(none)* | JSON object mapping IdP groups to BamBuddy group **names** |
@@ -951,7 +952,7 @@ When the toggle is on:
 
 - `POST /auth/login` rejects username + password with HTTP 401 — the response wording is identical to wrong-password so credential-stuffing tools cannot distinguish "local disabled" from "wrong password" across an install fleet
 - `POST /auth/forgot-password` rejects with HTTP 403 — the reset link wouldn't grant access anyway
-- The login page hides the credentials form, the Remember Me checkbox, and the Forgot Password link, leaving only the OIDC provider buttons
+- The login page hides the credentials form, the **Keep me signed in on this device** checkbox, and the Forgot Password link, leaving only the OIDC provider buttons
 
 **Safety refusals.** Saving the toggle is refused with HTTP 400 in two cases:
 
@@ -973,6 +974,8 @@ The login page never gets stuck on a dead IdP:
 If the provider returns an error or Bambuddy cannot finish the sign-in after the provider redirects you back, the login page shows the error. Select the provider button when you are ready to try again.
 
 Disabling a provider also clears its autologin effect even if the flag stays set on the row.
+
+An autologin sign-in skips the login form, so there is no **Keep me signed in on this device** checkbox to tick: by default the sign-in lasts until the tab or app is closed, and the next visit goes through the provider again. Turn on **Keep autologin sign-ins** below the Autologin toggle (`BAMBUDDY_OIDC_AUTOLOGIN_REMEMBER=true` for the env-managed provider) to keep it like a ticked **Keep me signed in on this device**, until the [Session Policy](#session-policy) lifetime ends. This is what a phone home-screen app needs to stay signed in. Leave it off where people share a computer.
 
 #### Recovery: `BAMBUDDY_LOCAL_LOGIN=true`
 
@@ -1138,9 +1141,9 @@ Administrators can extend the default 24-hour session lifetime under **Settings 
 
 **Important behaviour:**
 
-- The setting applies to **new logins only**. Already-issued tokens keep their original expiry — lowering the value does not retroactively log existing users out, and raising it does not retroactively extend them.
+- The setting applies to **new logins only**. Already-issued tokens keep their original expiry — lowering the value does not retroactively log existing users out, and raising it does not retroactively extend them. That includes your own session: after changing the value, the card says so. Sign out and back in to use the new lifetime now.
 - Only an administrator can change it.
-- The **"Remember Me"** checkbox on the login screen still only controls whether the token persists across browser restarts (localStorage vs sessionStorage). The Session Policy controls how long the token itself remains valid.
+- The **Keep me signed in on this device** checkbox on the login screen (called "Remember Me" before 1.4.2) only controls whether the token persists across browser restarts (localStorage vs sessionStorage). The Session Policy controls how long the token itself remains valid.
 - API keys, camera-stream tokens, media tokens, WebSocket tokens, and slicer-download tokens have their own independent lifetimes and are **not** affected by this setting.
 
 !!! warning "Security tradeoff"

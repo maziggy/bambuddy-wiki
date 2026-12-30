@@ -83,6 +83,8 @@ If a default maintenance type isn't relevant to your setup, you can remove it:
 
 Hidden default types can be restored at any time — click **Restore Default Tasks** to bring them all back.
 
+Default types are shown in your interface language. Their name and description can't be changed, also not through the API; create a custom type for a task of your own.
+
 ### Custom Types
 
 Create your own maintenance tasks:

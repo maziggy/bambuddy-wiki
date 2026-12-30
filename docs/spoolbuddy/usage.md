@@ -24,7 +24,7 @@ The interface has a fixed top bar and bottom navigation visible on every screen.
 | Element | Position | Description |
 |---------|----------|-------------|
 | **SpoolBuddy logo** | Left | Branding |
-| **Printer selector** | Center | Dropdown to pick the active printer. Auto-selects the first online printer. Shows "No printers online" when none are connected. |
+| **Printer selector** | Center | Dropdown to pick the active printer. At start it selects the printer a spool was last assigned on, if it is online, otherwise the first online printer. Shows "No printers online" when none are connected. |
 | **Connection indicator** | Right | WiFi-style signal bars (white = connected, red = offline) and a green LED dot when the backend is reachable. |
 | **Clock** | Far right | Live clock, updated every second. Respects your configured time format. |
 
@@ -79,11 +79,15 @@ This area changes based on what's happening:
 
 #### Idle — Ready to Scan
 
-When no tag is on the reader, you see an animated spool icon that cycles through colors with the message:
+When no tag is on the reader, you see a spool icon. Its color and the text below it show what the reader is doing:
 
-> **Ready to scan**
-> Place a spool on the scale to identify it.
-> NFC tag will be read automatically.
+| Icon | Message | Meaning |
+|------|---------|---------|
+| Green ring | **Ready to scan** — Place a spool on the scale to identify it | The scale is empty |
+| Blue ring with a running arc | **Searching for tag…** — Keep the spool still | A spool is on the scale (from 20 g, [adjustable](#scale-tab), once the weight is stable) and its tag has not been read yet |
+| Orange ring with a running arc | **Still searching…** — Turn the spool slowly. Spools without a tag can't be detected. | No tag was found within 4 seconds. The reader keeps searching |
+
+Turn the spool until its tag is above the reader; once the tag is read, the spool card appears. A spool without an NFC tag stays on the orange ring: [write a tag](#write-tag) for it first, or manage it from the inventory.
 
 #### Known Spool Detected
 
@@ -182,13 +186,18 @@ Opened from the "Link to Spool" button on unknown tags:
 
 ### Assign to AMS Modal
 
-Opened from the "Assign to AMS" button on known spools. This is a full-screen overlay showing all AMS units on the selected printer:
+Opened from the "Assign to AMS" button on known spools. This is a full-screen overlay showing all AMS units on the selected printer.
+
+With more than one printer, a row of **printer buttons** is at the top, each with the printer's name and its number of free AMS slots. The printer selected in the top bar is preselected; tap another one to see its slots. With many printers the buttons wrap into more rows and scroll.
 
 - **Regular AMS units** (4-slot) are shown in a grid with color previews, fill levels, temperature, and humidity readings.
 - **Single-slot units** (AMS-HT, external) appear in a separate row below.
-- Tap a slot to assign the spool.
+- A slot with an assigned spool shows the spool's material and subtype, and below it the brand and color (single-slot units: material and subtype). Without an assigned spool it shows the material the printer reports.
+- Tap a slot to assign the spool. If the spool was in another slot, it leaves that one.
 
-If no printer is selected in SpoolBuddy, the modal first shows a printer picker. Choose the printer, tap a slot, then press **Assign Spool** to confirm.
+**Printers that are off** come after the ones that are online and show their last known slots. Tap a slot as usual: the assignment is saved, and the slot is marked **Pending** until the printer is back and has received it. Tap a pending slot to take the spool out again with **Remove pending**, or to replace it with the spool on the scale with **Assign this spool**. If the pending spool is the one on the scale, **Assign again** sends its assignment once more. A printer whose slots Bambuddy has not seen since it started shows "Off, unknown" and can't be selected.
+
+With the built-in inventory, a spool assigned to an empty slot is also marked **Pending** until you insert it.
 
 **Material mismatch warning** — if the spool's material doesn't match what's configured on the slot, a confirmation dialog appears explaining the mismatch before proceeding.
 
@@ -434,6 +443,7 @@ Each opens a modal showing live terminal-style output, an exit code, and a **Run
 - Current tare offset value
 - Current calibration factor
 - Last calibrated timestamp
+- **Start scanning from** — the weight from which the dashboard searches for a tag (5–250 g in steps of 5, default 20 g, saved per device). Set it above the weight of something you keep on the scale, such as a dust cover, and the dashboard stays on **Ready to scan** until a spool is on it. Below this weight the dashboard shows the scale as 0 g. A tag on the reader is still read at any weight
 - Two buttons: **Tare** and **Calibrate**
 
 **Tare** — quick zero adjustment. Press when the scale is empty to reset the zero point.

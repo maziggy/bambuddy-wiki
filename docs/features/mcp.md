@@ -71,12 +71,18 @@ Each call is sent to that route with the assistant's API key, so every check the
 
 A call that takes longer than two minutes is stopped and returns an error. If the route itself fails, the tool returns `Internal server error` and the details go to the Bambuddy log, as they do for the REST API.
 
-Two extra tools give a compact picture, and are the best place for an assistant to start:
+Three extra tools are written by hand. The first two give a compact picture and are the best place for an assistant to start:
 
 | Tool | Returns |
 |---|---|
 | `printer_overview` | Every printer the key may see: connection, state, current job, progress, minutes left, layer, temperatures, HMS errors and loaded filament |
 | `queue_overview` | Queue counts by status and the items in dispatch order, with the printer or model each waits for and why it has not started (pending and printing by default) |
+| `camera_snapshot` | One current frame from a printer's camera, as an image, so the assistant can look at a print: whether the part is still on the plate, spaghetti, a blob on the nozzle |
+
+`camera_snapshot` takes the printer and, optionally, `max_size`: the longer side of the image in pixels, 1024 by default (256 to 1920). A smaller image is enough to spot a failed print and uses much less of the assistant's context. It reads the same snapshot route as Home Assistant, so the key needs **Read Status**, its owner needs **View Camera** (`camera:view`), and the key's printer list applies. Taking a snapshot may switch the chamber light on for the picture. If the live view is open and still starting, the tool answers with "try again in a few seconds" instead of a picture.
+
+!!! note "Camera images leave your network"
+    Like every tool result, the image goes to the assistant's AI provider. If you don't want camera pictures sent there, create the key as a user without **View Camera**: the tool is then not listed.
 
 ### What is not exposed
 
@@ -87,7 +93,7 @@ Some routes never become tools, whatever the key:
 - administrator-only routes (API keys can never use them anyway)
 - the webhook endpoints and the SpoolBuddy and slicer device protocols
 - file uploads and live camera streams
-- routes that return a file: archive, library and printer file downloads, timelapses, photos and thumbnails, CSV and project exports, label PDFs
+- routes that return a file: archive, library and printer file downloads, timelapses, photos and thumbnails, CSV and project exports, label PDFs (the camera snapshot is available through `camera_snapshot` instead)
 - routes that hand out a token or a link: slicer and media download tokens, printer file download jobs, the Bambu Cloud token
 - the `GET` form of a route that changes something (the camera stop route also answers `GET` for browsers; only its `POST` is a tool)
 - backups, updates, support bundles and system administration

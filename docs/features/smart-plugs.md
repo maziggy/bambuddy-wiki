@@ -679,7 +679,9 @@ Automatically turn on printer before prints:
 1. Enable **Auto Power On** for the plug
 2. When a queued print is ready:
    - Bambuddy turns on the plug
-   - Waits for printer to boot
+   - Waits for printer to boot and connect (up to 3 minutes)
+   - Waits until the AMS has reported the filament in every occupied slot
+     (up to a minute), so the filament match sees what is loaded
    - Starts the print
 
 This works for a job pinned to one printer and for a job queued against a
@@ -705,6 +707,14 @@ Which printer it picks:
   no filament.
 - **One printer per queue check.** With several class jobs queued and several
   printers off, they come up one per check rather than all at once.
+
+A job pinned to one printer does not switch that printer on either while it
+waits for a plate-clear acknowledgment, so Auto Off and a manual off stay in
+effect; the job waits with `Waiting for plate confirmation: X1C-2` and the
+printer is switched on once you confirm the plate. To have it switched on
+anyway, turn on **Switch on a printer waiting for plate confirmation** (see
+[Printers That Are Switched Off](print-queue.md#printers-that-are-switched-off)).
+Class jobs pass such a printer over whatever that setting says.
 
 A printer with no enabled **Auto Power On** plug is never switched on. When
 that is why a job is waiting, its waiting reason says so explicitly --

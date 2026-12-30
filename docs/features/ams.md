@@ -1077,7 +1077,7 @@ On dual-nozzle printers (H2D, H2D Pro), each AMS unit is physically connected to
 
 **Manual cross-extruder picks:**
 
-The per-filament slot dropdown in the Print modal shows **every loaded AMS slot**, regardless of which extruder it feeds. The **L** / **R** badge stays next to each filament as a *hint to the slicer's intent*, but it does not hide slots on the other extruder. If you've loaded the required filament into an AMS on the "wrong" side on purpose (a common H2D workflow when one AMS is busy with another colour set), you can pick it.
+The per-filament slot dropdown in the Print modal shows **every loaded AMS slot**, regardless of which extruder it feeds. The **L** / **R** badge stays next to each filament as a *hint to the slicer's intent*, but it does not hide slots on the other extruder. If you've loaded the required filament into an AMS on the "wrong" side on purpose (a common H2D workflow when one AMS is busy with another colour set), you can pick it. Each slot in the dropdown has the same badge for the nozzle it feeds ([#4119](https://github.com/maziggy/bambuddy/issues/4119)): when the badge of the filament and the badge of the slot differ, the pick is cross-extruder.
 
 The printer's firmware decides at start-print whether the resulting `ams_mapping` is physically valid; if a cross-extruder combination really can't be served, the firmware reports the error normally.
 

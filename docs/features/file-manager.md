@@ -132,7 +132,7 @@ A folder's file count and last-activity time only count the files you can see.
 !!! example "A classroom"
     The teacher creates **Class Project** and shares it. Each student sees **Class Project** and their own folders, and nothing of the other students. A student's subfolder inside **Class Project** belongs to the student and stays private to them, so the teacher sees everyone's work while students only see their own.
 
-**Folders from before this feature.** On upgrade, a folder whose files (subfolders and trashed files included) all belong to one user becomes that user's folder, and an empty folder inside it goes with it. Every other existing folder (empty, used by several people, linked to a project or archive, external, or the **MakerWorld** and **Manyfold** import folders) is shared, so it stays visible as before. Folders created while authentication is off, and newly linked external folders, are shared too, so turning authentication on later hides nothing; an admin can stop sharing them.
+**Folders from before this feature.** On upgrade, a folder whose files (subfolders and trashed files included) all belong to one user becomes that user's folder, and an empty folder inside it goes with it. Every other existing folder (empty, used by several people, linked to a project or archive, external, or the **MakerWorld** and **Manyfold** import folders) is shared, so it stays visible as before. Folders created while authentication is off, and newly linked external folders, are shared too, so the folders stay visible when authentication is turned on later; an admin can stop sharing them. Their files are another matter: files found while authentication was off have no owner, and files without an owner need `library:read_all`.
 
 ### File Information
 
@@ -1051,6 +1051,9 @@ External folders are indexed on creation. To pick up new or removed files:
 1. Click on the external folder in the sidebar
 2. Click the **Scan** button in the info bar
 3. New files are added, deleted files are removed from the index
+
+!!! note "Who sees the scanned files"
+    Files a scan finds belong to the user who added the external folder. Users with `library:read_own` see the folder but not those files; give their group `library:read_all` to show them. See [Folder Ownership & Sharing](#folder-ownership-sharing).
 
 !!! info "Files Are Not Copied"
     Bambuddy indexes external files into its database but reads them directly from the original path. No disk space is used for file copies. Thumbnails for 3MF, STL, PDF, and gcode files are generated and stored locally.

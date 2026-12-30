@@ -66,8 +66,8 @@ uninstall it.
   (**Cloud Profiles** tab). The same bearer you use for firmware checks
   and slicer settings is reused for MakerWorld downloads — no separate
   login, no companion extension, no cookie paste.
-- The **`makerworld:view`** permission (browse / resolve / see recent
-  imports) and/or **`makerworld:import`** permission (Save / Save &
+- The **`makerworld:view`** permission (browse / resolve / library-status /
+  see recent imports) and/or **`makerworld:import`** permission (Save / Save &
   Slice / Delete). The default Administrators and Operators groups
   have both. Viewers get `makerworld:view` only.
 
@@ -106,6 +106,43 @@ See [Cloud Profiles](cloud-profiles.md#when-the-sign-in-expires).
 6. After import, each plate row gets an inline action strip with
    **View in File Manager**, **Open in Bambu Studio**, **Open in
    OrcaSlicer**, and a trash button to delete it again.
+
+### Open a Link in Bambuddy
+
+A MakerWorld link can be handed to Bambuddy instead of pasted
+([#3517](https://github.com/maziggy/bambuddy/issues/3517)). Bambuddy opens
+the **MakerWorld** tab and resolves the model, as if you had pasted the link
+and clicked **Resolve**. Importing, slicing and printing stay yours to start.
+The link is then taken out of the address, so reloading the page does not
+resolve it again.
+
+```text
+https://<your-bambuddy>/model-sources?url=<MakerWorld link, URL-encoded>
+```
+
+- `?text=` works too, with the link anywhere in the text, as share sheets
+  send it ("Check out this model ... https://makerworld.com/...").
+- If you are not signed in, you sign in first and then land on the model.
+- Use it in browser bookmarks, Home Assistant dashboards or other tools.
+
+**Android:** install Bambuddy as an app (Chrome menu → **Install app**,
+or **Add to Home screen** in older versions). Bambuddy then appears in the share sheet: in
+MakerWorld, tap **Share → Bambuddy**. Chrome installs web apps only from
+an HTTPS address, so this needs Bambuddy on HTTPS; on a plain HTTP address,
+use the link above.
+
+**iPhone and iPad:** iOS doesn't let web apps into the share sheet, but a
+Shortcut can open the link:
+
+1. In the **Shortcuts** app, create a shortcut and turn on **Show in
+   Share Sheet**, receiving **URLs**.
+2. Add **URL Encode** on the **Shortcut Input**.
+3. Add **URL** with
+   `https://<your-bambuddy>/model-sources?url=` followed by the
+   **URL Encoded Text**.
+4. Add **Open URLs**.
+
+In MakerWorld, tap **Share** and pick the shortcut.
 
 ---
 
@@ -180,10 +217,21 @@ See [Cloud Profiles](cloud-profiles.md#when-the-sign-in-expires).
 | Endpoint | Method | Auth | Purpose |
 |---|---|---|---|
 | `/api/v1/makerworld/status` | GET | `makerworld:view` | Report Bambu Cloud token presence and regional host |
-| `/api/v1/makerworld/resolve` | POST | `makerworld:view` | Resolve URL → design + plate list + already-imported profile IDs |
+| `/api/v1/makerworld/resolve` | POST | `makerworld:view` | Resolve URL → design + plate list + already-imported library file IDs |
+| `/api/v1/makerworld/library-status` | POST | `makerworld:view` | Bulk local membership: which of up to 200 MakerWorld `model_ids` already have library files (DB-only; no cloud I/O) |
 | `/api/v1/makerworld/import` | POST | `makerworld:import` | Download a specific plate (`profile_id`) into the library |
 | `/api/v1/makerworld/recent-imports` | GET | `makerworld:view` | Last N MakerWorld library files (default 10, clamped [1, 50]) |
 | `/api/v1/makerworld/thumbnail` | GET | public | Proxy the MakerWorld / public-cdn CDN for `<img>` rendering (host-allowlisted, no redirects) |
+
+`POST /api/v1/makerworld/library-status` is for clients that only need
+membership (for example scanning a MakerWorld collection grid). Body:
+`{ "model_ids": [3532227, 4018786] }`. Response:
+`{ "3532227": [12, 45], "4018786": [] }` — each requested id maps to the
+caller's readable LibraryFile IDs. Matching uses the same canonical
+`source_url` rules as resolve (`…/models/{id}` and
+`…/models/{id}#profileId-{pid}`). Soft-deleted rows are excluded. Prefer
+this over calling resolve in a loop: resolve fetches MakerWorld/Bambu
+design metadata first and can hit upstream rate limits under load.
 
 ### Upstream flow
 

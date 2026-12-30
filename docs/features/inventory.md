@@ -11,7 +11,7 @@ Bambuddy includes a built-in spool inventory system to track your filament colle
 
 ## :material-view-list: Inventory Overview
 
-The Spool Inventory page shows all your spools in a searchable, filterable table with summary statistics.
+The Spool Inventory page shows all your spools in a searchable, filterable table with summary statistics. A second tab, [Storage](storage-locations.md#storage-tab), shows the same spools grouped by storage location.
 
 ![Spool Inventory Page](../assets/inventory-page.png){ .screenshot }
 
@@ -21,9 +21,25 @@ The Spool Inventory page shows all your spools in a searchable, filterable table
 |------|-------------|
 | **Total Inventory** | Total filament weight across all spools |
 | **Total Consumed** | Total filament used since tracking started |
-| **By Material** | Breakdown by filament type (PLA, PETG, etc.) |
+| **By Material** | The four materials with the most filament left (PLA, PETG, etc.). **By colour** opens the [stock by colour](#stock-by-colour) |
 | **In Printer** | Number of spools currently loaded in AMS slots |
 | **Low Stock** | Spools with less than 20% remaining |
+
+### Stock by Colour
+
+**By colour** on the **By Material** card opens a table of how much filament is left per material, subtype and colour ([#3284](https://github.com/maziggy/bambuddy/issues/3284)), for example:
+
+| Material | Colour | Spools | Remaining |
+|----------|--------|--------|-----------|
+| PLA Basic | Black | 2 | 1.8 kg |
+| PLA Matte | Black | 1 | 1.0 kg |
+| PETG | Blue | 1 | 1.0 kg |
+
+- **Subtypes are kept apart:** PLA Matte Black and PLA Basic Black are two rows.
+- **Brands add up:** black PLA Basic from two brands is one row. Hover over the colour to see which brands it contains.
+- **Colours** are matched by the name the table shows for the spool, whatever its case, or by the colour code when a spool has no name.
+- **What counts:** every active spool, including used ones and those loaded in a printer. Archived spools don't count, and the filters and search above the table don't change it.
+- Materials are listed with the most filament first, and within a material the colours too. It works the same with [Spoolman](spoolman.md).
 
 ### Filtering & Search
 
@@ -492,7 +508,7 @@ A Bambu Lab spool whose tag is still in the AMS after archiving (an empty core w
 
 ### Bambu Lab Spools
 
-Bambu Lab RFID slots keep the filament settings read by the AMS, unless the spool has a slicer preset of its own: when the AMS reads the tag of a spool whose preset is a different filament than the tag's, Bambuddy sends the spool's preset, as a manual assign does: when the spool is loaded or its tag is linked, and again whenever the tag's profile comes back on that slot (after **Re-read RFID** or a printer restart, say). Bambuddy's own **Re-read RFID**, like the queue's read of the AMS before a job, also applies a preset the spool was given after it was loaded. A filament picked for the slot in the slicer or on the printer stays, and a restart of Bambuddy itself sends nothing. Bambu Studio then shows the pen icon for that slot instead of the eye. A spool without its own preset, or with the tag's own profile, keeps the tag's settings. This works the same in Spoolman mode. In built-in inventory, an unassigned RFID slot offers **Link to existing spool…**. A slot assigned through RFID linking offers **Wrong spool? Move tag…**. See [Choosing which spool a tag belongs to](#choosing-which-spool-a-tag-belongs-to).
+Bambu Lab RFID slots keep the filament settings read by the AMS, unless the spool has a slicer preset of its own: when the AMS reads the tag of a spool whose preset is a different filament than the tag's, Bambuddy sends the spool's preset, as a manual assign does: when the spool is loaded or its tag is linked, and again whenever the tag's profile comes back on that slot (after **Re-read RFID** or a printer restart, say). While the AMS is still loading, unloading or reading a tag, the preset waits and is sent once the AMS is idle, because the printer refuses it during a load. A spool swapped in during a print, into the slot the print is using, gets its preset when the print is over: the printer refuses it for that slot while it prints. Bambuddy's own **Re-read RFID**, like the queue's read of the AMS before a job, also applies a preset the spool was given after it was loaded. A filament picked for the slot in the slicer or on the printer stays, and a restart of Bambuddy itself sends nothing. Bambu Studio then shows the pen icon for that slot instead of the eye. A spool without its own preset, or with the tag's own profile, keeps the tag's settings. This works the same in Spoolman mode. In built-in inventory, an unassigned RFID slot offers **Link to existing spool…**. A slot assigned through RFID linking offers **Wrong spool? Move tag…**. See [Choosing which spool a tag belongs to](#choosing-which-spool-a-tag-belongs-to).
 
 !!! info "Auto-Unlink"
     When a Bambu Lab spool is inserted into a slot that has a manual spool assignment, the assignment is automatically removed.
@@ -691,8 +707,8 @@ Each spool can have an individual **Cost per kg** value, set in the Additional s
 
 When a print completes, Bambuddy calculates the cost for each spool used:
 
-1. **Per-spool cost**: Uses the spool's `cost_per_kg` if set
-2. **Default fallback**: Uses the global **Default Filament Cost** from Settings → Filament
+1. **Per-spool cost**: Uses the spool's `cost_per_kg` if set. A price of 0 means the filament was free, and its prints cost nothing
+2. **Default fallback**: Uses the global **Default Filament Cost** from Settings → Filament when the spool's price field is empty
 3. **Formula**: `cost = (weight_used_grams / 1000) × cost_per_kg`
 
 The calculated cost is stored in the usage history record and aggregated to the archive's total cost.
@@ -976,7 +992,9 @@ Pick the template that matches your label stock or holder:
 | **AMS holder — small** | 74 × 33 mm | 1 | The printable label from the [Makerworld AMS Filament Label Holder](https://makerworld.com/en/models/752566) (model 752566). |
 | **AMS holder — large** | 75 × 55 mm | 1 | The cardstock-insert variant of the same holder. The roomiest template. |
 | **Box label** | 40 × 30 mm | 1 | Common DK/Brother roll size; filament bags and storage bins. |
-| **Box label** | 62 × 29 mm | 1 | Brother PT/QL or Dymo small labels. |
+| **Box label** | 62 × 29 mm | 1 | The size of Brother DK-11209 labels. |
+| **DYMO 11352 return address label** | 54 × 25 mm | 1 | DYMO LabelWriter 11352 labels and compatible rolls. Print the PDF through the DYMO driver with the 11352 label selected. |
+| **DYMO 99012 / 99013 large address label** | 89 × 36 mm | 1 | DYMO LabelWriter 99012 (white) and 99013 (transparent) labels and compatible rolls. Print the PDF through the DYMO driver with the 99012 label selected. |
 | **Avery L7160** | 38.1 × 63.5 mm | 21 | EU sheet stock — A4 paper, 21 labels per sheet (3 columns × 7 rows). |
 | **Avery 5160** | 25.4 × 66.7 mm | 30 | US sheet stock — Letter paper, 30 labels per sheet (3 columns × 10 rows). |
 | **Roll (label printer tape)** | tape width × 20–200 mm, or 29 × 90 mm, or 62 × 29 mm | 1 | Continuous tape or DK-11201 and DK-11209 die-cut labels in a [network label printer](#printing-on-a-label-printer). Continuous tape has an adjustable length; die-cut labels have a fixed length. |
@@ -1009,7 +1027,7 @@ Choose **Custom sheet…** at the bottom of the **Label size** list to describe 
 
 | Field | What to enter |
 |---|---|
-| **Page** | **A4** or **US Letter**. |
+| **Page** | **A4**, **US Letter**, or **4 × 6 in** (101.6 × 152.4 mm, portrait), the thermal label stock that prints several labels to cut apart. |
 | **Label width / Label height** | The size of one label, in mm. At least 40 mm wide and 20 mm tall, so the text fits. |
 | **Columns / Rows** | How many labels across and down. Up to 20 columns and 40 rows. |
 | **Top margin / Left margin** | From the top and left edges of the page to the first label, in mm. |
@@ -1074,17 +1092,23 @@ The colour swatch is always on the label (unless you print in monochrome) — th
 | **Net weight** | `1000 g`, the label weight | no |
 | **Note** | italic; in Spoolman mode, the spool's comment | no |
 | **Date added** | `2026-09-30` | no |
-| **QR code** | on the right; links to `/inventory?spool=<id>` so a phone scan jumps straight to the spool's row in Bambuddy | yes |
-| **Spool ID** | large bold `#N` at the bottom. This is the killer field for telling 8 spools of "PLA White" apart in your closet, especially partials | yes |
+| **QR code** | on the right, at the bottom right in [monochrome](#monochrome-labels); links to `/inventory?spool=<id>` so a phone scan jumps straight to the spool's row in Bambuddy | yes |
+| **Spool ID** | large bold `#N` at the bottom, at the top right in [monochrome](#monochrome-labels). This is the killer field for telling 8 spools of "PLA White" apart in your closet, especially partials | yes |
 
 The lines print top to bottom in the order of this table. The label carries values only — numbers, units, dates — and no words, so it reads the same in every language.
 
-A line that doesn't fit on the chosen size is left out rather than printed over the spool ID; the preview shows which ones made it. Unticking the QR code gives its space to the text. The name line is skipped when it would only repeat the brand or the subtype.
+A line that doesn't fit on the chosen size is left out rather than printed over the spool ID; the preview shows which ones made it. Monochrome labels from 38 × 25 mm print every line you tick. Unticking the QR code gives its space to the text. The name line is skipped when it would only repeat the brand or the subtype.
 
 Built-in inventory and Spoolman labels are built from the same fields, so a spool prints the same in both modes.
 
 !!! tip "Low-resolution / thermal label printers"
-    The QR is tuned to stay scannable on cheap 203 dpi thermal printers, including on the small 40 × 30 mm box label where earlier builds rendered it too densely and the lines bled together. If you print to a **black-and-white** thermal printer, tick **Monochrome (black & white printer)** in the print dialog — it drops the colour swatch (which prints as a meaningless grey block) and gives that space to the text; the colour is still shown as the hex code line.
+    If you print to a **black-and-white** thermal printer, tick **Monochrome (black & white printer)** in the print dialog. It drops the colour swatch, which prints as a meaningless grey block, and draws the QR code for such a printer; the colour is still shown as the hex code line.
+
+#### Monochrome labels
+
+- **QR code:** every module is a whole number of dots of a 203 dpi printer, four where that fits the label, else fewer, so the code scans off small labels too. Labels printed straight to a Brother QL get a code made for its 300 dpi. It stays sharp only when printed at 100 %. A long address makes a denser code; a short **External URL** helps.
+- **Layout, from 38 × 25 mm:** the QR code is at the bottom right and the spool ID at the top right, so the lines above the code use the full width. Without the QR code, the spool ID takes its corner. The text is larger where the label has room for it, so ticking fewer lines makes them easier to read. Where it is tight, short neighbouring values share a line, for example `PLA · Matte · #E8F0E0`, and long text gets a little smaller. A web address or storage path breaks after a slash, hyphen or dot, and a word too long for a line breaks inside it with a hyphen. Only a row's last line is cut off with an ellipsis. The order of the lines stays the same.
+- Smaller labels have the spool ID at the bottom, like colour labels.
 
 ### What ends up in the QR
 

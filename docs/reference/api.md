@@ -374,6 +374,14 @@ PATCH /printers/{id}
 }
 ```
 
+Fields for a printer with a chamber and a BirdsEye camera:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `detection_camera` | string \| null | The camera failure detection reads: `chamber` or `birdseye`. `null` means `chamber` |
+| `detection_camera_at_print_start` | bool | Keep that camera live during prints. See [Failure Detection](../features/failure-detection.md) for when it switches. Default `false` |
+| `plate_detection_roi_birdseye` | object \| null | The plate check's detection area for the BirdsEye camera, as `{"x", "y", "w", "h"}` in fractions of the picture. `null` clears it. `plate_detection_roi` is the chamber's |
+
 ### Delete Printer
 
 ```http
@@ -439,6 +447,7 @@ An archive is a file. Each print of it is a **run** with its own printer, plate,
 - `GET /archives/{id}?run_id=<run>` returns the archive as that run printed it: the run's printer, status, times, plate, verdict, video and photos.
 - `PATCH /archives/{id}` with `run_id` sets one finished run's outcome: only `user_verdict` (with its `user_verdict_source`), `status` and `failure_reason` (`400` for other fields; `404` for a run that is not the archive's, is still printing, or is on a printer outside your access).
 - `latest_run_id` on an archive is its latest run by start, a print running now included: the one its per-print fields show.
+- `queue_item_id` on a run (in `GET /print-log/` and `GET /archives/{id}/runs`) is the queue job that started it, so an app that queued a job can find its prints, reprints included. `null` for a print that did not come from the queue.
 
 **Deprecated fields.** On an archive, `status`, `started_at`, `completed_at`, `failure_reason`, `user_verdict`, `user_verdict_source`, `user_verdict_at`, `printer_id`, `plate_id`, `timelapse_path`, `actual_time_seconds`, `time_estimate_seconds` (the estimate for the plate it printed, which `time_accuracy` compares with; `print_time_seconds` adds every plate up) and `time_accuracy` describe its latest run, `energy_kwh`, `energy_cost` and `wear_cost` its first, and `photos` holds every run's finish photos together with the ones uploaded by hand. They are flagged `deprecated` in the OpenAPI schema and stay for one more release. Read them from the runs instead.
 
@@ -838,6 +847,7 @@ A file or job can clear its own plate: after a successful print the queue does n
 |-------|-------|-------|
 | `POST /queue` | `clears_plate` (bool, optional) | Leave it out to take the library file's value; for a job that may run on any printer of a model, the value shared by all its alternatives; else the archive's; else `false`. An explicit value always wins and applies to every alternative |
 | `POST /queue`, `variants[]` | `clears_plate` (bool, optional) | Per alternative; leave it out to take that alternative's file value. The alternative that prints decides |
+| `POST /queue` | `bed_levelling`, `flow_cali`, `nozzle_offset_cali` (`off`/`on`/`auto`), `vibration_cali`, `layer_inspect`, `timelapse` (bool), all optional | Leave one out to take its default from **Settings > Print Queue**; a value you send, `false` included, is used as sent |
 | `PATCH /queue/{id}` and `PATCH /queue/bulk` | `clears_plate` (bool, optional) | Sets it for the job(s) and all their alternatives |
 | Queue item response | `clears_plate` (bool) | |
 | `GET /library/files`, `GET /library/files/{id}` | `clears_plate` (bool) | |
@@ -995,7 +1005,7 @@ already run are untouched.
 GET /printers/inventory-filaments
 ```
 
-The stock of the built-in inventory, per filament type and color. It works whatever the **Show inventory colours** setting says, so external tools can use it to check the stock. Only the print dialog needs the setting. The print dialog uses it for the [filament override](../features/print-queue.md#two-groups).
+The stock of the inventory, per filament type and color: the built-in inventory, or your Spoolman spools in Spoolman mode. It works whatever the **Show inventory colours** setting says, so external tools can use it to check the stock. Only the print dialog needs the setting. The print dialog uses it for the [filament override](../features/print-queue.md#two-groups).
 
 **Permission:** `queue:create` and `inventory:read`. An API key needs **Queue** and **Read Status**.
 
@@ -1022,7 +1032,7 @@ The stock of the built-in inventory, per filament type and color. It works whate
 
 | Field | Description |
 |-------|-------------|
-| `inventory_available` | `false` with Spoolman. The list is then empty |
+| `inventory_available` | `false` when Spoolman can't be reached. The list is then empty |
 | `type`, `color` | Filament type and color (`#RRGGBB`) |
 | `tray_info_idx` | The filament variant (e.g. `GFA01`). Empty unless two variants of one color are in stock |
 | `spool_count`, `remaining_grams` | Active spools with filament left, and the filament they hold. `0` means none left |
@@ -1171,6 +1181,11 @@ GET /inventory/spools
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `include_archived` | bool | Include archived spools (default `false`) |
+| `location_id` | int | Only spools in this storage location. Repeat it for several: `?location_id=4&location_id=5` |
+| `no_location` | bool | Only spools without a storage location. With `location_id`, spools in those locations or without one |
+| `include_children` | bool | With `location_id`, also the spools in every location inside those (default `false`) |
+
+An unknown `location_id` returns an empty list. The same parameters work on `GET /spoolman/inventory/spools` in Spoolman mode.
 
 ### Get Spool
 
@@ -1507,7 +1522,33 @@ Returns MJPEG stream. Query params:
 GET /printers/{id}/camera/snapshot
 ```
 
-Returns single JPEG image. Accepts the same `token` query param.
+Returns single JPEG image. Accepts the same `token` query param. It shows the camera that is live now; see `active_camera` in the printer status.
+
+### Switch Live-View Camera
+
+```http
+POST /printers/{id}/camera/liveview?camera=chamber
+```
+
+On printers with a BirdsEye camera, picks which camera feeds the live view (`chamber` or `birdseye`). Needs `printers:control` (API keys: Control Printer). The switch is global: Bambu Studio and Handy follow. Answers `{"active_camera": "chamber"}` once the printer confirms; `400` when the printer isn't connected or has no such camera, `409` when the printer uses an external camera, `500` when the command can't be sent to the printer, `504` when the printer doesn't confirm in 5 seconds. Frames from before the switch are never served afterwards. The printer status lists the cameras the printer reports in `cameras` (`["chamber"]` for a printer with one camera) and the live one in `active_camera`.
+
+### Plate Check
+
+| Endpoint | Description | Permission |
+|----------|-------------|------------|
+| `GET /printers/{id}/camera/check-plate` | Compares the current picture with the empty-plate references | `camera:view` |
+| `POST /printers/{id}/camera/plate-detection/calibrate` | Saves the current picture as a reference | `printers:update` |
+| `GET /printers/{id}/camera/plate-detection/status` | Whether the plate check is available and calibrated | `camera:view` |
+| `GET /printers/{id}/camera/plate-detection/references` | Lists the saved references | `camera:view` |
+
+Each answer carries `camera`, which is `chamber` or `birdseye` on a printer with both cameras. In the references list it is on each entry.
+
+- **check-plate**: the camera whose references and detection area the check used
+- **calibrate**: the camera the new reference belongs to
+- **status**: the camera a check would read now
+- **references**: the camera the reference was taken with. `null` counts as `chamber` on a printer with both cameras
+
+`camera` is `null` for a printer with one camera, for an external camera, and while the live camera isn't known.
 
 ### Stop Stream
 
