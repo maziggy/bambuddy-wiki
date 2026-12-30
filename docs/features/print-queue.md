@@ -1252,6 +1252,45 @@ A **failed or cancelled** print always keeps the confirmation, whatever the flag
 !!! note "Prints started outside Bambuddy"
     A print started on the printer or from a slicer has no queue job to carry the flag, so it behaves as before.
 
+#### External Spool Only
+
+Some prints must not feed through the AMS: TPU, or a job that has to run without an AMS feeding error. Mark the file or the job as **External spool only** and it prints from the printer's external spool, never from the AMS. It is off by default.
+
+This is not the same as **Use AMS**, which is a print option sent to the printer. **External spool only** decides which spools Bambuddy may choose.
+
+**Where to set it**
+
+| Where | How |
+|-------|-----|
+| Upload (also for a ZIP) | Tick **External spool only** in the upload dialog. It applies to every file of that upload |
+| File details | Switch **External spool only** in [File Manager](file-manager.md) → file details, then **Save** |
+| Print dialog (per job) | Switch **External spool only**. It starts with the file's or the archive's value and you can change it for this job |
+| Queue bulk edit | **External spool only**: Unchanged / Off / On |
+
+Queued jobs with the flag show an **External spool** badge. A job with versions where only some of them print from the external spool shows **External spool (some printers)** instead, and its tooltip names those models.
+
+**What it does**
+
+- The print dialog offers and matches the external spools only. AMS slots do not count, even with the same filament in the right colour.
+- The queue matches the job the same way. A stored mapping onto an AMS slot is dropped and the job is matched again.
+- **Any &lt;model&gt;** only picks a printer that has the filament on its external spool.
+- Without a match the job waits, and the waiting reason names the filament and adds **on the external spool**. The "To do" list says so too. The job starts by itself once the spool is loaded and set on the printer.
+- **Print anyway** takes the external spool with whatever filament is on it. It still does not use the AMS.
+
+**How many filaments**
+
+| Printer | Filaments per plate |
+|---------|---------------------|
+| One nozzle | 1 |
+| Two nozzles (H2D and similar) | 1 per nozzle: **Ext-L** feeds the left nozzle, **Ext-R** the right one |
+| Hotend rack (H3C, P3C) | Not available yet |
+
+A file that needs more is refused when you queue it, with the reason. In bulk edit, jobs that could not print this way are left unchanged and the message says so.
+
+**Which value a new job gets.** As with [Clears plate automatically](#files-and-jobs-that-clear-their-own-plate): without a value from the dialog or the API the job takes the file's, or the archive's for a reprint. For a job with versions for several printers, each version keeps its own file's value. The flag is copied when the job is created, so changing the file later does not change jobs already queued. Jobs from a pipeline or a virtual printer do not have the flag.
+
+Through the API the field is `external_spool_only`.
+
 #### Plate Changer Capacity
 
 For printers that clear their own plate, set a **Plate changer capacity** in **Edit Printer**. The queue then counts one plate for each successful print that needed no confirmation, and for each successful job that [clears its own plate](#files-and-jobs-that-clear-their-own-plate), and at 0 it sends the printer nothing:
@@ -1304,6 +1343,7 @@ When items are selected, click **Edit Selected** to open the bulk edit modal:
 | **Auto power off** | Toggle auto power off after print |
 | **Require previous success** | Toggle conditional execution: the job runs only if the last print on its printer succeeded. A job for any printer of a model passes over a printer whose last print failed and takes another. Such a printer is named in the waiting reason as **Last print failed: &lt;printer&gt;**, next to what the job waits for on the others (for example a filament to load there), also while it waits for its plate to be confirmed, is held by a sensor or dries, and is not switched on by [Auto Power On](smart-plugs.md#auto-power-on) for the job. A failed printer that is printing again reads **Busy**, since that print becomes its last. If the last print failed on every free one, the job waits with "The last print failed on every free matching printer". Either way the queue shows **Resume after failure** for the model whose printer failed. A job the queue placed on a printer itself, for example held there for a short spool and then started, goes back to its model when that printer's last print failed; a job you put on a printer is skipped. Either happens before the printer is switched on or its plate confirmation is waited for. The job is on the [To do list](#to-do-list) as **Last print failed on &lt;printer&gt;** |
 | **Clears plate automatically** | Toggle whether the jobs clear their own plate, so the queue does not wait for a plate confirmation after a successful print. See [Files and Jobs That Clear Their Own Plate](#files-and-jobs-that-clear-their-own-plate) |
+| **External spool only** | Toggle whether the jobs print from an external spool only. See [External Spool Only](#external-spool-only) |
 | **Inject G-code** | Toggle auto-print G-code injection (only shown when a snippet is configured) |
 | **Bed levelling** | Set bed levelling (Off / Auto / On) |
 | **Flow calibration** | Set flow calibration (Off / Auto / On) |
@@ -1551,7 +1591,7 @@ With **Specific Printer**, the list shows the printers that can run the file: th
 When a model-based queue item has required filaments:
 
 1. Scheduler checks each printer of the matching model
-2. Only printers with all required filament types loaded (in AMS or external spool) are considered
+2. Only printers with all required filament types loaded (in AMS or external spool; for an [External spool only](#external-spool-only) job, on the external spool) are considered
 3. Jobs wait until a compatible printer becomes available
 4. The **Waiting** status (purple badge) shows why a job is waiting
 

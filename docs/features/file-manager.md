@@ -151,6 +151,10 @@ In the file details, **Clears the plate automatically** marks a file that ends w
 
 Details and the interplay with the global setting: [Files and Jobs That Clear Their Own Plate](print-queue.md#files-and-jobs-that-clear-their-own-plate).
 
+### External Spool Only
+
+In the file details, **External spool only** marks a file that must not feed through the AMS, such as TPU. New print jobs from this file start with this setting, and they wait until a printer has the filament on its external spool. Click **Save** to apply it. See [External Spool Only](print-queue.md#external-spool-only).
+
 ---
 
 ## :material-view-column: Column View
@@ -389,7 +393,7 @@ Upload ZIP archives to automatically extract their contents into your library.
 | **Preserve folder structure from ZIP** | Maintains folder hierarchy from inside the ZIP |
 | **Create folder from ZIP filename** | Creates a new folder named after the ZIP file (e.g., `MyProject.zip` → `MyProject/`) and extracts all files into it |
 
-The upload dialog, for single files and for ZIPs, also has **Files clear the plate automatically**. Tick it only for sliced files that end with a plate change or push-off; it marks every file of the upload (see [Files and Jobs That Clear Their Own Plate](print-queue.md#files-and-jobs-that-clear-their-own-plate)).
+The upload dialog, for single files and for ZIPs, also has **Files clear the plate automatically**. Tick it only for sliced files that end with a plate change or push-off; it marks every file of the upload (see [Files and Jobs That Clear Their Own Plate](print-queue.md#files-and-jobs-that-clear-their-own-plate)). **External spool only** next to it marks every file of the upload to print without the AMS (see [External Spool Only](print-queue.md#external-spool-only)).
 
 !!! tip "Combining Options"
     Both options can be used together. If you enable both, a folder is created from the ZIP filename, and the internal folder structure is preserved inside it.
@@ -679,6 +683,7 @@ Print files from File Manager with full configuration options.
    - **Filament mapping** - Map required filaments to loaded AMS slots
    - **Print options** - Bed levelling, flow calibration, timelapse, etc.
    - **Clears plate automatically** - Starts with the file's setting. Switch it for this job if the file ends with a plate change or push-off; see [Files and Jobs That Clear Their Own Plate](print-queue.md#files-and-jobs-that-clear-their-own-plate). With several files selected, each file keeps its own setting
+   - **External spool only** - Starts with the file's setting. The job then prints from the external spool and never from the AMS; see [External Spool Only](print-queue.md#external-spool-only)
    - **Dispatch option** - ASAP, Queue, or Schedule
 5. Click **Print** to submit the job to the scheduler
 
