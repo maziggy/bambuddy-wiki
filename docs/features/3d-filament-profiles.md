@@ -39,11 +39,29 @@ When you're connected, the **Filament** tab of the spool form has a **3D Filamen
 - a **3D Filament Profiles filament id**, such as `101`.
 - a **link** to a filament's page, such as `https://3dfilamentprofiles.com/filament/details/101`.
 
+No barcode at hand? Click **Find on 3D Filament Profiles**. It opens their website in a new tab, already searched for the brand, material, subtype and colour in the form. Open the right filament there, copy its link, and paste it into the box. The search itself doesn't use up a request. The button shows once the form has a brand or a material.
+
 If a barcode matches several filaments (several colours often share one), pick the right one from the list.
 
 The form is then filled in with the brand, material, type, colour name and colour, the net weight and the weight of the empty spool. The **slicer preset** is filled in too, but only when the spool has none: for brands other than Bambu Lab, 3D Filament Profiles gives Bambu Studio's generic preset (*Generic PLA* for a PLA), and a preset you chose yourself is more specific. Check the fields, then save the spool as usual.
 
 In Spoolman mode the lookup works the same way. It replaces a filament picked from the Spoolman catalogue, as editing those fields does.
+
+### Applying it to matching spools
+
+If you have several spools of the same product, one lookup is enough. When you edit a spool that is linked to a filament, the box lists your other spools of that product under **Also apply to matching spools**. Tick the ones you want and save. None is ticked by default.
+
+A spool is listed when it is active and has the same brand, material, subtype and colour name as the spool had when you opened it. If one of the two has no colour name, their colour values are compared instead.
+
+| Ticked spools get | Ticked spools keep |
+|-------------------|--------------------|
+| Brand, material, subtype and colour | Weights |
+| The link to the 3D Filament Profiles filament | Note, category and location |
+| The slicer preset, only if they have none | Their own slicer preset, K profiles and per-model presets |
+
+If the link can't be saved for some of them, a message names those spools and the form stays open. Save again to retry.
+
+This works with the built-in inventory only. In Spoolman, spools of one product share a filament, which holds these details.
 
 ## :material-cart: Store prices and Reorder
 
