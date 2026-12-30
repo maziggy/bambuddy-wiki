@@ -311,7 +311,7 @@ The levels are the ones the printer itself reports, the same ones Bambu Studio a
 
 Click the HMS indicator to see:
 
-- The description Bambu publishes for the fault, for your printer model. The texts come from Bambu Studio's own HMS files and cover about 6,400 codes. They are in English.
+- The description Bambu publishes for the fault, for your printer model. The texts come from Bambu Studio's own HMS files and cover about 6,400 codes. They are shown in the page's language, from Bambu Studio's own translations. A text Bambu Studio has not translated stays English, and so do all of them in Czech and Ukrainian, which Bambu Studio has no fault texts for. The API and notifications are always in English.
 - The code as the printer screen shows it, such as `0500-0300-0002-000E`
 - Its level: **Error**, **Warning** or **Notice**
 - The action buttons Bambu offers for it, if any (below)
