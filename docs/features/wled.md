@@ -108,7 +108,7 @@ Under **Settings → WLED → Spool search highlighting**:
 - **Enable spool search highlighting** – master switch.
 - **Brightness** – 0–100 %.
 - **Highlight colour** – used for every highlighted location by default.
-- **Use spool colour** – a location with exactly one matching spool lights up in that spool's filament colour. When several matching spools share one location, the location uses the fixed highlight colour.
+- **Use spool colour** – a location with exactly one matching spool lights up in that spool's filament colour. Black and near-black neutral spool colours fall back to the highlight colour; other very dark spool colours are raised to a minimum brightness while keeping their hue. The configured brightness is applied afterwards. When several matching spools share one location, the location uses the fixed highlight colour.
 
 ### During the search
 
