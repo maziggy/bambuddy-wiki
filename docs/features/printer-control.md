@@ -669,11 +669,13 @@ Take a printer out of service without removing it. Toggling Maintenance Mode tel
 
 Three entry points, all wired to the same backend flag:
 
-1. **Printer card three-dot menu → Enter / Exit maintenance mode** (wrench icon). One click, no dialog when the printer is idle.
+1. **Printer card three-dot menu → Enter / Exit maintenance mode** (wrench icon). Entering opens a small dialog with an optional reason.
 2. **Exit button in the in-card amber banner** — visible whenever the printer is in Maintenance Mode.
 3. **Edit Printer dialog → Maintenance mode** checkbox.
 
-If you try to enter Maintenance Mode while a print is in progress (`RUNNING` / `PAUSE`), Bambuddy shows a confirmation dialog before flipping the switch — disconnecting MQTT mid-print stops progress tracking and completion notifications for that job, which is almost never what you actually want. Idle / `FINISH` / `FAILED` states skip the dialog and toggle directly.
+If a print is in progress (`RUNNING` / `PAUSE`), the dialog also warns you — disconnecting MQTT mid-print stops progress tracking and completion notifications for that job, which is almost never what you actually want.
+
+**Reason (optional)** says why the printer is out of service, e.g. *waiting for a new hotend* (up to 200 characters). The printer card shows it with the maintenance badge, so everyone who can see the printer knows what is going on. Change it in **Edit Printer**, below the Maintenance mode checkbox. It is cleared when the printer leaves Maintenance Mode.
 
 ### What happens behind the scenes
 
