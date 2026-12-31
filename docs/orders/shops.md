@@ -107,4 +107,6 @@ The import is built from descriptions of Etsy's file, not yet from real ones. If
 
 An Etsy shop connected through Etsy's API before keeps its card, its orders and its history. Etsy has withdrawn our app, so it no longer syncs. Add an Etsy shop (file import) for its new orders.
 
+Its open orders are closed the same way as orders from the file: mark them shipped on Etsy, then press **Ship** in Orders, and they close in Orders only, with the tracking you type in. A cancelled or refunded one has **Cancelled on Etsy** in its panel. Such a shop doesn't count towards your plan's shops. It can't be removed while it has orders, because they keep their history through it; its card says so.
+
 The term "Etsy" is a trademark of Etsy, Inc. Bambuddy Orders is not endorsed or certified by Etsy, Inc.
