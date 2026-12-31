@@ -66,7 +66,7 @@ Most "won't connect" and "won't print" problems are identified here in a few sec
 
 2. **Check IP address**
    - Verify IP in printer network settings
-   - Ensure IP hasn't changed (use static IP or DHCP reservation)
+   - Ensure IP hasn't changed (use static IP or DHCP reservation). If the printer came back at another address, its card shows **Seen at** and that address; click it to update. See [Printer Address Changes](../features/monitoring.md#printer-address-changes).
 
 3. **Verify access code**
    - Access code changes when Developer Mode is toggled

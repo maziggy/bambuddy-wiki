@@ -459,6 +459,43 @@ graph LR
 
 ---
 
+## :material-lan-connect: Printer Address Changes
+
+A printer that gets its address from DHCP can come back from a power cycle, a lease renewal or a router restart at a different IPv4 address. Bambuddy would otherwise keep trying the old one, and the printer stays **Offline** until you edit its address.
+
+While a printer is offline, Bambuddy listens for the SSDP announcements Bambu Lab printers send on their own every few seconds. It only listens and sends nothing. When the offline printer's serial number is heard from another address, its card shows **Seen at** and that address.
+
+![An offline printer card showing "Seen at 192.168.68.57"](../assets/printer-address-seen-card.png){ .screenshot }
+
+Click it to answer:
+
+- **Update address** makes the same change as editing the address in **Edit printer**. Bambuddy reconnects to the printer at the new address, and [Virtual Printers](virtual-printer.md) in proxy mode follow it.
+- **Keep** leaves the address as it is. Bambuddy stops asking about that address until the printer reconnects.
+
+![The "Printer seen at a new address" dialog](../assets/printer-address-seen-dialog.png){ .screenshot }
+
+### Updating Automatically
+
+To skip the question, turn on **Update the address automatically** under **Settings → Network → Printer Address Changes**. It is off by default.
+
+![The Printer Address Changes card with automatic updating turned on](../assets/settings-printer-address-changes.png){ .screenshot }
+
+With it on, Bambuddy first reads the TLS certificate on the new address's MQTT port (`8883`). A Bambu Lab printer's certificate carries its serial number. Bambuddy changes the address only when that serial matches, so the printer's access code is never sent to another device. Reading the certificate sends no credentials. If the serial doesn't match, the card asks instead.
+
+### What Is Not Watched
+
+- **Printers set up by hostname.** A hostname follows the printer through DNS.
+- **Printers in [Maintenance Mode](printer-control.md#maintenance-mode).** They are offline on purpose.
+- **Announcements from Bambuddy's own host.** A Virtual Printer in proxy mode announces the printer it stands in for from there.
+
+!!! note "Networks that block SSDP"
+    Bambuddy has to receive the printers' broadcasts on UDP port `2021`. That works with Docker `network_mode: host` or `macvlan` and on native installs. It does not work with Docker `bridge` networking (including Docker Desktop), across VLANs, or with Wi-Fi AP isolation. There, set a DHCP reservation for each printer on your router, or edit the address by hand when it changes.
+
+!!! tip
+    A DHCP reservation on your router is still the most reliable setup when you can make one. This feature is for networks where you can't, such as ISP routers without reservations or shared and managed networks.
+
+---
+
 ## :material-folder: Printer File Browser
 
 Browse and manage files stored on your printer's internal storage.
