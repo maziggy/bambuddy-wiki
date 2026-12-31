@@ -1088,7 +1088,7 @@ Each queued print shows:
 
 ## :material-timeline: Timeline View
 
-The **Timeline** tab renders the upcoming and active fleet as a true Gantt swimlane — one horizontal row per printer (plus per target_model and unassigned) with jobs as colored bars positioned by start time and sized by duration. It's a forecast view: if a lane is empty, that printer / model has no committed schedule or conditional plate-clearance forecast to render.
+The **Timeline** tab renders the upcoming and active fleet as a true Gantt swimlane — one horizontal row per printer (plus per target_model and unassigned) with jobs as colored bars positioned by start time and sized by duration. Without filters, an empty lane has no committed schedule or conditional plate-clearance forecast to render. Status, label and location filters hide nonmatching bars without changing the forecast: hidden running and earlier queued jobs still contribute to later start times, and finished statuses are not shown on the Timeline. The overall completion estimate also includes hidden forecast jobs.
 
 ### Layout
 
