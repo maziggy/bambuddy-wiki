@@ -48,9 +48,13 @@ The list shows only printers that have an external camera, so it stays short how
 !!! tip "USB Camera Setup"
     With the camera type set to **USB Camera (V4L2)**, the **USB device** list shows the video devices the Bambuddy server can see, such as `HD Pro Webcam C920 (/dev/video0)`; pick the camera from it. Click the refresh button next to the list after plugging a camera in. A saved camera that is unplugged stays selected and shows as `/dev/video0 (not found)`.
 
+    If the webcam reports MJPEG sizes, choose a **Resolution**. **Auto** keeps the device default. Some webcams offer only 640 × 360 by default but support 1280 × 720 or 1920 × 1080 with MJPEG. Selecting a different device resets the resolution to **Auto**.
+
+    Close any live views, wait a few seconds for the camera to disconnect, then click **Test** to check the resolution. Reopen the live view to use the new size. USB snapshots use the same setting unless you configured a separate **Snapshot URL**. If the picture stutters, try a smaller size.
+
     Device names come from `v4l2-ctl`; without it the list shows `video0` and so on. Install it with `sudo apt install v4l-utils`.
 
-    **Enter path manually** switches to a text field for the device path (e.g. `/dev/video0`); **Choose a detected device** goes back to the list. Bambuddy streams from `/dev/video0` to `/dev/video99` only.
+    **Enter path manually** switches to a text field for the device path (e.g. `/dev/video0`); **Choose a detected device** goes back to the list. Bambuddy streams from `/dev/video0` to `/dev/video99` only. A saved path such as `/dev/video0?mjpeg=1920x1080` requests a specific MJPEG size. Remove the suffix to return to **Auto**.
 
     In Docker, the container sees only the devices passed to it. If the list says no video devices are visible, add the camera to your `docker-compose.yml` and recreate the container:
 
