@@ -223,6 +223,7 @@ nav:
     - Bambuddy MCP Server: community/bambuddy-mcp.md
     - Bambuddy Browser Import: community/bambuddy-browser-import.md
     - Bambuddy Cert Installer: community/bambuddy-cert-installer.md
+    - BambuTagger - SpoolBuddy: community/bambutagger-spoolbuddy.md
 
   - Reference:
     - reference/index.md
