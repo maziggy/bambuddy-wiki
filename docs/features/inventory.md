@@ -1377,6 +1377,8 @@ The settings save like the others on the page.
 
 #### Set up an IPP or CUPS queue
 
+![IPP queue address and selected label size](../assets/label-printer-ipp.png){ .screenshot }
+
 Use a queue that accepts PDF and advertises fixed label sizes. A USB printer can stay attached to a separate CUPS server. The server handles the printer driver, margins and USB connection. Bambuddy needs network access to the queue.
 
 1. Open **Settings > Filament > Label printer** and choose **IPP / CUPS**.
@@ -1391,6 +1393,8 @@ Repeat steps 3 and 4 when you change stock. Bambuddy submits one monochrome PDF 
     This option uses unencrypted `ipp://` without authentication. Keep the queue on a private IPv4 network, a unique local IPv6 network or loopback. Restrict access to trusted devices. A queue marked complete can still be waiting on downstream hardware. If confirmation is lost, check the queue and printer before submitting again.
 
 #### Set up a Brother QL-820NWB
+
+![Brother QL network address, model and tape](../assets/label-printer-brother.png){ .screenshot }
 
 1. Connect the printer to your network, by cable or Wi-Fi.
 2. Give it a **fixed IP address**: a reservation in your router, or a static address in the printer's own network settings. Bambuddy keeps the address, so it must not change.
