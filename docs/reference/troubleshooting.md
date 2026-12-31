@@ -1092,10 +1092,14 @@ Bambuddy could not connect to the printer.
 
 1. Check that the printer is on and on the network. Ping its address from the Bambuddy server.
 2. Check the **Address** in **Settings > Filament > Label printer**. If the printer got a new address from your router, give it a fixed one.
-3. Check that **raw port 9100** is on in the printer's network settings, or enter the port you use as `192.168.1.50:PORT`.
+3. For IPP, check the full queue URI and port, usually 631. For Brother QL, check that **raw port 9100** is on in the printer's network settings, or enter the port you use as `192.168.1.50:PORT`.
 4. In Docker, check that the container can reach the printer's network. Bridge mode usually can. A separate VLAN needs a firewall rule.
 
 Print routes do not show the address in the error, for privacy. The **Test print** button in the settings does.
+
+### The IPP label size is missing
+
+Check that the queue accepts PDF and advertises a fixed `media-supported` keyword with dimensions. Bambuddy lists widths of 20–150 mm and heights of 15–300 mm. A raw queue or a custom size range alone will not work. Enable the correct stock in the print server and run **Check PDF support and label sizes** again. If a job times out, inspect the queue before reprinting. The job may still finish.
 
 ### "The printer has … tape loaded, the settings say …"
 
