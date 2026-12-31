@@ -736,7 +736,9 @@ Configure in **Settings → Filament**:
 | Setting | Description |
 |---------|-------------|
 | **Default Filament Cost** | Fallback cost per kg when a spool doesn't have an individual cost set (default: 25.00) |
-| **Currency** | Currency symbol used for cost display throughout the app (USD, EUR, GBP, MYR, SAR and 30 more) |
+| **Currency** | Currency symbol used for cost display throughout the app (USD, EUR, GBP, ARS, MYR, SAR and 30 more) |
+
+How the amounts are written (`1,234.56`, `1.234,56` or `1 234,56`) is set in **Settings → General → Number Format**. It follows your browser's language until you pick one, and applies to the costs, weights, energy and percentages shown in the app. CSV exports keep plain numbers.
 
 !!! tip "Set Costs on Your Spools"
     For the most accurate cost tracking, set `cost_per_kg` on each spool when you add it to inventory. The default cost is a rough estimate — individual spool prices give you precise per-print cost data.

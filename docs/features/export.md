@@ -108,6 +108,7 @@ Dates are exported in ISO 8601 format:
 - Decimals use period (.)
 - No thousands separator
 - Suitable for most spreadsheets
+- The same whatever **Settings → General → Number Format** says: that setting is for the numbers shown in the app
 
 ### Text Encoding
 
