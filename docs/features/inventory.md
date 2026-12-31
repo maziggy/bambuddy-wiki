@@ -952,7 +952,7 @@ In the **Logistics** view a graph shows predicted stock variations based on reor
 
 ## :material-printer: Printable Labels
 
-Bambuddy can generate labels for any selection of spools, as a PDF or as PNG images. A label carries the colour swatch (with multi-colour gradient stripes for spools that have extra colours), and you choose which lines go with it: brand, material, name, storage location, temperatures, weight and more, the spool ID, and a QR code that deep-links straight back to that spool's row in Bambuddy when scanned with a phone — useful for finding the right spool in storage. With a network Brother QL label printer set up, Bambuddy can also print the labels straight on it, from any device, without a PDF. See [Printing on a label printer](#printing-on-a-label-printer).
+Bambuddy can generate labels for any selection of spools, as a PDF or as PNG images. A label carries the colour swatch (with multi-colour gradient stripes for spools that have extra colours), and you choose which lines go with it: brand, material, name, storage location, temperatures, weight and more, the spool ID, and a QR code that deep-links straight back to that spool's row in Bambuddy when scanned with a phone — useful for finding the right spool in storage. With a Brother QL network printer or an IPP queue set up, Bambuddy can also print the labels straight on it, from any device, without a PDF. See [Printing on a label printer](#printing-on-a-label-printer).
 
 ### Ways to start
 
@@ -999,6 +999,7 @@ Pick the template that matches your label stock or holder:
 | **DYMO 99012 / 99013 large address label** | 89 × 36 mm | 1 | DYMO LabelWriter 99012 (white) and 99013 (transparent) labels and compatible rolls. Print the PDF through the DYMO driver with the 99012 label selected. |
 | **Avery L7160** | 38.1 × 63.5 mm | 21 | EU sheet stock — A4 paper, 21 labels per sheet (3 columns × 7 rows). |
 | **Avery 5160** | 25.4 × 66.7 mm | 30 | US sheet stock — Letter paper, 30 labels per sheet (3 columns × 10 rows). |
+| **IPP / CUPS** | Size selected in [Label printer](#label-printer) | 1 | One PDF page per label, with the exact dimensions advertised by the queue |
 | **Roll (label printer tape)** | tape width × 20–200 mm, or 29 × 90 mm, or 62 × 29 mm | 1 | Continuous tape or DK-11201 and DK-11209 die-cut labels in a [network label printer](#printing-on-a-label-printer). Continuous tape has an adjustable length; die-cut labels have a fixed length. |
 
 Sizes are exact — the renderer measures in points, not pixels, so Avery layouts align to <0.1 mm and don't drift across the page.
@@ -1118,11 +1119,11 @@ The QR encodes the URL Bambuddy can be reached at + `/inventory?spool=<id>`. By 
 
 ### Printing on a label printer
 
-With a label printer [set up](#label-printer), Bambuddy prints the labels itself. No PDF and no extra software. The print runs on the Bambuddy server, so it works the same from a phone, a tablet or a desktop, and also behind a reverse proxy.
+With a label printer [set up](#label-printer), Bambuddy sends labels directly to the printer or queue. You can leave the PDF download step out. The print runs on the Bambuddy server, so it works the same from a phone, a tablet or a desktop, and also behind a reverse proxy.
 
 **From the picker**
 
-1. Choose **Roll (label printer tape)** and select the media size. Set the length for continuous tape; die-cut labels use their fixed length. The media must match the one set in **Settings > Filament > Label printer**.
+1. For an IPP queue, choose **IPP / CUPS** with the configured dimensions. For a Brother QL, choose **Roll (label printer tape)** and select the media size. Set the length for continuous tape. Die-cut labels use their fixed length. The media must match the one set in **Settings > Filament > Label printer**.
 2. Check the preview.
 3. Click **Print on label printer**.
 
@@ -1130,7 +1131,7 @@ Labels print in black and white, whatever the **Monochrome** option says. The bu
 
 The button is off, with a hint under it, when:
 
-- the label size is not the roll format, or the media size differs from the printer's media. The hint names the media to choose. Sheet templates cannot be printed on a roll printer
+- the selected format or size differs from the one configured for the printer. The hint names the media to choose. Sheet templates cannot be printed on a roll printer
 - more than **100 labels** are selected
 - the labels need more than **4000 mm** of tape in total (labels × length). A DK-11201 die-cut label counts as 90 mm, so at most 44 fit in one print
 
@@ -1140,7 +1141,7 @@ The button is off, with a hint under it, when:
 
 With a label printer set up, the **Add Spool** form has a **Print label after saving** checkbox under its header. Tick it and each new spool gets a label when it is saved. With a **Quantity** above 1 (**Quick Add** or **Copy**), one label is printed per created spool. The box is remembered on that device. It is not shown when no printer is set up, and not when you edit a spool.
 
-The label uses the roll format with the media from the settings: a length of 40 mm for continuous tape or the fixed length of a die-cut label. If the printer fails, the spool is still saved, and a toast says why the label did not print.
+An IPP queue uses the size selected in settings. A Brother QL uses the remembered roll length, 40 mm by default, or the fixed die-cut length. If the printer fails, the spool is still saved, and a toast says why the label did not print.
 
 !!! note "Tape is used"
     Printing needs `inventory:update`, because every label uses tape. Downloading and previewing labels stay at `inventory:read`. Without `inventory:update` the picker shows no **Print on label printer** button, and the **Add Spool** form has no **Print label after saving** checkbox.
@@ -1364,7 +1365,9 @@ Print spool labels straight on a network label printer. **Settings > Filament > 
 
 | Setting | Description |
 |---------|-------------|
-| **Printer type** | **Off** or **Brother QL (network)**. While it is **Off** the other fields are disabled, and no Print button or checkbox appears anywhere |
+| **Printer type** | **Off**, **IPP / CUPS** or **Brother QL (network)**. While it is **Off** the other fields are disabled, and no Print button or checkbox appears anywhere |
+| **Address (IPP)** | The queue URI, for example `ipp://printserver.local:631/printers/labels` |
+| **Media size** | For IPP, select the stock you loaded from the sizes the queue advertises |
 | **Address** | The printer's IP address or name, for example `192.168.1.50` or `label-printer.local`. Add `:port` for another port. The default is 9100 |
 | **Model** | QL-600, QL-800, QL-810W or QL-820NWB. The default is QL-820NWB. The QL-600 and QL-800 have USB only, see [USB-only printers](#usb-only-label-printers) |
 | **Loaded tape** | Select the media in the printer. Continuous tape options are 12, 29, 38, 50, 54 and 62 mm; die-cut labels are **29 × 90 mm die-cut (DK-11201)** and **62 × 29 mm die-cut (DK-11209)**. The 29 mm continuous roll is a separate option |
@@ -1372,7 +1375,22 @@ Print spool labels straight on a network label printer. **Settings > Filament > 
 
 The settings save like the others on the page.
 
-**Set up a Brother QL-820NWB**
+#### Set up an IPP or CUPS queue
+
+Use a queue that accepts PDF and advertises fixed label sizes. A USB printer can stay attached to a separate CUPS server. The server handles the printer driver, margins and USB connection. Bambuddy needs network access to the queue.
+
+1. Open **Settings > Filament > Label printer** and choose **IPP / CUPS**.
+2. Enter the complete queue address, such as `ipp://printserver.local:631/printers/labels`. The default port is 631. Use an address the Bambuddy server can resolve and reach.
+3. Click **Check PDF support and label sizes**. This reads the queue capabilities without using paper.
+4. Under **Media size**, choose the loaded size, for example **50 × 30 mm**. The list shows supported sizes. Check the actual roll yourself.
+5. Optionally click **Test print** to print one label showing the dimensions. In the label picker, select **IPP / CUPS · 50 × 30 mm** and check the preview.
+
+Repeat steps 3 and 4 when you change stock. Bambuddy submits one monochrome PDF per job, with a page per label. The spool QR layout uses 203 dpi. Set the queue to actual size and disable automatic scaling.
+
+!!! warning "Use a trusted LAN"
+    This option uses unencrypted `ipp://` without authentication. Keep the queue on a private IPv4 network, a unique local IPv6 network or loopback. Restrict access to trusted devices. A queue marked complete can still be waiting on downstream hardware. If confirmation is lost, check the queue and printer before submitting again.
+
+#### Set up a Brother QL-820NWB
 
 1. Connect the printer to your network, by cable or Wi-Fi.
 2. Give it a **fixed IP address**: a reservation in your router, or a static address in the printer's own network settings. Bambuddy keeps the address, so it must not change.
@@ -1403,7 +1421,7 @@ The QL-600 and QL-800 have no network port. Connect the printer by USB to a comp
 !!! warning
     Port 9100 has no password. Anyone who can reach it can print, so use it only on a trusted network.
 
-**What the test answer means**
+**What the Brother QL test answer means**
 
 | Answer | Meaning |
 |--------|---------|
@@ -1416,13 +1434,10 @@ The QL-600 and QL-800 have no network port. Connect the printer by USB to a comp
 The test label shows "Bambuddy test label", the tape, the model and the date. It prints on the media you chose, using a short section of continuous tape or one fixed-size die-cut label.
 
 !!! info "Who can change it"
-    Changing the settings and the test print need the `settings:update` permission. Printing spool labels needs `inventory:update`, and project labels `projects:update`. The address is not shown to users without `settings:read`; they only learn that a printer is set up.
+    Changing the settings and the test print need the `settings:update` permission. Printing spool labels needs `inventory:update`, and project labels `projects:update`. The address is not shown to users without `settings:read`; they can see the configured media size.
 
 !!! warning "Use a trusted network"
     Port 9100 takes print data from anyone who can reach it. Keep the printer on your home or workshop network, not on the internet.
-
-!!! note "Other printers"
-    Brother QL is the first supported family. Others can be added without changes to how you print.
 
 ---
 

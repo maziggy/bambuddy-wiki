@@ -1344,11 +1344,18 @@ The body is the label request without `format`, `dpi` and `starting_position`.
 
 | Field | Description |
 |-------|-------------|
-| `template` | Must be `roll` |
+| `template` | `roll` for Brother QL or `ipp` for an IPP queue |
+| `ipp_size` | Required for IPP only. Width and height in millimetres, such as `50x30`. Must match the configured size. Omit `roll` for IPP |
 | `roll.tape` | Tape width in mm as text: `12`, `29`, `38`, `50`, `54` or `62`. Must equal the tape in the settings |
 | `roll.length_mm` | 20 to 200 |
 | `fields` | The lines to print, as for the label download. Optional |
 | `spool_ids` | 1 to 100 spool ids |
+
+For example, to print two spool labels on the configured IPP queue, send this body to the same endpoint. The server gets the printer URI from settings.
+
+```json
+{ "template": "ipp", "ipp_size": "50x30", "spool_ids": [17, 18] }
+```
 
 The request is checked, the labels are queued, and the answer comes at once. Printing continues on the server.
 
@@ -1360,14 +1367,14 @@ The request is checked, the labels are queued, and the answer comes at once. Pri
 
 **Errors:**
 
-- `400` - No label printer is set up, the template is not `roll`, or the tape differs from the printer's
+- `400` - No label printer is set up, or the template or size differs from the printer settings
 - `404` - A spool does not exist
 - `422` - Invalid body, more than 100 labels, or more than 4000 mm of tape in total
 - `503` - 20 jobs already wait for the printer, or too many jobs are unfinished. Try again once some have printed
 
 **Permission:** `inventory:update` (for API keys, the **Manage Inventory** scope). Downloading labels stays at `inventory:read`: each print uses tape.
 
-**Project labels** print the same way through `POST /projects/labels/print`. The body is the [project label](../features/projects.md#project-labels) request without `format`, `dpi` and `starting_position`, with `template: "roll"`, a `roll` and 1 to 100 `items`. It needs `projects:update`; downloading project labels stays at `projects:read`. A project that doesn't exist answers `404`.
+**Project labels** print the same way through `POST /projects/labels/print`. The body is the [project label](../features/projects.md#project-labels) request without `format`, `dpi` and `starting_position`, with 1 to 100 `items`. Use the same `template` and `ipp_size` or `roll` fields as for spool labels. It needs `projects:update`; downloading project labels stays at `projects:read`. A project that doesn't exist answers `404`.
 
 ### Get a Label Print Job
 
@@ -1394,6 +1401,26 @@ Poll about once a second until `done` or `failed`.
 
 **Permission:** `inventory:read` or `projects:read`. The job only says how many labels are out, not what is on them, so spool and project label prints use the same route.
 
+### Check IPP media
+
+```http
+POST /settings/label-printer/ipp-media
+```
+
+Requires `settings:update`. Send the queue URI to check PDF support and read fixed sizes without printing.
+
+```json
+{ "ipp_uri": "ipp://printserver.local:631/printers/labels" }
+```
+
+An example response follows.
+
+```json
+{ "sizes": ["50x30", "40x30"] }
+```
+
+Save `label_printer_type` as `ipp`, `label_printer_ipp_uri` as the URI and `label_printer_ipp_size` as one of the returned values.
+
 ### Test the Label Printer
 
 ```http
@@ -1412,7 +1439,7 @@ Prints a small test label and waits for the printer. The body is optional. Give 
 { "status": { "media_width_mm": 50, "media_type": "continuous", "errors": [], "status_type": "reply", "phase": "waiting" } }
 ```
 
-`status` is `null` when the printer sent no status.
+For IPP, use `type` set to `ipp` with `ipp_uri` and `ipp_size`. The response has `status` set to `null` after the queue confirms completion. Brother printers that send no status also return `null`.
 
 **Errors:**
 
