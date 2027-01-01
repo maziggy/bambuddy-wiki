@@ -68,7 +68,13 @@ Without a token configured, the endpoint is publicly accessible (when enabled).
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `bambuddy_fan_speed_percent` | gauge | Fan speed (label: fan=part/aux/chamber) |
+| `bambuddy_fan_speed_percent` | gauge | Fan speed (label: fan=part/aux/aux2/chamber) |
+
+There is one sample for each fan the printer has, as on the printer card:
+
+- `part` and `aux`: the part cooling fan and the auxiliary fan.
+- `aux2`: the second auxiliary fan, left on the P2S and right on the X2D. Only there when the printer reports the fan.
+- `chamber`: the enclosure fan, which the printer card labels **Exhaust** on some models. Open-frame models (A1, A1 Mini, A2L, P1P) don't have one, so they have no `chamber` sample. On the P2S and X2D it appears only when the printer reports the fan.
 
 ### Network
 
@@ -112,7 +118,7 @@ Most metrics include labels for filtering:
 | `serial` | Printer serial number |
 | `model` | Printer model (X1C, H2D, etc.) |
 | `nozzle` | Nozzle index (0 or 1) for dual-nozzle printers |
-| `fan` | Fan type (part, aux, chamber) |
+| `fan` | Fan type (part, aux, aux2, chamber) |
 | `result` | Print result (completed, failed, archived, etc.) |
 
 ---
