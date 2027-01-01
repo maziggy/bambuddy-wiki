@@ -82,7 +82,7 @@ The list shows only printers that have an external camera, so it stays short how
 |---------|-------------|
 | **Live Streaming** | Replaces built-in camera in the viewer |
 | **Finish Photos** | Captures from external camera on print complete |
-| **Layer Timelapse** | Captures a frame on each layer change, stitches to video on completion |
+| **Layer Timelapse** | Captures a frame at each layer change and creates a video when the print ends |
 
 ### Layer-Based Timelapse
 
@@ -93,8 +93,10 @@ When an external camera is enabled, Bambuddy automatically:
 
 1. **Captures a frame** each time the print layer changes
 2. **Stores frames** in a temporary directory during printing
-3. **Stitches video** using ffmpeg when print completes
+3. **Combines the frames** into a video with FFmpeg when the print ends
 4. **Attaches** the timelapse to the print archive
+
+If a print fails or you stop it, Bambuddy still makes a timelapse from the frames it captured. Open **Archives** and select **View Timelapse** on the print to see what happened before it stopped. Processing can take a few minutes. If the print ended before the camera captured a frame, there is no layer video to show.
 
 !!! note "With the printer's own timelapse on too"
     The archive keeps one video, and it is the external camera's: it replaces the printer's video, which usually arrives first, on the archive. The printer keeps its own copy on its storage: for a print with a layer timelapse, Bambuddy does not delete it from the printer after archiving it, as it does otherwise ([#3787](https://github.com/maziggy/bambuddy/issues/3787)). You can still download it from the printer's files, or from the archive's **Download print videos** action while it is on the printer. A video stitched for a print whose archive is already printing again (the next plate of a shared archive, or a reprint) is not attached to the new print.
